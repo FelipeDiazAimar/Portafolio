@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>CV — Felipe Diaz Aimar</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--
+  CV BASE de Felipe Diaz Aimar (A4, una página). Cómo se edita (ver docs/CVS-FDA.md):
+  - Todo es HTML + CSS en este mismo archivo: sin scripts ni librerías (se imprime a PDF tal cual).
+  - Columna izquierda (azul): foto, nombre, resumen, formación extra, habilidades, contacto.
+  - Columna derecha: Educación, Experiencia, Títulos, Disponibilidad. Cada bloque es un <div class="item">.
+  - Para agregar/quitar una experiencia: duplicá/borrá un <div class="item exp"> entero.
+  - Si el contenido no entra en la hoja, achicá textos o sacá ítems: la hoja NO crece (overflow oculto).
+  - La foto vive en /cv-assets/foto.jpg (sitio). Las medidas están en pt (1 pt = 1/72 in).
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Fraunces:opsz,wght@9..144,800&display=swap" rel="stylesheet">
+<style>
+  @page { size: A4; margin: 0; }
+  :root {
+    --azul: #2978ab;
+    --celeste: #dfeffa;
+    --texto: #1e1e1e;
+    --blanco: #ffffff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #e9edf1; }
+  body {
+    font-family: 'Inter', Arial, Helvetica, sans-serif;
+    color: var(--texto);
+    font-size: 9.2pt;
+    line-height: 1.32;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  /* La hoja: A4 exacto. En pantalla se muestra centrada con sombra; al imprimir ocupa toda la página. */
+  .hoja {
+    position: relative;
+    width: 210mm;
+    height: 297mm;
+    margin: 0 auto;
+    background: var(--blanco);
+    overflow: hidden;
+  }
+  @media screen { .hoja { box-shadow: 0 6px 30px rgba(0, 0, 0, 0.18); } }
+  @media print { html, body { background: none; } }
+
+  /* ───────── columna izquierda ───────── */
+  .izq {
+    position: absolute; left: 0; top: 0; bottom: 0; width: 276pt;
+    background: var(--azul); color: var(--blanco);
+    padding: 22pt 10pt 0 12pt;
+  }
+  .foto {
+    width: 203pt; height: 203pt; border-radius: 50%; overflow: hidden;
+    margin: 0 0 12pt 26pt; background: #1d5a82;
+  }
+  .foto img { width: 100%; height: 100%; object-fit: cover; object-position: center 40%; display: block; }
+  .nombre {
+    font-weight: 800; font-size: 22.7pt; line-height: 31pt; text-transform: uppercase;
+    letter-spacing: 0.01em; padding-left: 2pt; margin-bottom: 11pt;
+  }
+  .resumen { font-size: 8.2pt; line-height: 12.7pt; padding-right: 2pt; margin-bottom: 7pt; }
+  .izq h2 {
+    font-size: 8.8pt; font-weight: 800; text-transform: uppercase; letter-spacing: 0.02em;
+    margin: 0 0 5pt 1pt; display: flex; align-items: center; gap: 4pt;
+  }
+  .izq ul { margin: 0 0 11pt 15pt; padding-left: 0; }
+  .izq li { font-size: 8.2pt; line-height: 12.6pt; margin-bottom: 0; padding-left: 1pt; }
+  .izq .habilidades li { margin-left: 2pt; }
+
+  .contacto { position: absolute; left: 12pt; bottom: 12pt; width: 240pt; }
+  .contacto h2 { margin-bottom: 4pt; }
+  .contacto h2 svg { width: 12pt; height: 12pt; }
+  .contacto p { display: flex; align-items: center; gap: 6pt; font-size: 7.6pt; line-height: 15.6pt; }
+  .contacto p svg { flex: none; width: 11pt; height: 11pt; }
+  .contacto a { color: var(--blanco); text-decoration: underline; }
+
+  /* ───────── columna derecha ───────── */
+  .der { position: absolute; left: 286pt; top: 6pt; right: 0; bottom: 0; }
+  .barra {
+    height: 32pt; margin-top: 15pt; background: var(--celeste);
+    font-weight: 800; font-size: 8.8pt; text-transform: uppercase; letter-spacing: 0.02em;
+    display: flex; align-items: center; padding-left: 15pt;
+  }
+  .der > .barra:first-child { margin-top: 0; }
+  .bloque { margin: 11pt 8pt 0 0; }
+  .item { display: grid; grid-template-columns: 31pt 1fr; align-items: start; margin-bottom: 6.5pt; }
+  .item .ico { width: 24pt; height: 24pt; margin-top: 1pt; }
+  .item h3 { font-size: 9.4pt; font-weight: 700; line-height: 13.2pt; }
+  .item h3 small { font-size: 8.8pt; font-weight: 400; font-style: italic; }
+  .item .sub { font-size: 9.1pt; font-style: italic; line-height: 13.3pt; }
+  .item ul { margin: 1pt 0 0 17pt; }
+  .item li { font-size: 8.9pt; font-style: italic; line-height: 12.6pt; }
+  .item.exp li.normal { font-style: normal; }
+  .disp { display: grid; grid-template-columns: 31pt 1fr; align-items: center; font-size: 9.4pt; padding-top: 2pt; }
+  .disp .ico { width: 24pt; height: 24pt; }
+  .disp span { padding-left: 11pt; }
+
+  /* franja inferior con la URL del portafolio */
+  .portfolio {
+    position: absolute; left: 197pt; right: 0; bottom: 0; height: 37pt; background: var(--celeste);
+    display: flex; align-items: center; gap: 24pt; padding-left: 16pt;
+  }
+  .portfolio .logo { font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 14pt; letter-spacing: 0.03em; color: #162144; }
+  .portfolio a { font-weight: 700; font-size: 10.4pt; color: var(--texto); text-decoration: none; }
+</style>
+</head>
+<body>
+
+<!-- Íconos reutilizables (se usan con <use href="#i-…">) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-gorro" viewBox="0 0 32 24"><path fill="#2978ab" d="M16 0 0 7.5 16 15l13-6.1V18h3V7.5L16 0zM6 13.4v5.2C6 21.4 10.5 24 16 24s10-2.6 10-5.4v-5.2L16 18.1 6 13.4z"/></symbol>
+  <symbol id="i-maletin" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" fill="#2978ab"/><path fill="#fff" d="M12 8.5A1.5 1.5 0 0 1 13.5 7h5A1.5 1.5 0 0 1 20 8.5V10h3.2c1 0 1.8.8 1.8 1.8V15H7v-3.2C7 10.8 7.8 10 8.8 10H12V8.5zM14 10h4V9h-4v1zM7 16.5h7v1.2c0 .5.4.8.8.8h2.4c.4 0 .8-.3.8-.8v-1.2h7v5.7c0 1-.8 1.8-1.8 1.8H8.8c-1 0-1.8-.8-1.8-1.8v-5.7z"/></symbol>
+  <symbol id="i-titulo" viewBox="0 0 32 32"><g fill="none" stroke="#2978ab" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><circle cx="16" cy="12" r="8.2"/><circle cx="16" cy="12" r="4.8"/><path d="m11.5 18.6-2.6 9.4 7.1-3.6 7.1 3.6-2.6-9.4"/></g></symbol>
+  <symbol id="i-reloj" viewBox="0 0 32 32"><g fill="none" stroke="#2978ab" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="26" height="26" rx="8"/><circle cx="16" cy="16" r="8"/><path d="M16 11v5.5l3.4 2"/></g></symbol>
+  <symbol id="i-casa" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="#fff"/><path fill="#2978ab" d="M8 3.4 3.2 7.6h1.4V12h2.2V9.4h2.4V12h2.2V7.6h1.4L8 3.4z"/></symbol>
+  <symbol id="i-in" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="#fff"/><path fill="#2978ab" d="M4.6 6.6h1.7v5.2H4.6V6.6zm.85-2.5a1 1 0 1 1 0 2 1 1 0 0 1 0-2zM7.3 6.6h1.6v.7c.3-.5.9-.9 1.8-.9 1.7 0 2 1.1 2 2.5v2.9h-1.7V9.2c0-.6 0-1.4-.9-1.4s-1 .6-1 1.3v2.7H7.3V6.6z"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="#fff"/><path fill="#2978ab" d="M4 5.2h8c.3 0 .6.3.6.6v4.4c0 .3-.3.6-.6.6H4c-.3 0-.6-.3-.6-.6V5.8c0-.3.3-.6.6-.6zm.5 1 3.5 2.7 3.5-2.7z"/></symbol>
+  <symbol id="i-tel" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="#fff"/><path fill="#2978ab" d="M5.2 3.6c.3-.2.6-.1.8.2l.8 1.5c.1.3.1.5-.1.7l-.5.6a5.4 5.4 0 0 0 2.5 2.5l.6-.5c.2-.2.5-.2.7-.1l1.5.8c.3.2.4.5.2.8-.5.9-1.4 1.3-2.4 1-2.3-.7-4.3-2.7-5-5-.3-1 .1-1.9 1-2.5z"/></symbol>
+  <symbol id="i-persona" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="#fff"/><circle cx="8" cy="6" r="2.2" fill="#2978ab"/><path fill="#2978ab" d="M3.9 12.2c0-2 1.8-3.2 4.1-3.2s4.1 1.2 4.1 3.2z"/></symbol>
+  <symbol id="i-llamar" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="#fff"/><path fill="#2978ab" d="M5.2 3.6c.3-.2.6-.1.8.2l.8 1.5c.1.3.1.5-.1.7l-.5.6a5.4 5.4 0 0 0 2.5 2.5l.6-.5c.2-.2.5-.2.7-.1l1.5.8c.3.2.4.5.2.8-.5.9-1.4 1.3-2.4 1-2.3-.7-4.3-2.7-5-5-.3-1 .1-1.9 1-2.5z"/></symbol>
+</svg>
+
+<div class="hoja">
+
+  <!-- ═════════ COLUMNA IZQUIERDA ═════════ -->
+  <aside class="izq">
+    <div class="foto"><img src="/cv-assets/foto.jpg" alt="Felipe Diaz Aimar"></div>
+    <div class="nombre">Felipe Diaz<br>Aimar</div>
+
+    <!-- RESUMEN: lo más cambiante entre CVs; adaptarlo a cada puesto -->
+    <p class="resumen">Estudiante de Ingeniería en Sistemas en la UTN, impulsado por la pasión por la tecnología y la búsqueda constante de soluciones inteligentes. Me destaco por anticiparme a problemas, adaptarme rápido y trabajar con personas diversas para lograr mejores resultados. Me gusta aprender con nuevos desafíos, asumir responsabilidad y aportar ideas que optimicen procesos. Busco generar impacto real en el área IT con soluciones prácticas, eficientes y orientadas al usuario.</p>
+
+    <h2>Formación extra</h2>
+    <ul>
+      <li>Curso de Desarrollo Web</li>
+      <li>Curso de Programacion con Arduino</li>
+      <li>Curso de Informatica</li>
+    </ul>
+
+    <h2>Habilidades técnicas</h2>
+    <ul class="habilidades">
+      <li>Paquete Office (Word, Excel, PowerPoint).</li>
+      <li>Lenguajes de Programación: C#, JavaScript, Java, SQL, Python, C++, Kotlin, HTML, TS, JSX, CSS, PHP</li>
+      <li>Frameworks y Tecnologías: .NET Core, Node.js, React.js, Vite, Firebase, Next.js</li>
+      <li>Bases de Datos: MySQL, PostgreSQL, MongoDB, MariaDB, DBeaver, SQLserver</li>
+      <li>Análisis y Modelado de procesos: SolidWorks (básico), AutoCAD (básico), BPMN, UML</li>
+      <li>Herramientas digitales y tecnológicas: ERP genérico.</li>
+      <li>Herramientas de Diseño: Figma, Adobe Photoshop, Canva, Frame0, Visily</li>
+      <li>Acceso remoto: Any Desk, Quick Assist, SSH</li>
+      <li>Idiomas: Ingles (Avanzado B2), Español (Nativo)</li>
+    </ul>
+
+    <div class="contacto">
+      <h2>Sobre mi <svg><use href="#i-llamar"/></svg></h2>
+      <p><svg><use href="#i-casa"/></svg><a>San Francisco, Cordoba</a></p>
+      <p><svg><use href="#i-in"/></svg><a href="http://www.linkedin.com/in/felipe-aimar">http://www.linkedin.com/in/felipe-aimar</a></p>
+      <p><svg><use href="#i-mail"/></svg><a href="mailto:felipediazaimar@gmail.com">felipediazaimar@gmail.com</a></p>
+      <p><svg><use href="#i-tel"/></svg><a>+54 9 3564-690844</a></p>
+      <p><svg><use href="#i-persona"/></svg><a>Fecha de nacimiento: 10/09/2004</a></p>
+      <p><svg><use href="#i-persona"/></svg><a>20-45934288-6</a></p>
+    </div>
+  </aside>
+
+  <!-- ═════════ COLUMNA DERECHA ═════════ -->
+  <main class="der">
+
+    <div class="barra">Educación</div>
+    <section class="bloque">
+      <div class="item">
+        <svg class="ico"><use href="#i-gorro"/></svg>
+        <div><h3>Ingeniería en Sistemas de Información</h3><p class="sub">Universidad Tecnológica Nacional, Facultad Regional San Francisco (2022 - Actualidad)</p></div>
+      </div>
+      <div class="item">
+        <svg class="ico"><use href="#i-gorro"/></svg>
+        <div><h3>Ingles con certificación internacional (B2)</h3><p class="sub">English Private Institute - Certificación de Cambridge University (2016 - 2022)</p></div>
+      </div>
+      <div class="item">
+        <svg class="ico"><use href="#i-gorro"/></svg>
+        <div><h3>Secundario Completo con Diploma de Abanderado</h3><p class="sub">Instituto San Francisco de Asís (2016 -2022)</p></div>
+      </div>
+    </section>
+
+    <div class="barra">Experiencia laboral</div>
+    <section class="bloque">
+      <div class="item exp">
+        <svg class="ico"><use href="#i-maletin"/></svg>
+        <div>
+          <h3>Encargado de laboratorio de Ing. en sistemas de información <small>(2024 - 2024)</small></h3>
+          <ul><li>Gestión y mantenimiento de software de seguridad y antivirus para protección de equipos y datos.</li></ul>
+        </div>
+      </div>
+      <div class="item exp">
+        <svg class="ico"><use href="#i-maletin"/></svg>
+        <div>
+          <h3>Profesor de laboratorio en Ing. en sistemas de información <small>(2025 - 2025)</small></h3>
+          <ul><li>Enseñanza práctica en sistemas y programación.</li><li>Experiencia en registro y control de procesos.</li></ul>
+        </div>
+      </div>
+      <div class="item exp">
+        <svg class="ico"><use href="#i-maletin"/></svg>
+        <div>
+          <h3>Tecnico Informatico en Dario Martínez Computación <small>(2025 - 2026)</small></h3>
+          <ul><li>Instalación y configuración de equipos (PC, notebooks, celulares, impresoras.)</li><li>Soporte técnico a usuarios y resolución de incidencias de software/hardware.</li><li>Documentación de tareas y procesos internos.</li><li>Automatización de tareas mediante Excel y macros.</li></ul>
+        </div>
+      </div>
+      <div class="item exp">
+        <svg class="ico"><use href="#i-maletin"/></svg>
+        <div>
+          <h3>Desarrollador de software - MBRF <small>(2026 - Actualidad)</small></h3>
+          <ul><li class="normal">Desarrollo de dashboards y aplicaciones para entornos industriales</li><li class="normal">Análisis de requerimientos con usuarios de planta (perfil funcional)</li><li class="normal">Automatización de procesos y visualización de KPIs operativos</li><li class="normal">Mantenimiento y modernización de sistemas legacy</li></ul>
+        </div>
+      </div>
+    </section>
+
+    <div class="barra">Titulos</div>
+    <section class="bloque">
+      <div class="item">
+        <svg class="ico"><use href="#i-titulo"/></svg>
+        <div><h3>Titulo de educación secundaria.</h3><p class="sub">Instituto San Francisco de Asís.</p></div>
+      </div>
+      <div class="item">
+        <svg class="ico"><use href="#i-titulo"/></svg>
+        <div><h3>Certificación de Inglés (Nivel B2)</h3><p class="sub">Cambridge University - English Private Institute (E.P.I.)</p></div>
+      </div>
+      <div class="item">
+        <svg class="ico"><use href="#i-titulo"/></svg>
+        <div><h3>Desarrollo con Python (Nivel Federal)</h3><p class="sub">Aprende Programando</p></div>
+      </div>
+    </section>
+
+    <div class="barra">Disponibilidad horaria</div>
+    <section class="bloque">
+      <div class="disp"><svg class="ico"><use href="#i-reloj"/></svg><span>Jornada completa - Full Time</span></div>
+    </section>
+  </main>
+
+  <!-- Franja inferior: URL del portafolio (siempre el dominio vigente) -->
+  <div class="portfolio">
+    <span class="logo">PORTFOLIO</span>
+    <a href="https://aimarfelipe.vercel.app">https://aimarfelipe.vercel.app</a>
+  </div>
+
+</div>
+</body>
+</html>

@@ -26,6 +26,7 @@ npm run dev:api
 Guías:
 
 - [`docs/DEV-LOCAL.md`](docs/DEV-LOCAL.md): cómo correr el proyecto en local (Windows).
+- [`docs/CVS-FDA.md`](docs/CVS-FDA.md): ABM de CVs (`/fda`), CV oficial del portafolio y cómo armar/guardar un CV nuevo (para la IA).
 - [`docs/EXPERIENCIA-PASILLO.md`](docs/EXPERIENCIA-PASILLO.md): la sección Experiencia (pasillo 3D): archivos, cómo hacer cambios comunes y cómo verificarlos.
 
 ## Despliegue en Vercel

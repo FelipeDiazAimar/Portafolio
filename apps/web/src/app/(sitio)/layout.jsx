@@ -17,7 +17,7 @@ import Revelador from '@/components/Revelar/Revelador.jsx';
 import PausaFueraDeVista from '@/components/PausaFueraDeVista/PausaFueraDeVista.jsx';
 import { ProveedorPortfolio } from '@/contexto/ProveedorPortfolio.jsx';
 import { SCRIPT_BIENVENIDA } from '@/lib/bienvenida.js';
-import '../styles/globals.css';
+import '@/styles/globals.css';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
 const serif = Source_Serif_4({ subsets: ['latin'], variable: '--font-serif', display: 'swap' });

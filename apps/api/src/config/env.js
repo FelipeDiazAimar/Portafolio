@@ -17,6 +17,8 @@ module.exports = {
   PORT: process.env.PORT || 4000,
   SUPABASE_URL: process.env.SUPABASE_URL || '',
   SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY || '',
+  // contraseña del ABM de CVs (/fda); sin ella el login queda deshabilitado
+  FDA_PASSWORD: process.env.FDA_PASSWORD || '',
   CONTACT_EMAIL_TO: process.env.CONTACT_EMAIL_TO || '',
   ALLOWED_ORIGINS,
 };

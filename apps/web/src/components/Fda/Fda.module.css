@@ -1,0 +1,682 @@
+/* ABM de CVs (/fda). Usa los tokens del sitio (--color-*), así sigue el tema claro/oscuro. */
+.app {
+  --sup: color-mix(in srgb, var(--color-fg) 4.5%, var(--color-bg));
+  --sup-2: color-mix(in srgb, var(--color-fg) 8%, var(--color-bg));
+  --linea: var(--color-border);
+  --texto-tenue: var(--color-muted);
+  --acento: var(--color-accent);
+  --ok: #2fa86b;
+  --mal: #e5484d;
+  font-family: var(--font-sans);
+  color: var(--color-fg);
+  height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(280px, 340px) 1fr;
+  grid-template-rows: auto 1fr;
+  grid-template-areas: 'barra barra' 'lateral principal';
+  background: var(--color-bg);
+}
+
+.app button,
+.app select,
+.app input,
+.app textarea,
+.login input,
+.login button {
+  font: inherit;
+  color: inherit;
+}
+
+.app button,
+.login button,
+.app a.enlaceBoton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.1rem;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--linea);
+  border-radius: 0.55rem;
+  background: var(--sup);
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, transform 0.1s;
+  white-space: nowrap;
+}
+
+.app button:hover:not(:disabled),
+.login button:hover:not(:disabled) {
+  background: var(--sup-2);
+}
+
+.app button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.app button:disabled,
+.login button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.app button:focus-visible,
+.app input:focus-visible,
+.app select:focus-visible,
+.app textarea:focus-visible,
+.login input:focus-visible,
+.login button:focus-visible,
+.app a:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 1px;
+}
+
+.app .primario,
+.login .primario {
+  background: var(--acento);
+  border-color: var(--acento);
+  color: #fff;
+  font-weight: 600;
+}
+
+.app .primario:hover:not(:disabled),
+.login .primario:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--acento) 85%, #000);
+}
+
+.app .peligro {
+  background: var(--mal);
+  border-color: var(--mal);
+  color: #fff;
+}
+
+.app .peligro:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--mal) 85%, #000);
+}
+
+.app .peligroSuave {
+  color: var(--mal);
+}
+
+.tenue {
+  color: var(--texto-tenue, var(--color-muted));
+  font-size: 0.85rem;
+}
+
+.espacio {
+  flex: 1;
+}
+
+/* ───────── barra superior ───────── */
+.barra {
+  grid-area: barra;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.9rem;
+  border-bottom: 1px solid var(--linea);
+  background: var(--sup);
+}
+
+.marca {
+  font-size: 1.05rem;
+  letter-spacing: 0.04em;
+}
+
+.marca span {
+  color: var(--texto-tenue);
+  font-weight: 400;
+}
+
+.soloMovil {
+  display: none !important;
+}
+
+/* ───────── lista ───────── */
+.lateral {
+  grid-area: lateral;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid var(--linea);
+  overflow-y: auto;
+}
+
+.filtros {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.7rem;
+  background: var(--color-bg);
+  border-bottom: 1px solid var(--linea);
+}
+
+.buscador {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 0.6rem;
+  border: 1px solid var(--linea);
+  border-radius: 0.55rem;
+  background: var(--sup);
+  color: var(--texto-tenue);
+}
+
+.buscador input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.5rem 0;
+  border: 0;
+  background: transparent;
+  outline: none;
+  color: var(--color-fg);
+  font-size: 0.85rem;
+}
+
+.filtros select {
+  padding: 0.4rem 0.5rem;
+  border: 1px solid var(--linea);
+  border-radius: 0.55rem;
+  background: var(--sup);
+  font-size: 0.85rem;
+}
+
+.lista {
+  list-style: none;
+  margin: 0;
+  padding: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.app .tarjeta {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.2rem;
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  text-align: left;
+  white-space: normal;
+  background: transparent;
+  border-color: transparent;
+}
+
+.app .tarjeta:hover:not(:disabled) {
+  background: var(--sup);
+}
+
+.app .tarjetaActiva,
+.app .tarjetaActiva:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--acento) 14%, var(--color-bg));
+  border-color: color-mix(in srgb, var(--acento) 55%, transparent);
+}
+
+.tarjetaTitulo {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 600;
+  font-size: 0.92rem;
+  overflow-wrap: anywhere;
+}
+
+.estrella {
+  flex: none;
+  color: #e8b100;
+  fill: #e8b100;
+}
+
+.tarjetaPuesto {
+  font-size: 0.8rem;
+  color: var(--texto-tenue);
+  overflow-wrap: anywhere;
+}
+
+.tarjetaPie {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--texto-tenue);
+}
+
+.estado {
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: var(--sup-2);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.estado_enviado { background: color-mix(in srgb, var(--acento) 22%, transparent); }
+.estado_entrevista { background: color-mix(in srgb, #e8b100 28%, transparent); }
+.estado_oferta { background: color-mix(in srgb, var(--ok) 28%, transparent); }
+.estado_descartado { background: color-mix(in srgb, var(--mal) 20%, transparent); }
+
+.vacio {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 1rem;
+  font-size: 0.85rem;
+  color: var(--texto-tenue);
+}
+
+.errorCaja {
+  margin: 0.7rem;
+  padding: 0.8rem;
+  border: 1px solid color-mix(in srgb, var(--mal) 55%, transparent);
+  border-radius: 0.6rem;
+  background: color-mix(in srgb, var(--mal) 10%, transparent);
+  font-size: 0.85rem;
+}
+
+.errorCaja p {
+  margin: 0.35rem 0 0.6rem;
+  overflow-wrap: anywhere;
+}
+
+/* ───────── editor ───────── */
+.principal {
+  grid-area: principal;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 1rem 1.1rem 2rem;
+}
+
+.centro {
+  margin: 4rem 0;
+  text-align: center;
+  color: var(--texto-tenue);
+}
+
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.8rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid color-mix(in srgb, #e8b100 60%, transparent);
+  border-radius: 0.6rem;
+  background: color-mix(in srgb, #e8b100 12%, transparent);
+  font-size: 0.88rem;
+}
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  min-width: 0;
+}
+
+.cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.app .titulo {
+  flex: 1 1 18rem;
+  min-width: 0;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  background: transparent;
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.app .titulo:hover,
+.app .titulo:focus {
+  border-color: var(--linea);
+  background: var(--sup);
+}
+
+.insignias {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.insignia {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.18rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.insigniaOficial {
+  background: color-mix(in srgb, #e8b100 24%, transparent);
+  color: color-mix(in srgb, #e8b100 60%, var(--color-fg));
+}
+
+.insigniaSucio {
+  background: color-mix(in srgb, var(--mal) 18%, transparent);
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.confirmar {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+}
+
+.menuWrap {
+  position: relative;
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + 0.3rem);
+  left: 0;
+  z-index: 5;
+  min-width: 14rem;
+  display: flex;
+  flex-direction: column;
+  padding: 0.3rem;
+  border: 1px solid var(--linea);
+  border-radius: 0.65rem;
+  background: var(--color-bg);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.3);
+}
+
+.menu a,
+.menu button {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.5rem 0.65rem;
+  border: 0;
+  border-radius: 0.45rem;
+  background: transparent;
+  color: inherit;
+  text-decoration: none;
+  font-size: 0.88rem;
+  cursor: pointer;
+  text-align: left;
+}
+
+.menu a:hover,
+.app .menu button:hover:not(:disabled) {
+  background: var(--sup-2);
+}
+
+.pestanas {
+  display: flex;
+  gap: 0.25rem;
+  border-bottom: 1px solid var(--linea);
+}
+
+.app .pestanas button {
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: transparent;
+  color: var(--texto-tenue);
+}
+
+.app .pestanas .pestanaActiva {
+  border-bottom-color: var(--acento);
+  color: var(--color-fg);
+  font-weight: 600;
+}
+
+.dividido {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.9rem;
+  align-items: start;
+}
+
+.codigo {
+  width: 100%;
+  min-height: 70vh;
+  padding: 0.8rem;
+  border: 1px solid var(--linea);
+  border-radius: 0.6rem;
+  background: var(--sup);
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  tab-size: 2;
+  white-space: pre;
+  overflow: auto;
+  resize: vertical;
+}
+
+.vistaLateral {
+  position: sticky;
+  top: 0;
+  min-width: 0;
+}
+
+.soloVista {
+  max-width: 62rem;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.hojaCaja {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--linea);
+  border-radius: 0.4rem;
+  background: #e9edf1;
+}
+
+.hojaMarco {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 0;
+  transform-origin: 0 0;
+  background: #fff;
+}
+
+.trabajo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  max-width: 54rem;
+}
+
+.rejilla {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+}
+
+.rejilla label,
+.bloque {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.8rem;
+  color: var(--texto-tenue);
+}
+
+.rejilla .ancha {
+  grid-column: 1 / -1;
+}
+
+.rejilla input,
+.rejilla select,
+.bloque textarea {
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--linea);
+  border-radius: 0.55rem;
+  background: var(--sup);
+  color: var(--color-fg);
+  font-size: 0.9rem;
+}
+
+.bloque textarea {
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.conAccion {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.conAccion input {
+  flex: 1;
+  min-width: 0;
+}
+
+.conAccion a {
+  color: var(--acento);
+  font-size: 0.85rem;
+}
+
+/* ───────── aviso ───────── */
+.aviso {
+  position: fixed;
+  left: 50%;
+  bottom: 1.2rem;
+  z-index: 20;
+  max-width: min(92vw, 34rem);
+  transform: translateX(-50%);
+  padding: 0.6rem 1rem;
+  border-radius: 0.7rem;
+  background: var(--color-fg);
+  color: var(--color-bg);
+  font-size: 0.88rem;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  overflow-wrap: anywhere;
+}
+
+.avisoError {
+  background: var(--mal);
+  color: #fff;
+}
+
+/* ───────── login ───────── */
+.login {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  font-family: var(--font-sans);
+  color: var(--color-fg);
+  background: var(--color-bg);
+}
+
+.loginCaja {
+  --linea: var(--color-border);
+  width: min(100%, 22rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--color-fg) 4.5%, var(--color-bg));
+}
+
+.loginCaja h1 {
+  margin: 0;
+  font-size: 1.6rem;
+  letter-spacing: 0.06em;
+}
+
+.loginCaja p {
+  margin: 0;
+}
+
+.loginCaja input {
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.6rem;
+  background: var(--color-bg);
+}
+
+.login .primario {
+  --acento: var(--color-accent);
+  justify-content: center;
+  min-height: 2.5rem;
+}
+
+.error {
+  color: #e5484d;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+/* ───────── celular / tablet ───────── */
+@media (max-width: 1100px) {
+  .dividido {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .vistaLateral {
+    display: none;
+  }
+
+  .codigo {
+    min-height: 60vh;
+  }
+}
+
+@media (max-width: 900px) {
+  .app {
+    grid-template-columns: 1fr;
+    grid-template-areas: 'barra' 'lateral';
+  }
+
+  .principal {
+    display: none;
+  }
+
+  .verEditor {
+    grid-template-areas: 'barra' 'principal';
+  }
+
+  .verEditor .principal {
+    display: block;
+    padding: 0.8rem 0.8rem 5rem;
+  }
+
+  .verEditor .lateral {
+    display: none;
+  }
+
+  .soloMovil {
+    display: inline-flex !important;
+  }
+
+  .ocultoChico {
+    display: none;
+  }
+
+  .rejilla {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .menu {
+    left: auto;
+    right: 0;
+  }
+}
