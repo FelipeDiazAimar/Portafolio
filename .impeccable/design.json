@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-29T04:00:00.000Z",
+  "title": "Design System: FDA — ABM de CVs",
+  "extensions": {
+    "colorMeta": {
+      "acento": { "role": "primary", "displayName": "Celeste del CV", "canonical": "#4aa3d8", "tonalRamp": ["#0b2a3c", "#12435f", "#1a5e86", "#2978ab", "#4aa3d8", "#7cbfe6", "#b3daf1", "#e2f2fa"] },
+      "mesa": { "role": "neutral", "displayName": "Mesa grafito", "canonical": "#14181d", "tonalRamp": ["#0b0e11", "#14181d", "#1a1f26", "#222932", "#39424e", "#5c6775", "#8d98a7", "#eef1f5"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Título editable del CV y número de día en la lista." },
+      "body": { "displayName": "Cuerpo", "purpose": "Campos, textos y controles." }
+    },
+    "shadows": [
+      { "name": "papel", "value": "0 1px 0 rgba(255,255,255,0.04) inset, 0 28px 60px -18px rgba(0,0,0,0.7), 0 6px 16px rgba(0,0,0,0.35)", "purpose": "Sombra de la hoja A4 sobre la mesa." },
+      { "name": "menu", "value": "0 16px 40px -8px rgba(0,0,0,0.45), 0 2px 8px rgba(0,0,0,0.2)", "purpose": "Menús desplegables abiertos." }
+    ],
+    "motion": [
+      { "name": "abre-menu", "value": "0.14s cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Aparición de un menú desplegable." },
+      { "name": "estado", "value": "0.15s ease", "purpose": "Hover y cambios de color en botones." }
+    ],
+    "breakpoints": [
+      { "name": "datos-angosto", "value": "1180px" },
+      { "name": "celular", "value": "900px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Botón primario",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Acción principal (Guardar, Nuevo CV).",
+      "html": "<button class=\"ds-btn-primary\">Guardar</button>",
+      "css": ".ds-btn-primary { display:inline-flex; align-items:center; gap:.45rem; min-height:2.2rem; padding:.3rem .8rem; border:1px solid #4aa3d8; border-radius:999px; background:#4aa3d8; color:#04141f; font:650 .86rem sans-serif; cursor:pointer; transition:background-color .15s; } .ds-btn-primary:hover { background:#7cbfe6; } .ds-btn-primary:focus-visible { outline:2px solid #4aa3d8; outline-offset:2px; }"
+    },
+    {
+      "name": "Botón circular",
+      "kind": "button",
+      "refersTo": "button-circle",
+      "description": "Acción de un solo ícono (tema, cerrar sesión, borrar).",
+      "html": "<button class=\"ds-btn-circle\" aria-label=\"Cambiar tema\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z\"/></svg></button>",
+      "css": ".ds-btn-circle { display:inline-grid; place-items:center; width:2.3rem; height:2.3rem; border:1px solid rgba(255,255,255,.16); border-radius:50%; background:transparent; color:#eef1f5; cursor:pointer; transition:background-color .15s; } .ds-btn-circle:hover { background:#222932; } .ds-btn-circle:focus-visible { outline:2px solid #4aa3d8; outline-offset:2px; }"
+    },
+    {
+      "name": "Ficha de estado",
+      "kind": "chip",
+      "refersTo": "chip-estado",
+      "description": "Filtro por estado con punto de color y conteo.",
+      "html": "<button class=\"ds-chip\"><span class=\"ds-dot\"></span>Enviado <small>2</small></button>",
+      "css": ".ds-chip { display:inline-flex; align-items:center; gap:.4rem; min-height:1.85rem; padding:.15rem .6rem; border:1px solid rgba(255,255,255,.08); border-radius:999px; background:transparent; color:#8d98a7; font:500 .8rem sans-serif; cursor:pointer; } .ds-chip:hover { color:#eef1f5; } .ds-dot { width:.5rem; height:.5rem; border-radius:50%; background:#4aa3d8; } .ds-chip small { opacity:.7; font-variant-numeric:tabular-nums; }"
+    },
+    {
+      "name": "Buscador",
+      "kind": "input",
+      "refersTo": "input-busqueda",
+      "description": "Búsqueda en píldora con atajo \"/\".",
+      "html": "<div class=\"ds-search\"><input placeholder=\"Buscar puesto, empresa u oferta\"/><kbd>/</kbd></div>",
+      "css": ".ds-search { display:flex; align-items:center; gap:.55rem; padding:0 .6rem 0 .75rem; border:1px solid rgba(255,255,255,.16); border-radius:999px; background:#14181d; } .ds-search:focus-within { border-color:#4aa3d8; box-shadow:0 0 0 3px rgba(74,163,216,.22); } .ds-search input { flex:1; padding:.62rem 0; border:0; outline:0; background:transparent; color:#eef1f5; font:.88rem sans-serif; } .ds-search kbd { padding:.05rem .35rem; border:1px solid rgba(255,255,255,.16); border-radius:.35rem; color:#8d98a7; font:500 .72rem monospace; }"
+    },
+    {
+      "name": "Tarjeta de CV",
+      "kind": "card",
+      "refersTo": "tarjeta-cv",
+      "description": "Fila de la lista: día grande, título, puesto, estado y hora.",
+      "html": "<div class=\"ds-cv\"><span class=\"ds-day\"><b>25</b><small>nov</small></span><span class=\"ds-body\"><strong>CV para Nubi</strong><span>Full Stack · Nubi</span><span class=\"ds-foot\"><span>Oferta</span><time>14:32</time></span></span></div>",
+      "css": ".ds-cv { display:grid; grid-template-columns:2.7rem 1fr; gap:.7rem; padding:.7rem .75rem; border-radius:1rem; color:#eef1f5; font:.9rem sans-serif; } .ds-cv:hover { background:#222932; } .ds-day { display:flex; flex-direction:column; align-items:center; line-height:1; } .ds-day b { font:700 1.65rem sans-serif; font-variant-numeric:tabular-nums; } .ds-day small { margin-top:.22rem; color:#8d98a7; font-size:.72rem; } .ds-body { display:flex; flex-direction:column; gap:.2rem; } .ds-body span { color:#8d98a7; font-size:.8rem; } .ds-foot { display:flex; justify-content:space-between; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "La mesa del impresor",
+    "overview": "La interfaz es el escritorio y el CV es el papel. Todo lo que rodea a la hoja A4 se mantiene quieto, compacto y de un solo tono azul grisáceo, para que lo único con sombra de papel, color propio y tamaño real sea el currículum que se está armando. Se trabaja sobre la hoja, no sobre un formulario: se hace clic en un texto y se escribe.",
+    "keyCharacteristics": [
+      "Un solo acento (celeste del CV), usado para la acción principal, el foco y la selección.",
+      "Formas redondas: píldoras para acciones y fichas, círculos para controles de un ícono.",
+      "Sin tarjetas anidadas: la lista es plana y agrupada por mes; los datos del trabajo viven en un único panel.",
+      "Tema oscuro por defecto y tema claro completo, con el mismo acento recalculado para contraste."
+    ],
+    "rules": [
+      { "name": "The Paper-Only Rule", "body": "El blanco puro y el azul #2978ab del CV aparecen solo dentro de la hoja. La interfaz nunca usa blanco puro de fondo.", "section": "colors" },
+      { "name": "The One Accent Rule", "body": "El celeste marca lo que se puede hacer ahora o lo que está seleccionado. Los estados del CV se distinguen con un punto de color, no con más acentos.", "section": "colors" },
+      { "name": "The Tabular Rule", "body": "Fechas, horas y conteos usan cifras tabulares para que la lista no tiemble al filtrar.", "section": "typography" },
+      { "name": "The Flat-Until-Floating Rule", "body": "Nada tiene sombra salvo lo que se separa de la superficie: la hoja y los menús abiertos.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do dejar que la hoja sea el único elemento con color propio, sombra y tamaño real.",
+      "Do usar píldora para acciones con texto y círculo para acciones de un solo ícono.",
+      "Do comunicar el estado de un CV con el punto de color y el texto, nunca solo con color.",
+      "Do mantener la edición sobre la hoja y los datos del trabajo siempre visibles al costado.",
+      "Do dar a cada control un nombre de acción (\"Guardar\", \"Descargar\", \"Hacer oficial\")."
+    ],
+    "donts": [
+      "Don't mostrar código HTML al usuario: se edita el texto directo sobre el CV.",
+      "Don't usar controles nativos del navegador para filtros, orden o estado cuando exista el componente propio.",
+      "Don't anidar tarjetas ni agregar una barra de color lateral a las filas de la lista.",
+      "Don't agregar márgenes o columnas vacías alrededor de la hoja: el espacio se reparte entre hoja y datos.",
+      "Don't usar un segundo acento ni degradados de decoración."
+    ]
+  }
+}

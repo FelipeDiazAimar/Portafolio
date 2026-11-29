@@ -42,7 +42,7 @@ export default function Fda() {
   const avisar = useCallback((texto, tipo = 'ok') => {
     clearTimeout(temporizadorAviso.current);
     setAviso({ texto, tipo });
-    temporizadorAviso.current = setTimeout(() => setAviso(null), tipo === 'error' ? 6000 : 2200);
+    temporizadorAviso.current = setTimeout(() => setAviso(null), tipo === 'error' ? 8000 : 3500);
   }, []);
 
   const cargarLista = useCallback(async () => {
@@ -75,6 +75,31 @@ export default function Fda() {
       })
       .catch(() => setFase('login'));
   }, [cargarLista]);
+
+  // cambios sin guardar: el navegador avisa antes de cerrar o recargar la pestaña
+  useEffect(() => {
+    if (!sucio) return undefined;
+    const avisarSalida = (e) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', avisarSalida);
+    return () => window.removeEventListener('beforeunload', avisarSalida);
+  }, [sucio]);
+
+  // la IA también guarda CVs por consola: al volver a la pestaña se refresca la lista (si no hay nada sin guardar)
+  useEffect(() => {
+    if (fase !== 'app' || sucio) return undefined;
+    const alVolver = () => {
+      if (document.visibilityState === 'visible') cargarLista();
+    };
+    document.addEventListener('visibilitychange', alVolver);
+    window.addEventListener('focus', alVolver);
+    return () => {
+      document.removeEventListener('visibilitychange', alVolver);
+      window.removeEventListener('focus', alVolver);
+    };
+  }, [fase, sucio, cargarLista]);
 
   const abrir = useCallback(
     async (id) => {
@@ -193,6 +218,10 @@ export default function Fda() {
   }
 
   async function cerrarSesion() {
+    if (sucio) {
+      avisar('Guardá o descartá los cambios del CV abierto antes de cerrar sesión', 'error');
+      return;
+    }
     await salir().catch(() => {});
     setLista([]);
     setCvActual(null);
@@ -275,6 +304,7 @@ export default function Fda() {
             alBorrar={borrar}
             alCambiarSucio={setSucio}
             avisar={avisar}
+            oficialActual={oficial && oficial.id !== cvActual.id ? oficial.titulo : null}
           />
         )}
         {!cargandoCv && !cvActual && <p className={styles.centro}>Elegí un CV de la lista o creá uno nuevo.</p>}

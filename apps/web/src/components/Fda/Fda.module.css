@@ -806,6 +806,24 @@
   font-size: 0.84rem;
 }
 
+.confirmacion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.6rem;
+  padding: 0.45rem 0.6rem 0.45rem 1rem;
+  border: 1px solid var(--linea-fuerte);
+  border-radius: 999px;
+  background: var(--panel);
+  font-size: 0.86rem;
+}
+
+.confirmacion span {
+  flex: 1 1 14rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .cuerpo {
   flex: 1;
   min-height: 0;
@@ -1099,6 +1117,23 @@
 
   .soloMovil {
     display: inline-flex !important;
+  }
+
+  /* objetivos táctiles de al menos ~44 px */
+  .app button,
+  .app a.enlacePildora {
+    min-height: 2.75rem;
+  }
+
+  .app .circular {
+    width: 2.75rem;
+    height: 2.75rem;
+    min-height: 0;
+  }
+
+  .app .ficha,
+  .app .segmento {
+    min-height: 2.4rem;
   }
 
   .ocultoChico,

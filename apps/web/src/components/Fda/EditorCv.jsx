@@ -26,11 +26,11 @@ function bajarBlob(blob, nombre) {
 const origenPublico = () => (/^(localhost|127\.)/.test(location.hostname) ? URL_PORTAFOLIO : location.origin);
 
 // Editor de un CV: la hoja se edita directo (clic en un texto y escribir) y una pestaña guarda los datos del trabajo.
-const EditorCv = forwardRef(function EditorCv({ cv, alActualizar, alDuplicar, alOficial, alBorrar, alCambiarSucio, avisar }, ref) {
+const EditorCv = forwardRef(function EditorCv({ cv, alActualizar, alDuplicar, alOficial, alBorrar, alCambiarSucio, avisar, oficialActual }, ref) {
   const [base, setBase] = useState(cv); // última versión guardada
   const [borrador, setBorrador] = useState(() => aBorrador(cv));
   const [ocupado, setOcupado] = useState('');
-  const [confirmaBorrar, setConfirmaBorrar] = useState(false);
+  const [confirma, setConfirma] = useState(null); // 'borrar' | 'oficial' | null
   const [puedeCompartirArchivo, setPuedeCompartirArchivo] = useState(false);
 
   const sucio = useMemo(() => CAMPOS.some((c) => borrador[c] !== (base[c] ?? '')), [borrador, base]);
@@ -173,31 +173,45 @@ const EditorCv = forwardRef(function EditorCv({ cv, alActualizar, alDuplicar, al
             )}
           </Desplegable>
 
-          <button type="button" onClick={() => alDuplicar(cv.id)} title="Hacer una copia para armar otro CV">
-            <Ico nombre="copiar" /> Copiar
-          </button>
-          <button
-            type="button"
-            onClick={() => alOficial(cv.id)}
-            disabled={base.oficial || sucio}
-            title={sucio ? 'Guardá los cambios primero' : 'Usar este CV en el portafolio (botón "Descargar CV")'}
-          >
-            <Ico nombre="estrella" /> {base.oficial ? 'Es el oficial' : 'Hacer oficial'}
-          </button>
-
-          {confirmaBorrar ? (
-            <span className={styles.confirmar}>
-              ¿Borrar?
-              <button type="button" className={styles.peligro} onClick={() => alBorrar(cv.id)}>Sí, borrar</button>
-              <button type="button" onClick={() => setConfirmaBorrar(false)}>No</button>
-            </span>
-          ) : (
-            <button type="button" className={`${styles.circular} ${styles.peligroSuave}`} onClick={() => setConfirmaBorrar(true)} title="Borrar este CV" aria-label="Borrar este CV">
-              <Ico nombre="papelera" />
-            </button>
-          )}
+          <Desplegable icono="puntos" etiqueta="Más" titulo="Copiar, hacer oficial o borrar" alineacion="derecha">
+            {({ cerrar }) => (
+              <>
+                <OpcionMenu icono="copiar" onClick={() => { cerrar(); alDuplicar(cv.id); }}>Copiar para otro trabajo</OpcionMenu>
+                {!base.oficial && (
+                  <OpcionMenu
+                    icono="estrella"
+                    onClick={() => {
+                      cerrar();
+                      if (sucio) avisar('Guardá los cambios antes de hacerlo oficial', 'error');
+                      else setConfirma('oficial');
+                    }}
+                  >
+                    Hacer oficial del portafolio
+                  </OpcionMenu>
+                )}
+                <OpcionMenu icono="papelera" onClick={() => { cerrar(); setConfirma('borrar'); }}>Borrar este CV</OpcionMenu>
+              </>
+            )}
+          </Desplegable>
         </div>
       </header>
+
+      {confirma === 'borrar' && (
+        <div className={styles.confirmacion} role="alertdialog" aria-label="Confirmar borrado">
+          <span>¿Borrar «{base.titulo}»? No se puede deshacer.</span>
+          <button type="button" className={styles.peligro} onClick={() => alBorrar(cv.id)}>Sí, borrar</button>
+          <button type="button" onClick={() => setConfirma(null)}>Cancelar</button>
+        </div>
+      )}
+      {confirma === 'oficial' && (
+        <div className={styles.confirmacion} role="alertdialog" aria-label="Confirmar CV oficial">
+          <span>
+            {oficialActual ? `«${oficialActual}» deja de ser el oficial y este lo reemplaza` : 'Este pasa a ser el CV que se descarga desde el portafolio'}.
+          </span>
+          <button type="button" className={styles.primario} onClick={() => { setConfirma(null); alOficial(cv.id); }}>Hacer oficial</button>
+          <button type="button" onClick={() => setConfirma(null)}>Cancelar</button>
+        </div>
+      )}
 
       <div className={styles.cuerpo}>
         <div className={styles.colHoja}>
