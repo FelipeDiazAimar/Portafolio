@@ -6,8 +6,11 @@ import styles from './Fda.module.css';
 
 // Botón + panel flotante (menú). Cierra al hacer click afuera o con Esc; ↑ ↓ mueven entre opciones.
 // `children` es una función ({ cerrar }) que devuelve las opciones (usar <OpcionMenu/>).
-export default function Desplegable({ icono, etiqueta, titulo, alineacion = 'izquierda', tipo = 'menu', ancho = false, activo = false, children }) {
-  const [abierto, setAbierto] = useState(false);
+export default function Desplegable({ icono, etiqueta, titulo, alineacion = 'izquierda', tipo = 'menu', ancho = false, activo = false, soloIcono = false, controlado, children }) {
+  const [interno, setInterno] = useState(false);
+  // `controlado` ({ abierto, setAbierto }) deja abrirlo desde un atajo de teclado
+  const abierto = controlado ? controlado.abierto : interno;
+  const setAbierto = controlado ? controlado.setAbierto : setInterno;
   const raiz = useRef(null);
   const boton = useRef(null);
   const panel = useRef(null);
@@ -16,7 +19,7 @@ export default function Desplegable({ icono, etiqueta, titulo, alineacion = 'izq
   const cerrar = useCallback((devolverFoco = false) => {
     setAbierto(false);
     if (devolverFoco) boton.current?.focus();
-  }, []);
+  }, [setAbierto]);
 
   useEffect(() => {
     if (!abierto) return undefined;
@@ -32,7 +35,7 @@ export default function Desplegable({ icono, etiqueta, titulo, alineacion = 'izq
       (panel.current?.querySelector('[aria-checked="true"]') ?? opciones?.[0])?.focus();
     }
     return () => document.removeEventListener('pointerdown', fuera);
-  }, [abierto, tipo]);
+  }, [abierto, tipo, setAbierto]);
 
   function alTeclear(e) {
     if (e.key === 'Escape') {
@@ -55,7 +58,8 @@ export default function Desplegable({ icono, etiqueta, titulo, alineacion = 'izq
         ref={boton}
         type="button"
         title={titulo}
-        className={activo ? styles.botonActivo : undefined}
+        className={`${activo ? styles.botonActivo : ''} ${soloIcono ? styles.circular : ''}`}
+        aria-label={soloIcono ? titulo : undefined}
         aria-haspopup={tipo === 'panel' ? 'dialog' : 'menu'}
         aria-expanded={abierto}
         aria-controls={abierto ? id : undefined}
@@ -63,7 +67,7 @@ export default function Desplegable({ icono, etiqueta, titulo, alineacion = 'izq
       >
         {icono && <Ico nombre={icono} />}
         {etiqueta && <span className={styles.desplegableTexto}>{etiqueta}</span>}
-        <Ico nombre="abajo" tam={12} className={styles.flechita} />
+        {!soloIcono && <Ico nombre="abajo" tam={12} className={styles.flechita} />}
       </button>
       {abierto && (
         <div className={`${styles.panelFlotante} ${alineacion === 'derecha' ? styles.alDerecha : ''}`} role={tipo === 'panel' ? 'dialog' : 'menu'} aria-label={titulo} id={id} ref={panel}>

@@ -27,6 +27,7 @@ export const leerCv = (id) => pedir(`/cvs/${id}`);
 export const crearCv = (datos) => pedir('/cvs', { metodo: 'POST', cuerpo: datos });
 export const guardarCv = (id, cambios) => pedir(`/cvs/${id}`, { metodo: 'PATCH', cuerpo: cambios });
 export const borrarCv = (id) => pedir(`/cvs/${id}`, { metodo: 'DELETE' });
+export const restaurarCv = (cv) => pedir('/cvs/restaurar', { metodo: 'POST', cuerpo: cv });
 export const duplicarCv = (id) => pedir(`/cvs/${id}/duplicar`, { metodo: 'POST' });
 export const marcarOficial = (id) => pedir(`/cvs/${id}/oficial`, { metodo: 'POST' });
 

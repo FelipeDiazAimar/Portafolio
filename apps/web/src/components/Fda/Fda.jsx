@@ -5,10 +5,13 @@ import Ico from './Iconos.jsx';
 import Login from './Login.jsx';
 import EditorCv from './EditorCv.jsx';
 import PanelLista from './PanelLista.jsx';
-import { borrarCv, crearCv, duplicarCv, estadoSesion, leerCv, leerHtmlBase, listarCvs, marcarOficial, salir } from './api.js';
+import Seguimiento from './Seguimiento.jsx';
+import Atajos from './Atajos.jsx';
+import { borrarCv, crearCv, duplicarCv, estadoSesion, leerCv, leerHtmlBase, listarCvs, marcarOficial, restaurarCv, salir } from './api.js';
 import styles from './Fda.module.css';
 
 const hoy = () => new Date().toISOString().slice(0, 10);
+const SEGUIMIENTO = '__seguimiento__'; // destino especial: la pantalla "Qué sigue"
 
 function alternarTema() {
   const raiz = document.documentElement;
@@ -36,13 +39,15 @@ export default function Fda() {
   const [aviso, setAviso] = useState(null);
   const [ocupadoGlobal, setOcupadoGlobal] = useState(false);
   const [verEditorMovil, setVerEditorMovil] = useState(false);
+  const [ayuda, setAyuda] = useState(false);
   const editorRef = useRef(null);
   const temporizadorAviso = useRef(null);
 
-  const avisar = useCallback((texto, tipo = 'ok') => {
+  // `accion` ({ texto, hacer }) suma un botón al aviso, por ejemplo "Deshacer" (dura más para dar tiempo)
+  const avisar = useCallback((texto, tipo = 'ok', accion = null) => {
     clearTimeout(temporizadorAviso.current);
-    setAviso({ texto, tipo });
-    temporizadorAviso.current = setTimeout(() => setAviso(null), tipo === 'error' ? 8000 : 3500);
+    setAviso({ texto, tipo, accion });
+    temporizadorAviso.current = setTimeout(() => setAviso(null), accion ? 10000 : tipo === 'error' ? 8000 : 3500);
   }, []);
 
   const cargarLista = useCallback(async () => {
@@ -103,10 +108,15 @@ export default function Fda() {
 
   const abrir = useCallback(
     async (id) => {
-      setIdActual(id);
       setPendiente(null);
       setSucio(false);
       setVerEditorMovil(true);
+      if (id === SEGUIMIENTO) {
+        setIdActual(null);
+        setCvActual(null);
+        return;
+      }
+      setIdActual(id);
       setCargandoCv(true);
       try {
         setCvActual(await leerCv(id));
@@ -128,6 +138,11 @@ export default function Fda() {
     }
     if (sucio) setPendiente(id);
     else abrir(id);
+  };
+
+  const irASeguimiento = () => {
+    if (sucio) setPendiente(SEGUIMIENTO);
+    else abrir(SEGUIMIENTO);
   };
 
   async function guardarYCambiar() {
@@ -205,16 +220,30 @@ export default function Fda() {
   }
 
   async function borrar(id) {
+    // se guarda una copia completa para poder deshacer
+    const copia = cvActual?.id === id ? cvActual : await leerCv(id).catch(() => null);
     const ok = await ejecutar(() => borrarCv(id));
-    if (ok) {
-      const datos = await cargarLista();
-      setSucio(false);
-      setCvActual(null);
-      setIdActual(null);
-      setVerEditorMovil(false);
+    if (!ok) return;
+    await cargarLista();
+    setSucio(false);
+    setCvActual(null);
+    setIdActual(null);
+    setVerEditorMovil(false);
+    if (!copia) {
       avisar('CV borrado');
-      if (datos.length && window.innerWidth > 900) abrir(datos[0].id);
+      return;
     }
+    avisar(`«${copia.titulo}» borrado`, 'ok', {
+      texto: 'Deshacer',
+      hacer: async () => {
+        const vuelto = await ejecutar(() => restaurarCv(copia));
+        if (vuelto) {
+          await cargarLista();
+          await abrir(vuelto.id);
+          avisar('CV restaurado');
+        }
+      },
+    });
   }
 
   async function cerrarSesion() {
@@ -231,6 +260,40 @@ export default function Fda() {
 
   const oficial = lista.find((cv) => cv.oficial);
 
+  // Atajos de una tecla. Siempre ven las acciones más recientes (la ref se actualiza en cada render).
+  const atajos = useRef({});
+  atajos.current = {
+    n: nuevoCv,
+    c: () => cvActual && duplicar(cvActual.id),
+    p: () => editorRef.current?.descargarPdf?.(),
+    h: irASeguimiento,
+  };
+  useEffect(() => {
+    if (fase !== 'app') return undefined;
+    const alTeclear = (e) => {
+      if (e.key === 'Escape') {
+        setAyuda(false);
+        return;
+      }
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const en = document.activeElement;
+      const escribiendo = en && (['INPUT', 'TEXTAREA', 'SELECT', 'IFRAME'].includes(en.tagName) || en.isContentEditable);
+      if (escribiendo) return;
+      if (e.key === '?') {
+        e.preventDefault();
+        setAyuda((v) => !v);
+        return;
+      }
+      const accion = atajos.current[e.key.toLowerCase()];
+      if (accion) {
+        e.preventDefault();
+        accion();
+      }
+    };
+    document.addEventListener('keydown', alTeclear);
+    return () => document.removeEventListener('keydown', alTeclear);
+  }, [fase]);
+
   if (fase === 'cargando') return <div className={`${styles.tema} ${styles.login}`}><p className={styles.tenue}>Cargando…</p></div>;
   if (fase === 'login') {
     return (
@@ -238,8 +301,7 @@ export default function Fda() {
         habilitado={habilitado}
         alEntrar={async () => {
           setFase('app');
-          const datos = await cargarLista();
-          if (datos.length && window.innerWidth > 900) abrir((datos.find((c) => c.oficial) ?? datos[0]).id);
+          await cargarLista();
         }}
       />
     );
@@ -251,10 +313,10 @@ export default function Fda() {
         <button type="button" className={`${styles.soloMovil} ${styles.circular}`} onClick={() => setVerEditorMovil(false)} aria-label="Volver a la lista">
           <Ico nombre="atras" />
         </button>
-        <strong className={styles.marca}>
+        <button type="button" className={styles.marcaBoton} onClick={irASeguimiento} title="Ir a “Qué sigue” (H)">
           <span className={styles.logo} aria-hidden="true">F</span>
-          <span>FDA <small>CVs</small></span>
-        </strong>
+          <strong className={styles.marca}>FDA <small>CVs</small></strong>
+        </button>
         <span className={styles.espacio} />
         {oficial && (
           <button type="button" className={styles.chipOficial} onClick={() => elegir(oficial.id)} title="Abrir el CV oficial del portafolio">
@@ -268,6 +330,7 @@ export default function Fda() {
         <button type="button" onClick={nuevoCv} disabled={ocupadoGlobal} className={styles.primario}>
           <Ico nombre="mas" /> <span className={styles.ocultoChico}>Nuevo CV</span>
         </button>
+        <Atajos abierto={ayuda} setAbierto={setAyuda} />
         <button type="button" className={styles.circular} onClick={alternarTema} aria-label="Cambiar tema" title="Cambiar tema"><Ico nombre="luna" /></button>
         <button type="button" className={styles.circular} onClick={cerrarSesion} aria-label="Cerrar sesión" title="Cerrar sesión"><Ico nombre="salir" /></button>
       </header>
@@ -307,10 +370,17 @@ export default function Fda() {
             oficialActual={oficial && oficial.id !== cvActual.id ? oficial.titulo : null}
           />
         )}
-        {!cargandoCv && !cvActual && <p className={styles.centro}>Elegí un CV de la lista o creá uno nuevo.</p>}
+        {!cargandoCv && !cvActual && <Seguimiento lista={lista} alElegir={elegir} alCargarBase={cargarBaseComoOficial} ocupado={ocupadoGlobal} />}
       </div>
 
-      {aviso && <div className={`${styles.aviso} ${aviso.tipo === 'error' ? styles.avisoError : ''}`} role="status">{aviso.texto}</div>}
+      {aviso && (
+        <div className={`${styles.aviso} ${aviso.tipo === 'error' ? styles.avisoError : ''}`} role="status">
+          <span>{aviso.texto}</span>
+          {aviso.accion && (
+            <button type="button" onClick={() => { const { hacer } = aviso.accion; setAviso(null); hacer(); }}>{aviso.accion.texto}</button>
+          )}
+        </div>
+      )}
     </div>
   );
 }

@@ -201,6 +201,12 @@ Redondez generosa y con jerarquía: píldora (999 px) para botones, fichas, busc
 ### Menús desplegables
 - Panel de 1 rem de radio con opciones de 2,25 rem; navegables con ↑ ↓, se cierran con Esc o clic afuera; la opción elegida lleva una marca.
 
+### Qué sigue (inicio)
+- Lista de tareas en columnas sin tarjetas: bloques separados por un filete, filas planas que abren el CV, y una barra segmentada por estado con su leyenda. Los avisos usan un fondo dorado suave, no un borde de color.
+
+### Avisos con acción
+- El aviso inferior puede llevar un botón en píldora ("Deshacer") y dura 10 s cuando lo lleva.
+
 ### La hoja editable (componente distintivo)
 - El CV a tamaño A4 escalado al ancho; cada texto es editable con clic, con contorno punteado al pasar el cursor y contorno celeste al editar. Solo texto plano: no hay saltos de línea ni estructura nueva. El HTML guardado queda sin marcas de edición.
 

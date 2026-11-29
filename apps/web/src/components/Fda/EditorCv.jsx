@@ -65,7 +65,8 @@ const EditorCv = forwardRef(function EditorCv({ cv, alActualizar, alDuplicar, al
     }
   }, [borrador, base, cv.id, alActualizar, avisar]);
 
-  useImperativeHandle(ref, () => ({ guardar }), [guardar]);
+  // sin lista de dependencias: así el atajo "P" siempre usa el estado más reciente
+  useImperativeHandle(ref, () => ({ guardar, descargarPdf: bajarPdf }));
 
   const guardarSinError = useCallback(() => {
     guardar().catch(() => {});

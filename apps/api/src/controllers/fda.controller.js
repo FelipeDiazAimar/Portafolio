@@ -64,7 +64,8 @@ const borrar = envolver(async (req, res) => {
   await cvs.borrar(req.params.id);
   res.json({ ok: true });
 });
+const restaurar = envolver(async (req, res) => res.status(201).json(await cvs.restaurar(req.body)));
 const duplicar = envolver(async (req, res) => res.status(201).json(await cvs.duplicar(req.params.id)));
 const oficial = envolver(async (req, res) => res.json(await cvs.marcarOficial(req.params.id)));
 
-module.exports = { estadoSesion, entrar, salir, listar, obtener, crear, actualizar, borrar, duplicar, oficial };
+module.exports = { estadoSesion, entrar, salir, listar, obtener, crear, actualizar, borrar, restaurar, duplicar, oficial };

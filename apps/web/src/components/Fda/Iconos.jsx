@@ -22,6 +22,8 @@ const TRAZOS = {
   puntos: 'M5 12h.01M12 12h.01M19 12h.01',
   calendario: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
   adelante: 'm9 5 7 7-7 7',
+  teclado: 'M3 7h18v10H3zM7 11h.01M11 11h.01M15 11h.01M7 14h10',
+  inicio: 'M4 11 12 4l8 7v9h-5v-5H9v5H4z',
   abajo: 'm6 9 6 6 6-6',
   cerrar: 'M6 6l12 12M18 6 6 18',
   check: 'm5 12.5 4.5 4.5L19 7.5',

@@ -130,6 +130,27 @@ async function borrar(id) {
   return cv;
 }
 
+// Vuelve a crear un CV que se acababa de borrar ("Deshacer"): mismo id y misma hora de armado.
+async function restaurar(datos = {}) {
+  if (!esUuid(datos.id)) throw fallo('"id" inválido');
+  const fila = limpiar(datos);
+  fila.id = datos.id;
+  for (const campo of ['creado', 'actualizado']) {
+    if (datos[campo] === undefined) continue;
+    const t = Date.parse(datos[campo]);
+    if (Number.isNaN(t)) throw fallo(`"${campo}" tiene que ser una fecha y hora`);
+    fila[campo] = new Date(t).toISOString();
+  }
+  const supabase = getSupabaseClient();
+  const { error } = await supabase.from(TABLA).insert(fila);
+  if (error) {
+    if (error.code === '23505') throw fallo('Ese CV ya existe: no hace falta restaurarlo', 409);
+    throw errorDeTabla(error);
+  }
+  if (datos.oficial === true) await marcarOficial(fila.id);
+  return obtener(fila.id);
+}
+
 // Copia un CV (la copia nunca queda como oficial). Sirve para armar uno nuevo a partir de otro.
 async function duplicar(id) {
   const origen = await obtener(id);
@@ -145,4 +166,4 @@ async function duplicar(id) {
   });
 }
 
-module.exports = { ESTADOS, listar, obtener, obtenerOficial, crear, actualizar, borrar, duplicar, marcarOficial, resolverId, esUuid, limpiar };
+module.exports = { ESTADOS, listar, obtener, obtenerOficial, crear, actualizar, borrar, restaurar, duplicar, marcarOficial, resolverId, esUuid, limpiar };

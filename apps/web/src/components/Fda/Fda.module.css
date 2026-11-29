@@ -951,6 +951,9 @@
 
 /* ───────── aviso ───────── */
 .aviso {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
   position: fixed;
   left: 50%;
   bottom: 1.3rem;
@@ -975,6 +978,19 @@
 
 @keyframes entra {
   from { opacity: 0; transform: translate(-50%, 6px); }
+}
+
+.app .aviso button {
+  min-height: 1.9rem;
+  padding: 0.1rem 0.8rem;
+  border-color: color-mix(in srgb, currentColor 45%, transparent);
+  color: inherit;
+  font-weight: 650;
+}
+
+.app .aviso button:hover:not(:disabled) {
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  border-color: currentColor;
 }
 
 /* ───────── entrada ───────── */
@@ -1049,6 +1065,10 @@
 }
 
 @media (max-width: 900px) {
+  .segGrilla {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .app {
     grid-template-columns: 1fr;
     grid-template-areas: 'barra' 'lateral';
@@ -1360,4 +1380,193 @@
   min-height: 1.85rem;
   padding: 0.1rem 0.7rem;
   font-size: 0.8rem;
+}
+
+
+/* ───────── marca (vuelve a "Qué sigue") ───────── */
+.app .marcaBoton {
+  min-height: 0;
+  gap: 0.6rem;
+  padding: 0.2rem 0.7rem 0.2rem 0.2rem;
+  border-color: transparent;
+}
+
+/* ───────── atajos ───────── */
+.atajosPanel {
+  width: 18.5rem;
+  padding: 0.5rem;
+}
+
+.atajosPanel h2 {
+  margin-bottom: 0.5rem;
+}
+
+.atajosLista {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  margin: 0;
+}
+
+.atajosLista > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  min-height: 2rem;
+  font-size: 0.85rem;
+}
+
+.atajosLista dt {
+  display: flex;
+  gap: 0.25rem;
+  order: 2;
+}
+
+.atajosLista dd {
+  margin: 0;
+}
+
+.tecla {
+  min-width: 1.6rem;
+  padding: 0.12rem 0.45rem;
+  border: 1px solid var(--linea-fuerte);
+  border-bottom-width: 2px;
+  border-radius: 0.45rem;
+  background: var(--mesa);
+  font: 500 0.75rem var(--t-codigo);
+  text-align: center;
+}
+
+/* ───────── Qué sigue ───────── */
+.seguimiento {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: 62rem;
+  margin: 0 auto;
+  padding: 0.6rem 0.6rem 2.5rem;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--linea-fuerte) transparent;
+}
+
+.segH1 {
+  margin: 0 0 0.2rem;
+  font-family: var(--t-titulos);
+  font-size: 1.7rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.segGrilla {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.6rem 2.6rem;
+  margin-top: 1.4rem;
+}
+
+.segBloque {
+  min-width: 0;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--linea);
+}
+
+.segTitulo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.5rem;
+  font-family: var(--t-titulos);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.segCuenta {
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  background: var(--panel-2);
+  color: var(--tenue);
+  font: 600 0.74rem var(--t-interfaz);
+  font-variant-numeric: tabular-nums;
+}
+
+.segLista {
+  list-style: none;
+  margin: 0 -0.5rem;
+  padding: 0;
+}
+
+.app .segFila {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.8rem;
+  width: 100%;
+  min-height: 2.4rem;
+  padding: 0.4rem 0.6rem;
+  border: 0;
+  border-radius: 0.8rem;
+  text-align: left;
+  white-space: normal;
+}
+
+.app .segFila:hover:not(:disabled) {
+  background: var(--panel);
+}
+
+.segFilaTitulo {
+  font-weight: 600;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.segFilaDetalle {
+  flex: none;
+  color: var(--tenue);
+  font-size: 0.8rem;
+  text-align: right;
+}
+
+.segAviso {
+  margin: 0.4rem 0 0;
+  padding: 0.5rem 0.8rem;
+  border-radius: 0.8rem;
+  background: color-mix(in srgb, var(--dorado) 12%, transparent);
+  font-size: 0.85rem;
+}
+
+.segBarra {
+  display: flex;
+  gap: 3px;
+  height: 0.7rem;
+  margin: 0.2rem 0 0.8rem;
+  overflow: hidden;
+  border-radius: 999px;
+}
+
+.segBarra span {
+  min-width: 0.7rem;
+  background: var(--punto, var(--tenue));
+}
+
+.segLeyenda {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.segLeyenda li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.86rem;
+}
+
+.segLeyenda b {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
 }

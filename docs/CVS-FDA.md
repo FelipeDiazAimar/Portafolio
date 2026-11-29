@@ -9,6 +9,12 @@ Guía para armar, guardar y publicar CVs. **Si sos la IA y Felipe te pide "armam
 - **CV oficial** = el que usa el portafolio. El botón "Descargar CV" del footer apunta a `/CV-Felipe-Diaz-Aimar.pdf`, que ahora entrega el PDF del oficial (`/cv/oficial/pdf`). Hay como máximo uno.
 - El dominio vigente del portafolio es **https://aimarfelipe.vercel.app** (va en la franja inferior de cada CV).
 
+## Qué hay en la pantalla
+
+- **Qué sigue** (inicio de `/fda`, y botón con el logo o tecla `H`): borradores para terminar, CVs a los que les faltan puesto, empresa o contexto, estado del CV oficial (avisa si hace 3 meses o más que no se edita) y el reparto por estado.
+- **Deshacer**: al borrar un CV aparece "Deshacer" por 10 segundos; vuelve con el mismo id y la misma hora de armado (`POST /api/fda/cvs/restaurar`).
+- **Atajos** (se ignoran al escribir): `/` buscar, `N` nuevo CV, `C` copiar el abierto, `P` descargar su PDF, `H` volver a "Qué sigue", `Ctrl+S` guardar, `?` ver la lista de atajos.
+
 ## Dónde vive cada cosa
 
 | Qué | Dónde |

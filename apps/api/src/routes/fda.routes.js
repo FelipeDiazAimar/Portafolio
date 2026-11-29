@@ -12,6 +12,7 @@ router.delete('/sesion', c.salir);
 // ABM de CVs (con sesión)
 router.get('/cvs', exigirSesion, c.listar);
 router.post('/cvs', exigirSesion, c.crear);
+router.post('/cvs/restaurar', exigirSesion, c.restaurar); // "Deshacer" tras borrar
 router.get('/cvs/:id', exigirSesion, c.obtener);
 router.patch('/cvs/:id', exigirSesion, c.actualizar);
 router.delete('/cvs/:id', exigirSesion, c.borrar);
