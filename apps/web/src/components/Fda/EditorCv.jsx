@@ -6,7 +6,7 @@ import HojaEditable from './HojaEditable.jsx';
 import Desplegable, { OpcionMenu } from './Desplegable.jsx';
 import Segmentado from './Segmentado.jsx';
 import { guardarCv } from './api.js';
-import { ESTADOS, ETIQUETAS_ESTADO, URL_PORTAFOLIO, conBase, enlaceCorreo, enlaceWhatsApp, mensajeCompartir, nombreArchivo } from '@/lib/cvs.js';
+import { ESTADOS, ETIQUETAS_ESTADO, URL_PORTAFOLIO, conBase, enlaceCorreo, enlaceWhatsApp, fechaHora, mensajeCompartir, nombreArchivo } from '@/lib/cvs.js';
 import styles from './Fda.module.css';
 
 const CAMPOS = ['titulo', 'puesto', 'empresa', 'fecha', 'estado', 'url_oferta', 'contexto', 'notas', 'html'];
@@ -29,7 +29,6 @@ const origenPublico = () => (/^(localhost|127\.)/.test(location.hostname) ? URL_
 const EditorCv = forwardRef(function EditorCv({ cv, alActualizar, alDuplicar, alOficial, alBorrar, alCambiarSucio, avisar }, ref) {
   const [base, setBase] = useState(cv); // última versión guardada
   const [borrador, setBorrador] = useState(() => aBorrador(cv));
-  const [pestana, setPestana] = useState('hoja');
   const [ocupado, setOcupado] = useState('');
   const [confirmaBorrar, setConfirmaBorrar] = useState(false);
   const [puedeCompartirArchivo, setPuedeCompartirArchivo] = useState(false);
@@ -135,92 +134,83 @@ const EditorCv = forwardRef(function EditorCv({ cv, alActualizar, alDuplicar, al
   return (
     <section className={styles.editor} onKeyDown={alTeclear} aria-label={`Editor del CV ${base.titulo}`}>
       <header className={styles.cabecera}>
-        <input className={styles.titulo} value={borrador.titulo} onChange={poner('titulo')} aria-label="Título del CV" maxLength={160} />
-        <div className={styles.insignias}>
-          {base.oficial && (
-            <span className={`${styles.insignia} ${styles.insigniaOficial}`}>
-              <Ico nombre="estrella" tam={12} /> Oficial del portafolio
+        <div className={styles.cabTitulo}>
+          <input className={styles.titulo} value={borrador.titulo} onChange={poner('titulo')} aria-label="Título del CV" maxLength={160} />
+          <p className={styles.meta}>
+            <span title="Cuándo se armó este CV">Armado el {fechaHora(base.creado)}</span>
+            {base.actualizado && base.actualizado !== base.creado && <span title="Último guardado">editado {fechaHora(base.actualizado)}</span>}
+            {base.oficial && (
+              <span className={`${styles.insignia} ${styles.insigniaOficial}`}>
+                <Ico nombre="estrella" tam={12} /> Oficial del portafolio
+              </span>
+            )}
+            {sucio && <span className={`${styles.insignia} ${styles.insigniaSucio}`}>Sin guardar</span>}
+          </p>
+        </div>
+
+        <div className={styles.acciones} role="toolbar" aria-label="Acciones del CV">
+          <button type="button" className={styles.primario} onClick={guardarSinError} disabled={!sucio || ocupado === 'guardar'}>
+            <Ico nombre="guardar" /> {ocupado === 'guardar' ? 'Guardando…' : 'Guardar'}
+          </button>
+
+          <Desplegable icono="descargar" etiqueta={ocupado === 'pdf' ? 'Generando…' : 'Descargar'} titulo="Descargar el CV" alineacion="derecha">
+            {({ cerrar }) => (
+              <>
+                <OpcionMenu icono="pdf" onClick={() => { cerrar(); bajarPdf(); }}>PDF (A4)</OpcionMenu>
+                <OpcionMenu icono="codigo" onClick={() => { cerrar(); bajarHtml(); }}>Página web (.html)</OpcionMenu>
+              </>
+            )}
+          </Desplegable>
+
+          <Desplegable icono="compartir" etiqueta="Compartir" titulo="Mandar el CV" alineacion="derecha">
+            {({ cerrar }) => (
+              <>
+                <OpcionMenu icono="whatsapp" href={enlaceWhatsApp(mensaje().texto)} target="_blank" rel="noopener noreferrer" onClick={cerrar}>WhatsApp</OpcionMenu>
+                <OpcionMenu icono="correo" href={enlaceCorreo(mensaje().asunto, mensaje().texto)} onClick={cerrar}>Correo</OpcionMenu>
+                <OpcionMenu icono="enlace" onClick={() => { cerrar(); copiarEnlace(); }}>Copiar enlace al PDF</OpcionMenu>
+                {puedeCompartirArchivo && <OpcionMenu icono="archivo" onClick={() => { cerrar(); enviarArchivo(); }}>Enviar el archivo…</OpcionMenu>}
+              </>
+            )}
+          </Desplegable>
+
+          <button type="button" onClick={() => alDuplicar(cv.id)} title="Hacer una copia para armar otro CV">
+            <Ico nombre="copiar" /> Copiar
+          </button>
+          <button
+            type="button"
+            onClick={() => alOficial(cv.id)}
+            disabled={base.oficial || sucio}
+            title={sucio ? 'Guardá los cambios primero' : 'Usar este CV en el portafolio (botón "Descargar CV")'}
+          >
+            <Ico nombre="estrella" /> {base.oficial ? 'Es el oficial' : 'Hacer oficial'}
+          </button>
+
+          {confirmaBorrar ? (
+            <span className={styles.confirmar}>
+              ¿Borrar?
+              <button type="button" className={styles.peligro} onClick={() => alBorrar(cv.id)}>Sí, borrar</button>
+              <button type="button" onClick={() => setConfirmaBorrar(false)}>No</button>
             </span>
+          ) : (
+            <button type="button" className={`${styles.circular} ${styles.peligroSuave}`} onClick={() => setConfirmaBorrar(true)} title="Borrar este CV" aria-label="Borrar este CV">
+              <Ico nombre="papelera" />
+            </button>
           )}
-          {sucio && <span className={`${styles.insignia} ${styles.insigniaSucio}`}>Sin guardar</span>}
         </div>
       </header>
 
-      <div className={styles.acciones} role="toolbar" aria-label="Acciones del CV">
-        <button type="button" className={styles.primario} onClick={guardarSinError} disabled={!sucio || ocupado === 'guardar'}>
-          <Ico nombre="guardar" /> {ocupado === 'guardar' ? 'Guardando…' : 'Guardar'}
-        </button>
+      <div className={styles.cuerpo}>
+        <div className={styles.colHoja}>
+          <p className={styles.pista}>
+            <Ico nombre="lapiz" tam={14} /> Hacé clic en cualquier texto de la hoja para editarlo. Ctrl + S guarda.
+          </p>
+          <HojaEditable inicial={cv.html} alCambiar={ponerValor('html')} alGuardar={guardarSinError} />
+        </div>
 
-        <Desplegable icono="descargar" etiqueta={ocupado === 'pdf' ? 'Generando…' : 'Descargar'} titulo="Descargar el CV">
-          {({ cerrar }) => (
-            <>
-              <OpcionMenu icono="pdf" onClick={() => { cerrar(); bajarPdf(); }}>PDF (A4)</OpcionMenu>
-              <OpcionMenu icono="codigo" onClick={() => { cerrar(); bajarHtml(); }}>Página web (.html)</OpcionMenu>
-            </>
-          )}
-        </Desplegable>
-
-        <Desplegable icono="compartir" etiqueta="Compartir" titulo="Mandar el CV">
-          {({ cerrar }) => (
-            <>
-              <OpcionMenu icono="whatsapp" href={enlaceWhatsApp(mensaje().texto)} target="_blank" rel="noopener noreferrer" onClick={cerrar}>WhatsApp</OpcionMenu>
-              <OpcionMenu icono="correo" href={enlaceCorreo(mensaje().asunto, mensaje().texto)} onClick={cerrar}>Correo</OpcionMenu>
-              <OpcionMenu icono="enlace" onClick={() => { cerrar(); copiarEnlace(); }}>Copiar enlace al PDF</OpcionMenu>
-              {puedeCompartirArchivo && <OpcionMenu icono="archivo" onClick={() => { cerrar(); enviarArchivo(); }}>Enviar el archivo…</OpcionMenu>}
-            </>
-          )}
-        </Desplegable>
-
-        <button type="button" onClick={() => alDuplicar(cv.id)} title="Hacer una copia para armar otro CV">
-          <Ico nombre="copiar" /> Copiar
-        </button>
-        <button
-          type="button"
-          onClick={() => alOficial(cv.id)}
-          disabled={base.oficial || sucio}
-          title={sucio ? 'Guardá los cambios primero' : 'Usar este CV en el portafolio (botón "Descargar CV")'}
-        >
-          <Ico nombre="estrella" /> {base.oficial ? 'Es el oficial' : 'Hacer oficial'}
-        </button>
-
-        <span className={styles.espacio} />
-        {confirmaBorrar ? (
-          <span className={styles.confirmar}>
-            ¿Borrar este CV?
-            <button type="button" className={styles.peligro} onClick={() => alBorrar(cv.id)}>Sí, borrar</button>
-            <button type="button" onClick={() => setConfirmaBorrar(false)}>No</button>
-          </span>
-        ) : (
-          <button type="button" className={styles.peligroSuave} onClick={() => setConfirmaBorrar(true)} title="Borrar este CV">
-            <Ico nombre="papelera" /> Borrar
-          </button>
-        )}
-      </div>
-
-      <nav className={styles.pestanas} role="tablist">
-        {[
-          ['hoja', 'Hoja'],
-          ['trabajo', 'Trabajo y contexto'],
-        ].map(([id, texto]) => (
-          <button key={id} type="button" role="tab" aria-selected={pestana === id} className={pestana === id ? styles.pestanaActiva : ''} onClick={() => setPestana(id)}>
-            {texto}
-          </button>
-        ))}
-      </nav>
-
-      {/* la hoja queda montada aunque se cambie de pestaña: así no se pierde lo escrito ni el deshacer */}
-      <div className={styles.soloVista} hidden={pestana !== 'hoja'}>
-        <p className={styles.pista}>
-          <Ico nombre="lapiz" tam={14} /> Hacé clic en cualquier texto de la hoja para editarlo. Ctrl + S guarda.
-        </p>
-        <HojaEditable inicial={cv.html} alCambiar={ponerValor('html')} alGuardar={guardarSinError} />
-      </div>
-
-      {pestana === 'trabajo' && (
-        <div className={styles.trabajo}>
-          <p className={styles.tenue}>Para qué trabajo se armó este CV. La IA guarda acá el contexto de la oferta cada vez que arma uno nuevo.</p>
+        <aside className={styles.datos} aria-label="Datos del trabajo">
+          <h2 className={styles.datosTitulo}>Para qué trabajo es</h2>
           <div className={styles.rejilla}>
-            <label>Puesto<input value={borrador.puesto} onChange={poner('puesto')} maxLength={200} placeholder="Ej: Desarrollador full stack" /></label>
+            <label className={styles.ancha}>Puesto<input value={borrador.puesto} onChange={poner('puesto')} maxLength={200} placeholder="Ej: Desarrollador full stack" /></label>
             <label>Empresa<input value={borrador.empresa} onChange={poner('empresa')} maxLength={200} placeholder="Ej: Acme S.A." /></label>
             <label>Fecha<input type="date" value={borrador.fecha} onChange={poner('fecha')} /></label>
             <label className={styles.ancha}>
@@ -233,23 +223,18 @@ const EditorCv = forwardRef(function EditorCv({ cv, alActualizar, alDuplicar, al
           </div>
           <div className={styles.campo}>
             <span className={styles.campoEtiqueta}>Estado</span>
-            <Segmentado
-              etiqueta="Estado del CV"
-              valor={borrador.estado}
-              alCambiar={ponerValor('estado')}
-              opciones={ESTADOS.map((e) => [e, ETIQUETAS_ESTADO[e]])}
-            />
+            <Segmentado etiqueta="Estado del CV" valor={borrador.estado} alCambiar={ponerValor('estado')} opciones={ESTADOS.map((e) => [e, ETIQUETAS_ESTADO[e]])} />
           </div>
           <label className={styles.bloque}>
-            Contexto del trabajo (oferta, requisitos, lo que se le pasó a la IA)
-            <textarea value={borrador.contexto} onChange={poner('contexto')} rows={12} placeholder="Pegá acá la descripción del puesto y lo que se conversó…" />
+            Contexto de la oferta
+            <textarea value={borrador.contexto} onChange={poner('contexto')} rows={7} placeholder="Descripción del puesto y lo que se le pasó a la IA…" />
           </label>
           <label className={styles.bloque}>
-            Notas (qué se cambió en este CV y por qué)
-            <textarea value={borrador.notas} onChange={poner('notas')} rows={5} />
+            Notas
+            <textarea value={borrador.notas} onChange={poner('notas')} rows={4} placeholder="Qué se cambió en este CV y por qué" />
           </label>
-        </div>
-      )}
+        </aside>
+      </div>
     </section>
   );
 });

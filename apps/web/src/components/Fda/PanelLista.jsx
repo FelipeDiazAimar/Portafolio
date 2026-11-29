@@ -5,7 +5,7 @@ import Ico from './Iconos.jsx';
 import Buscador from './Buscador.jsx';
 import FiltroEstado from './FiltroEstado.jsx';
 import Desplegable, { OpcionMenu } from './Desplegable.jsx';
-import { ESTADOS, ETIQUETAS_ESTADO } from '@/lib/cvs.js';
+import { ESTADOS, ETIQUETAS_ESTADO, horaCorta } from '@/lib/cvs.js';
 import styles from './Fda.module.css';
 
 const MESES_CORTOS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
@@ -60,9 +60,12 @@ function Tarjeta({ cv, activa, alElegir }) {
           <span>{cv.titulo}</span>
         </span>
         <span className={styles.tarjetaPuesto}>{[cv.puesto, cv.empresa].filter(Boolean).join(' · ') || 'Sin puesto ni empresa'}</span>
-        <span className={`${styles.estado} ${styles[`punto_${cv.estado}`]}`}>
-          <span className={styles.fichaPunto} aria-hidden="true" />
-          {ETIQUETAS_ESTADO[cv.estado]}
+        <span className={styles.tarjetaPie}>
+          <span className={`${styles.estado} ${styles[`punto_${cv.estado}`]}`}>
+            <span className={styles.fichaPunto} aria-hidden="true" />
+            {ETIQUETAS_ESTADO[cv.estado]}
+          </span>
+          <time className={styles.hora} dateTime={cv.creado} title="Hora en que se armó este CV">{horaCorta(cv.creado)}</time>
         </span>
       </span>
     </button>

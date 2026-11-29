@@ -51,6 +51,20 @@ export function fechaCorta(iso) {
   return `${d}/${m}/${a}`;
 }
 
+// Hora local (24 h) de un instante ISO, ej. "14:32".
+export function horaCorta(iso) {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? '' : d.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false });
+}
+
+// "29/11/2026 · 14:32" en hora local.
+export function fechaHora(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  const fecha = d.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  return `${fecha} · ${horaCorta(iso)}`;
+}
+
 // Enlaces para mandar un CV (WhatsApp / mail). `url` es el PDF público del CV.
 export function mensajeCompartir(cv, url) {
   const para = [cv?.puesto, cv?.empresa && `en ${cv.empresa}`].filter(Boolean).join(' ');

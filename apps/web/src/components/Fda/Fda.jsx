@@ -200,6 +200,8 @@ export default function Fda() {
     setFase('login');
   }
 
+  const oficial = lista.find((cv) => cv.oficial);
+
   if (fase === 'cargando') return <div className={`${styles.tema} ${styles.login}`}><p className={styles.tenue}>Cargando…</p></div>;
   if (fase === 'login') {
     return (
@@ -217,16 +219,28 @@ export default function Fda() {
   return (
     <div className={`${styles.tema} ${styles.app} ${verEditorMovil ? styles.verEditor : ''}`}>
       <header className={styles.barra}>
-        <button type="button" className={styles.soloMovil} onClick={() => setVerEditorMovil(false)} aria-label="Volver a la lista">
+        <button type="button" className={`${styles.soloMovil} ${styles.circular}`} onClick={() => setVerEditorMovil(false)} aria-label="Volver a la lista">
           <Ico nombre="atras" />
         </button>
-        <strong className={styles.marca}>FDA<span> CVs</span></strong>
+        <strong className={styles.marca}>
+          <span className={styles.logo} aria-hidden="true">F</span>
+          <span>FDA <small>CVs</small></span>
+        </strong>
         <span className={styles.espacio} />
+        {oficial && (
+          <button type="button" className={styles.chipOficial} onClick={() => elegir(oficial.id)} title="Abrir el CV oficial del portafolio">
+            <Ico nombre="estrella" tam={14} />
+            <span>{oficial.titulo}</span>
+          </button>
+        )}
+        <a className={`${styles.enlacePildora} ${styles.ocultoChico}`} href="/" target="_blank" rel="noopener noreferrer">
+          <Ico nombre="externo" tam={14} /> Portafolio
+        </a>
         <button type="button" onClick={nuevoCv} disabled={ocupadoGlobal} className={styles.primario}>
           <Ico nombre="mas" /> <span className={styles.ocultoChico}>Nuevo CV</span>
         </button>
-        <button type="button" onClick={alternarTema} aria-label="Cambiar tema"><Ico nombre="luna" /></button>
-        <button type="button" onClick={cerrarSesion} aria-label="Cerrar sesión"><Ico nombre="salir" /></button>
+        <button type="button" className={styles.circular} onClick={alternarTema} aria-label="Cambiar tema" title="Cambiar tema"><Ico nombre="luna" /></button>
+        <button type="button" className={styles.circular} onClick={cerrarSesion} aria-label="Cerrar sesión" title="Cerrar sesión"><Ico nombre="salir" /></button>
       </header>
 
       <PanelLista
