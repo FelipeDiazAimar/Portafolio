@@ -1,20 +1,72 @@
-/* ABM de CVs (/fda). Usa los tokens del sitio (--color-*), así sigue el tema claro/oscuro. */
+/* ABM de CVs (/fda): una mesa de trabajo. La hoja A4 es lo único que brilla; la interfaz se queda quieta
+   alrededor. Paleta propia (no la del sitio) con el azul del CV como único acento. */
+
+.tema {
+  --mesa: #14181d;
+  --panel: #1a1f26;
+  --panel-2: #222932;
+  --linea: rgba(255, 255, 255, 0.08);
+  --linea-fuerte: rgba(255, 255, 255, 0.16);
+  --tinta: #eef1f5;
+  --tenue: #8d98a7;
+  --acento: #4aa3d8;
+  --acento-fuerte: #2978ab;
+  --sobre-acento: #04141f;
+  --papel-sombra: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 28px 60px -18px rgba(0, 0, 0, 0.7), 0 6px 16px rgba(0, 0, 0, 0.35);
+  --ok: #3fbf86;
+  --mal: #ef6a6a;
+  --dorado: #e6b422;
+  --t-titulos: var(--fda-titulos), 'Segoe UI', system-ui, sans-serif;
+  --t-interfaz: var(--fda-interfaz), 'Segoe UI', system-ui, sans-serif;
+  --t-codigo: var(--fda-codigo), ui-monospace, Consolas, monospace;
+  font-family: var(--t-interfaz);
+  color: var(--tinta);
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: light) {
+  :global(:root:not([data-theme])) .tema {
+    --mesa: #dfe4ea;
+    --panel: #f4f6f9;
+    --panel-2: #e8ecf1;
+    --linea: rgba(20, 30, 45, 0.1);
+    --linea-fuerte: rgba(20, 30, 45, 0.2);
+    --tinta: #141b24;
+    --tenue: #5d6978;
+    --acento: #1f6e9f;
+    --acento-fuerte: #1f6e9f;
+    --sobre-acento: #fff;
+    --papel-sombra: 0 24px 50px -20px rgba(30, 50, 80, 0.45), 0 4px 12px rgba(30, 50, 80, 0.15);
+    --mal: #c93c3c;
+    --dorado: #b88a00;
+    color-scheme: light;
+  }
+}
+
+:global(:root[data-theme='light']) .tema {
+  --mesa: #dfe4ea;
+  --panel: #f4f6f9;
+  --panel-2: #e8ecf1;
+  --linea: rgba(20, 30, 45, 0.1);
+  --linea-fuerte: rgba(20, 30, 45, 0.2);
+  --tinta: #141b24;
+  --tenue: #5d6978;
+  --acento: #1f6e9f;
+  --acento-fuerte: #1f6e9f;
+  --sobre-acento: #fff;
+  --papel-sombra: 0 24px 50px -20px rgba(30, 50, 80, 0.45), 0 4px 12px rgba(30, 50, 80, 0.15);
+  --mal: #c93c3c;
+  --dorado: #b88a00;
+  color-scheme: light;
+}
+
 .app {
-  --sup: color-mix(in srgb, var(--color-fg) 4.5%, var(--color-bg));
-  --sup-2: color-mix(in srgb, var(--color-fg) 8%, var(--color-bg));
-  --linea: var(--color-border);
-  --texto-tenue: var(--color-muted);
-  --acento: var(--color-accent);
-  --ok: #2fa86b;
-  --mal: #e5484d;
-  font-family: var(--font-sans);
-  color: var(--color-fg);
   height: 100dvh;
   display: grid;
-  grid-template-columns: minmax(280px, 340px) 1fr;
+  grid-template-columns: minmax(300px, 360px) 1fr;
   grid-template-rows: auto 1fr;
   grid-template-areas: 'barra barra' 'lateral principal';
-  background: var(--color-bg);
+  background: var(--mesa);
 }
 
 .app button,
@@ -27,60 +79,60 @@
   color: inherit;
 }
 
+/* ───────── botones ───────── */
 .app button,
-.login button,
-.app a.enlaceBoton {
+.login button {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  min-height: 2.1rem;
-  padding: 0.35rem 0.75rem;
-  border: 1px solid var(--linea);
-  border-radius: 0.55rem;
-  background: var(--sup);
-  font-size: 0.85rem;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 2.2rem;
+  padding: 0.3rem 0.8rem;
+  border: 1px solid var(--linea-fuerte);
+  border-radius: 0.6rem;
+  background: transparent;
+  font-size: 0.86rem;
+  font-weight: 500;
   cursor: pointer;
-  transition: background-color 0.15s, border-color 0.15s, transform 0.1s;
   white-space: nowrap;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s, transform 0.1s;
 }
 
 .app button:hover:not(:disabled),
 .login button:hover:not(:disabled) {
-  background: var(--sup-2);
+  background: var(--panel-2);
+  border-color: color-mix(in srgb, var(--tinta) 30%, transparent);
 }
 
-.app button:active:not(:disabled) {
+.app button:active:not(:disabled),
+.login button:active:not(:disabled) {
   transform: translateY(1px);
 }
 
 .app button:disabled,
 .login button:disabled {
-  opacity: 0.5;
+  opacity: 0.4;
   cursor: default;
 }
 
-.app button:focus-visible,
-.app input:focus-visible,
-.app select:focus-visible,
-.app textarea:focus-visible,
-.login input:focus-visible,
-.login button:focus-visible,
-.app a:focus-visible {
+.app :focus-visible,
+.login :focus-visible {
   outline: 2px solid var(--acento);
-  outline-offset: 1px;
+  outline-offset: 2px;
 }
 
 .app .primario,
 .login .primario {
   background: var(--acento);
   border-color: var(--acento);
-  color: #fff;
-  font-weight: 600;
+  color: var(--sobre-acento);
+  font-weight: 650;
 }
 
 .app .primario:hover:not(:disabled),
 .login .primario:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--acento) 85%, #000);
+  background: color-mix(in srgb, var(--acento) 86%, #fff);
+  border-color: transparent;
 }
 
 .app .peligro {
@@ -90,16 +142,23 @@
 }
 
 .app .peligro:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--mal) 85%, #000);
+  background: color-mix(in srgb, var(--mal) 88%, #000);
 }
 
 .app .peligroSuave {
   color: var(--mal);
+  border-color: transparent;
+}
+
+.app .peligroSuave:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--mal) 14%, transparent);
+  border-color: transparent;
 }
 
 .tenue {
-  color: var(--texto-tenue, var(--color-muted));
-  font-size: 0.85rem;
+  margin: 0;
+  color: var(--tenue);
+  font-size: 0.88rem;
 }
 
 .espacio {
@@ -112,19 +171,22 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.55rem 0.9rem;
+  padding: 0.65rem 1rem;
+  background: var(--panel);
   border-bottom: 1px solid var(--linea);
-  background: var(--sup);
 }
 
 .marca {
-  font-size: 1.05rem;
-  letter-spacing: 0.04em;
+  font-family: var(--t-titulos);
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
 }
 
 .marca span {
-  color: var(--texto-tenue);
+  margin-left: 0.35rem;
   font-weight: 400;
+  color: var(--tenue);
 }
 
 .soloMovil {
@@ -137,165 +199,210 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
-  border-right: 1px solid var(--linea);
   overflow-y: auto;
+  background: var(--panel);
+  border-right: 1px solid var(--linea);
 }
 
 .filtros {
   position: sticky;
   top: 0;
   z-index: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
-  padding: 0.7rem;
-  background: var(--color-bg);
-  border-bottom: 1px solid var(--linea);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem;
+  padding: 0.8rem;
+  background: var(--panel);
 }
 
 .buscador {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0 0.6rem;
-  border: 1px solid var(--linea);
-  border-radius: 0.55rem;
-  background: var(--sup);
-  color: var(--texto-tenue);
+  padding: 0 0.7rem;
+  border: 1px solid var(--linea-fuerte);
+  border-radius: 0.6rem;
+  color: var(--tenue);
+  background: var(--mesa);
+}
+
+.buscador:focus-within {
+  border-color: var(--acento);
 }
 
 .buscador input {
   flex: 1;
   min-width: 0;
-  padding: 0.5rem 0;
+  padding: 0.55rem 0;
   border: 0;
   background: transparent;
-  outline: none;
-  color: var(--color-fg);
-  font-size: 0.85rem;
+  outline: none !important;
+  font-size: 0.86rem;
 }
 
 .filtros select {
-  padding: 0.4rem 0.5rem;
-  border: 1px solid var(--linea);
-  border-radius: 0.55rem;
-  background: var(--sup);
-  font-size: 0.85rem;
+  padding: 0 0.5rem;
+  border: 1px solid var(--linea-fuerte);
+  border-radius: 0.6rem;
+  background: var(--mesa);
+  font-size: 0.84rem;
 }
 
 .lista {
   list-style: none;
   margin: 0;
-  padding: 0.5rem;
+  padding: 0.2rem 0.6rem 1rem;
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: 0.15rem;
 }
 
 .app .tarjeta {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 0.2rem;
+  --barra: var(--linea-fuerte);
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.9rem 1fr;
+  align-items: start;
+  gap: 0.75rem;
   width: 100%;
-  padding: 0.65rem 0.75rem;
+  padding: 0.75rem 0.7rem 0.75rem 0.9rem;
+  border: 0;
+  border-radius: 0.7rem;
   text-align: left;
   white-space: normal;
-  background: transparent;
-  border-color: transparent;
+}
+
+.app .tarjeta::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.8rem;
+  bottom: 0.8rem;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--barra);
 }
 
 .app .tarjeta:hover:not(:disabled) {
-  background: var(--sup);
+  background: var(--panel-2);
 }
 
 .app .tarjetaActiva,
 .app .tarjetaActiva:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--acento) 14%, var(--color-bg));
-  border-color: color-mix(in srgb, var(--acento) 55%, transparent);
+  background: color-mix(in srgb, var(--acento) 13%, var(--panel));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--acento) 45%, transparent) inset;
+}
+
+.dia {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+  padding-top: 0.1rem;
+}
+
+.dia b {
+  font-family: var(--t-titulos);
+  font-size: 1.7rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.dia small {
+  margin-top: 0.2rem;
+  font-size: 0.72rem;
+  color: var(--tenue);
+}
+
+.tarjetaCuerpo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.22rem;
+  min-width: 0;
 }
 
 .tarjetaTitulo {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.35rem;
-  font-weight: 600;
-  font-size: 0.92rem;
+  font-weight: 650;
+  font-size: 0.93rem;
+  line-height: 1.25;
   overflow-wrap: anywhere;
 }
 
 .estrella {
   flex: none;
-  color: #e8b100;
-  fill: #e8b100;
+  margin-top: 0.1rem;
+  color: var(--dorado);
+  fill: var(--dorado);
 }
 
 .tarjetaPuesto {
   font-size: 0.8rem;
-  color: var(--texto-tenue);
+  color: var(--tenue);
   overflow-wrap: anywhere;
 }
 
-.tarjetaPie {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  font-size: 0.75rem;
-  color: var(--texto-tenue);
-}
-
 .estado {
-  padding: 0.1rem 0.5rem;
+  margin-top: 0.15rem;
+  padding: 0.08rem 0.5rem;
   border-radius: 999px;
-  background: var(--sup-2);
-  font-size: 0.7rem;
+  background: var(--panel-2);
+  color: var(--tenue);
+  font-size: 0.72rem;
   font-weight: 600;
 }
 
-.estado_enviado { background: color-mix(in srgb, var(--acento) 22%, transparent); }
-.estado_entrevista { background: color-mix(in srgb, #e8b100 28%, transparent); }
-.estado_oferta { background: color-mix(in srgb, var(--ok) 28%, transparent); }
-.estado_descartado { background: color-mix(in srgb, var(--mal) 20%, transparent); }
+.estado_enviado { color: var(--acento); background: color-mix(in srgb, var(--acento) 16%, transparent); }
+.estado_entrevista { color: var(--dorado); background: color-mix(in srgb, var(--dorado) 18%, transparent); }
+.estado_oferta { color: var(--ok); background: color-mix(in srgb, var(--ok) 18%, transparent); }
+.estado_descartado { color: var(--mal); background: color-mix(in srgb, var(--mal) 16%, transparent); }
+
+.tarjeta:has(.estado_enviado) { --barra: var(--acento); }
+.tarjeta:has(.estado_entrevista) { --barra: var(--dorado); }
+.tarjeta:has(.estado_oferta) { --barra: var(--ok); }
+.tarjeta:has(.estado_descartado) { --barra: var(--mal); }
 
 .vacio {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.6rem;
+  gap: 0.7rem;
   margin: 0;
-  padding: 1rem;
-  font-size: 0.85rem;
-  color: var(--texto-tenue);
+  padding: 1.2rem;
+  font-size: 0.88rem;
+  color: var(--tenue);
 }
 
 .errorCaja {
-  margin: 0.7rem;
-  padding: 0.8rem;
-  border: 1px solid color-mix(in srgb, var(--mal) 55%, transparent);
-  border-radius: 0.6rem;
-  background: color-mix(in srgb, var(--mal) 10%, transparent);
-  font-size: 0.85rem;
+  margin: 0.8rem;
+  padding: 0.9rem;
+  border: 1px solid color-mix(in srgb, var(--mal) 50%, transparent);
+  border-radius: 0.7rem;
+  background: color-mix(in srgb, var(--mal) 9%, transparent);
+  font-size: 0.86rem;
 }
 
 .errorCaja p {
-  margin: 0.35rem 0 0.6rem;
+  margin: 0.35rem 0 0.7rem;
   overflow-wrap: anywhere;
 }
 
-/* ───────── editor ───────── */
+/* ───────── escritorio ───────── */
 .principal {
   grid-area: principal;
   min-width: 0;
   min-height: 0;
   overflow-y: auto;
-  padding: 1rem 1.1rem 2rem;
+  padding: 1.1rem 1.4rem 3rem;
 }
 
 .centro {
-  margin: 4rem 0;
+  margin: 5rem 0;
   text-align: center;
-  color: var(--texto-tenue);
+  color: var(--tenue);
 }
 
 .banner {
@@ -303,19 +410,21 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
-  margin-bottom: 0.8rem;
-  padding: 0.6rem 0.8rem;
-  border: 1px solid color-mix(in srgb, #e8b100 60%, transparent);
-  border-radius: 0.6rem;
-  background: color-mix(in srgb, #e8b100 12%, transparent);
+  margin-bottom: 0.9rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid color-mix(in srgb, var(--dorado) 55%, transparent);
+  border-radius: 0.7rem;
+  background: color-mix(in srgb, var(--dorado) 12%, var(--mesa));
   font-size: 0.88rem;
 }
 
 .editor {
   display: flex;
   flex-direction: column;
-  gap: 0.8rem;
+  gap: 0.85rem;
   min-width: 0;
+  max-width: 78rem;
+  margin: 0 auto;
 }
 
 .cabecera {
@@ -328,18 +437,21 @@
 .app .titulo {
   flex: 1 1 18rem;
   min-width: 0;
-  padding: 0.35rem 0.5rem;
+  padding: 0.25rem 0.5rem;
+  margin-left: -0.5rem;
   border: 1px solid transparent;
-  border-radius: 0.5rem;
+  border-radius: 0.55rem;
   background: transparent;
-  font-size: 1.35rem;
+  font-family: var(--t-titulos);
+  font-size: 1.7rem;
   font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
 .app .titulo:hover,
 .app .titulo:focus {
-  border-color: var(--linea);
-  background: var(--sup);
+  border-color: var(--linea-fuerte);
+  background: var(--panel);
 }
 
 .insignias {
@@ -351,19 +463,20 @@
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  padding: 0.18rem 0.6rem;
+  padding: 0.2rem 0.65rem;
   border-radius: 999px;
-  font-size: 0.75rem;
+  font-size: 0.76rem;
   font-weight: 600;
 }
 
 .insigniaOficial {
-  background: color-mix(in srgb, #e8b100 24%, transparent);
-  color: color-mix(in srgb, #e8b100 60%, var(--color-fg));
+  color: var(--dorado);
+  background: color-mix(in srgb, var(--dorado) 16%, transparent);
 }
 
 .insigniaSucio {
-  background: color-mix(in srgb, var(--mal) 18%, transparent);
+  color: var(--mal);
+  background: color-mix(in srgb, var(--mal) 14%, transparent);
 }
 
 .acciones {
@@ -371,13 +484,18 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.4rem;
+  padding: 0.4rem;
+  border: 1px solid var(--linea);
+  border-radius: 0.8rem;
+  background: var(--panel);
 }
 
 .confirmar {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  font-size: 0.85rem;
+  padding-right: 0.3rem;
+  font-size: 0.86rem;
 }
 
 .menuWrap {
@@ -386,27 +504,29 @@
 
 .menu {
   position: absolute;
-  top: calc(100% + 0.3rem);
+  top: calc(100% + 0.35rem);
   left: 0;
   z-index: 5;
-  min-width: 14rem;
+  min-width: 15rem;
   display: flex;
   flex-direction: column;
   padding: 0.3rem;
-  border: 1px solid var(--linea);
-  border-radius: 0.65rem;
-  background: var(--color-bg);
-  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--linea-fuerte);
+  border-radius: 0.75rem;
+  background: var(--panel);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.35);
 }
 
 .menu a,
-.menu button {
+.app .menu button {
   display: flex;
+  justify-content: flex-start;
   align-items: center;
-  gap: 0.55rem;
-  padding: 0.5rem 0.65rem;
+  gap: 0.6rem;
+  min-height: 0;
+  padding: 0.55rem 0.7rem;
   border: 0;
-  border-radius: 0.45rem;
+  border-radius: 0.5rem;
   background: transparent;
   color: inherit;
   text-decoration: none;
@@ -417,50 +537,62 @@
 
 .menu a:hover,
 .app .menu button:hover:not(:disabled) {
-  background: var(--sup-2);
+  background: var(--panel-2);
 }
 
 .pestanas {
   display: flex;
-  gap: 0.25rem;
+  gap: 1.3rem;
   border-bottom: 1px solid var(--linea);
 }
 
 .app .pestanas button {
+  min-height: 0;
+  padding: 0.5rem 0.1rem;
   border: 0;
   border-bottom: 2px solid transparent;
-  border-radius: 0.5rem 0.5rem 0 0;
+  border-radius: 0;
   background: transparent;
-  color: var(--texto-tenue);
+  color: var(--tenue);
+}
+
+.app .pestanas button:hover:not(:disabled) {
+  background: transparent;
+  color: var(--tinta);
 }
 
 .app .pestanas .pestanaActiva {
   border-bottom-color: var(--acento);
-  color: var(--color-fg);
-  font-weight: 600;
+  color: var(--tinta);
+  font-weight: 650;
 }
 
 .dividido {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 0.9rem;
+  gap: 1rem;
   align-items: start;
 }
 
-.codigo {
+.app .codigo {
   width: 100%;
-  min-height: 70vh;
-  padding: 0.8rem;
+  min-height: 72vh;
+  padding: 1rem;
   border: 1px solid var(--linea);
-  border-radius: 0.6rem;
-  background: var(--sup);
-  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  border-radius: 0.8rem;
+  background: var(--panel);
+  color: var(--tinta);
+  font-family: var(--t-codigo);
   font-size: 0.78rem;
-  line-height: 1.5;
+  line-height: 1.6;
   tab-size: 2;
   white-space: pre;
   overflow: auto;
   resize: vertical;
+}
+
+.codigo:focus {
+  border-color: var(--acento);
 }
 
 .vistaLateral {
@@ -469,19 +601,19 @@
   min-width: 0;
 }
 
+/* La hoja sobre el escritorio: el momento memorable. */
 .soloVista {
-  max-width: 62rem;
-  margin: 0 auto;
-  width: 100%;
+  width: min(100%, 56rem);
+  margin: 0.4rem auto 0;
 }
 
 .hojaCaja {
   position: relative;
   width: 100%;
   overflow: hidden;
-  border: 1px solid var(--linea);
-  border-radius: 0.4rem;
-  background: #e9edf1;
+  border-radius: 3px;
+  background: #fff;
+  box-shadow: var(--papel-sombra);
 }
 
 .hojaMarco {
@@ -496,23 +628,24 @@
 .trabajo {
   display: flex;
   flex-direction: column;
-  gap: 0.9rem;
+  gap: 1rem;
   max-width: 54rem;
 }
 
 .rejilla {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.7rem;
+  gap: 0.8rem;
 }
 
 .rejilla label,
 .bloque {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-  font-size: 0.8rem;
-  color: var(--texto-tenue);
+  gap: 0.3rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--tenue);
 }
 
 .rejilla .ancha {
@@ -522,22 +655,29 @@
 .rejilla input,
 .rejilla select,
 .bloque textarea {
-  padding: 0.5rem 0.65rem;
-  border: 1px solid var(--linea);
-  border-radius: 0.55rem;
-  background: var(--sup);
-  color: var(--color-fg);
-  font-size: 0.9rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--linea-fuerte);
+  border-radius: 0.6rem;
+  background: var(--panel);
+  color: var(--tinta);
+  font-size: 0.92rem;
+  font-weight: 400;
+}
+
+.rejilla input:focus,
+.rejilla select:focus,
+.bloque textarea:focus {
+  border-color: var(--acento);
 }
 
 .bloque textarea {
-  line-height: 1.5;
+  line-height: 1.55;
   resize: vertical;
 }
 
 .conAccion {
   display: flex;
-  gap: 0.5rem;
+  gap: 0.6rem;
   align-items: center;
 }
 
@@ -548,24 +688,26 @@
 
 .conAccion a {
   color: var(--acento);
-  font-size: 0.85rem;
+  font-size: 0.86rem;
 }
 
 /* ───────── aviso ───────── */
 .aviso {
   position: fixed;
   left: 50%;
-  bottom: 1.2rem;
+  bottom: 1.3rem;
   z-index: 20;
   max-width: min(92vw, 34rem);
   transform: translateX(-50%);
-  padding: 0.6rem 1rem;
-  border-radius: 0.7rem;
-  background: var(--color-fg);
-  color: var(--color-bg);
+  padding: 0.65rem 1.1rem;
+  border-radius: 0.75rem;
+  background: var(--tinta);
+  color: var(--mesa);
   font-size: 0.88rem;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  font-weight: 500;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
   overflow-wrap: anywhere;
+  animation: entra 0.18s ease-out;
 }
 
 .avisoError {
@@ -573,33 +715,38 @@
   color: #fff;
 }
 
-/* ───────── login ───────── */
+@keyframes entra {
+  from { opacity: 0; transform: translate(-50%, 6px); }
+}
+
+/* ───────── entrada ───────── */
 .login {
   min-height: 100dvh;
   display: grid;
   place-items: center;
   padding: 1rem;
-  font-family: var(--font-sans);
-  color: var(--color-fg);
-  background: var(--color-bg);
+  background: var(--mesa);
 }
 
 .loginCaja {
-  --linea: var(--color-border);
-  width: min(100%, 22rem);
+  width: min(100%, 23rem);
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  padding: 1.6rem;
-  border: 1px solid var(--color-border);
+  gap: 0.8rem;
+  padding: 1.8rem;
+  border: 1px solid var(--linea);
   border-radius: 1rem;
-  background: color-mix(in srgb, var(--color-fg) 4.5%, var(--color-bg));
+  background: var(--panel);
+  box-shadow: var(--papel-sombra);
 }
 
 .loginCaja h1 {
   margin: 0;
-  font-size: 1.6rem;
-  letter-spacing: 0.06em;
+  font-family: var(--t-titulos);
+  font-size: 2.2rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
 }
 
 .loginCaja p {
@@ -607,22 +754,29 @@
 }
 
 .loginCaja input {
-  padding: 0.65rem 0.8rem;
-  border: 1px solid var(--color-border);
-  border-radius: 0.6rem;
-  background: var(--color-bg);
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--linea-fuerte);
+  border-radius: 0.65rem;
+  background: var(--mesa);
+}
+
+.loginCaja input:focus {
+  border-color: var(--acento);
 }
 
 .login .primario {
-  --acento: var(--color-accent);
-  justify-content: center;
-  min-height: 2.5rem;
+  min-height: 2.6rem;
 }
 
 .error {
-  color: #e5484d;
-  font-size: 0.85rem;
+  color: var(--mal);
+  font-size: 0.86rem;
   overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aviso { animation: none; }
+  .app button, .login button { transition: none; }
 }
 
 /* ───────── celular / tablet ───────── */
@@ -673,6 +827,10 @@
 
   .rejilla {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .app .titulo {
+    font-size: 1.35rem;
   }
 
   .menu {

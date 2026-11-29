@@ -27,7 +27,7 @@ const origenPublico = () => (/^(localhost|127\.)/.test(location.hostname) ? URL_
 const EditorCv = forwardRef(function EditorCv({ cv, alActualizar, alDuplicar, alOficial, alBorrar, alCambiarSucio, avisar }, ref) {
   const [base, setBase] = useState(cv); // última versión guardada
   const [borrador, setBorrador] = useState(() => aBorrador(cv));
-  const [pestana, setPestana] = useState('html');
+  const [pestana, setPestana] = useState('vista');
   const [ocupado, setOcupado] = useState('');
   const [confirmaBorrar, setConfirmaBorrar] = useState(false);
   const [menuCompartir, setMenuCompartir] = useState(false);
@@ -221,8 +221,8 @@ const EditorCv = forwardRef(function EditorCv({ cv, alActualizar, alDuplicar, al
 
       <nav className={styles.pestanas} role="tablist">
         {[
-          ['html', 'HTML y vista'],
-          ['vista', 'Vista previa'],
+          ['vista', 'Hoja'],
+          ['html', 'Código y hoja'],
           ['trabajo', 'Trabajo y contexto'],
         ].map(([id, texto]) => (
           <button key={id} type="button" role="tab" aria-selected={pestana === id} className={pestana === id ? styles.pestanaActiva : ''} onClick={() => setPestana(id)}>

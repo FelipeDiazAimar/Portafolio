@@ -5,9 +5,10 @@ import Ico from './Iconos.jsx';
 import Login from './Login.jsx';
 import EditorCv from './EditorCv.jsx';
 import { borrarCv, crearCv, duplicarCv, estadoSesion, leerCv, leerHtmlBase, listarCvs, marcarOficial, salir } from './api.js';
-import { ESTADOS, ETIQUETAS_ESTADO, fechaCorta } from '@/lib/cvs.js';
+import { ESTADOS, ETIQUETAS_ESTADO } from '@/lib/cvs.js';
 import styles from './Fda.module.css';
 
+const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const hoy = () => new Date().toISOString().slice(0, 10);
 
 function alternarTema() {
@@ -211,7 +212,7 @@ export default function Fda() {
     });
   }, [lista, busqueda, estadoFiltro]);
 
-  if (fase === 'cargando') return <div className={styles.login}><p className={styles.tenue}>Cargando…</p></div>;
+  if (fase === 'cargando') return <div className={`${styles.tema} ${styles.login}`}><p className={styles.tenue}>Cargando…</p></div>;
   if (fase === 'login') {
     return (
       <Login
@@ -226,12 +227,12 @@ export default function Fda() {
   }
 
   return (
-    <div className={`${styles.app} ${verEditorMovil ? styles.verEditor : ''}`}>
+    <div className={`${styles.tema} ${styles.app} ${verEditorMovil ? styles.verEditor : ''}`}>
       <header className={styles.barra}>
         <button type="button" className={styles.soloMovil} onClick={() => setVerEditorMovil(false)} aria-label="Volver a la lista">
           <Ico nombre="atras" />
         </button>
-        <strong className={styles.marca}>FDA <span>· CVs</span></strong>
+        <strong className={styles.marca}>FDA<span> CVs</span></strong>
         <span className={styles.espacio} />
         <button type="button" onClick={nuevoCv} disabled={ocupadoGlobal} className={styles.primario}>
           <Ico nombre="mas" /> <span className={styles.ocultoChico}>Nuevo CV</span>
@@ -264,13 +265,16 @@ export default function Fda() {
           {visibles.map((cv) => (
             <li key={cv.id}>
               <button type="button" className={`${styles.tarjeta} ${cv.id === idActual ? styles.tarjetaActiva : ''}`} onClick={() => elegir(cv.id)}>
-                <span className={styles.tarjetaTitulo}>
-                  {cv.oficial && <Ico nombre="estrella" tam={13} className={styles.estrella} />}
-                  {cv.titulo}
+                <span className={styles.dia} aria-hidden="true">
+                  <b>{cv.fecha.slice(8, 10)}</b>
+                  <small>{MESES[Number(cv.fecha.slice(5, 7)) - 1]}</small>
                 </span>
-                <span className={styles.tarjetaPuesto}>{[cv.puesto, cv.empresa].filter(Boolean).join(' · ') || 'Sin puesto ni empresa'}</span>
-                <span className={styles.tarjetaPie}>
-                  <time dateTime={cv.fecha}>{fechaCorta(cv.fecha)}</time>
+                <span className={styles.tarjetaCuerpo}>
+                  <span className={styles.tarjetaTitulo}>
+                    {cv.oficial && <Ico nombre="estrella" tam={13} className={styles.estrella} />}
+                    {cv.titulo}
+                  </span>
+                  <span className={styles.tarjetaPuesto}>{[cv.puesto, cv.empresa].filter(Boolean).join(' · ') || 'Sin puesto ni empresa'}</span>
                   <span className={`${styles.estado} ${styles[`estado_${cv.estado}`]}`}>{ETIQUETAS_ESTADO[cv.estado]}</span>
                 </span>
               </button>
@@ -286,7 +290,7 @@ export default function Fda() {
             </button>
           </div>
         )}
-        {!errorLista && lista.length > 0 && !visibles.length && <p className={styles.vacio}>Nada coincide con la búsqueda.</p>}
+        {!errorLista && lista.length > 0 && !visibles.length && <p className={styles.vacio}>Ningún CV coincide con la búsqueda.</p>}
       </aside>
 
       <div className={styles.principal}>
