@@ -129,6 +129,7 @@
 }
 
 .chip {
+  position: relative;
   padding: 0.45rem 0.8rem;
   border: 1px solid var(--contacto-linea);
   border-radius: 999px;
@@ -137,11 +138,49 @@
   font-size: 0.75rem;
   color: var(--contacto-tenue);
   cursor: pointer;
-  transition: color 0.3s, border-color 0.3s, background 0.3s;
+  transition: color 0.3s, border-color 0.3s, background 0.3s, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .chip:hover {
   color: var(--contacto-texto);
+}
+
+/* capa donde nace la onda del click (recortada a la forma del chip) */
+.chipOnda {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.chip:hover {
+  border-color: color-mix(in srgb, var(--contacto-acento) 40%, transparent);
+  transform: translateY(-1px);
+}
+
+.chip:active {
+  transform: scale(0.95);
+}
+
+/* al quedar elegido, un destello de luz que se expande desde el borde */
+.chip[aria-pressed='true'] {
+  animation: chipElegido 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes chipElegido {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--contacto-acento) 60%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 14px transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip[aria-pressed='true'] {
+    animation: none;
+  }
 }
 
 .chip[aria-pressed='true'] {

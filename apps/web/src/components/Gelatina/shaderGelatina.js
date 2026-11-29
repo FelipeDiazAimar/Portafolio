@@ -66,13 +66,29 @@ float ground(vec3 p) { return min(p.y + .06, exY(p, -cutout(p.xz), GT - GR) - GR
 // campo de distancia del pase 1 (filtrado bilineal); fuera del rectángulo da "lejos"
 vec4 campo(vec2 q) { return texture(uSdf, (q - uDominio.xy) / uDominio.zw); }
 
+// Lo mismo con interpolación bicúbica (B-spline, 4 lecturas bilineales). El filtrado bilineal deja el
+// campo con quiebres de pendiente en cada fila de texeles: al calcular la normal por diferencias
+// se veían como rayas brillantes finas a lo largo del borde de la gelatina. Se usa sólo para las
+// normales (la marcha de rayos sigue con la lectura simple).
+vec4 campoSuave(vec2 q) {
+  vec2 tam = vec2(textureSize(uSdf, 0));
+  vec2 c = (q - uDominio.xy) / uDominio.zw * tam - .5, f = fract(c), i = floor(c);
+  vec2 f2 = f * f, f3 = f2 * f;
+  vec2 w0 = (1. - f) * (1. - f) * (1. - f) / 6., w1 = (3. * f3 - 6. * f2 + 4.) / 6.;
+  vec2 w2 = (-3. * f3 + 3. * f2 + 3. * f + 1.) / 6., w3 = f3 / 6.;
+  vec2 g0 = w0 + w1, g1 = w2 + w3;
+  vec2 h0 = (i - 1. + w1 / g0 + .5) / tam, h1 = (i + 1. + w3 / g1 + .5) / tam;
+  return g0.y * (g0.x * texture(uSdf, vec2(h0.x, h0.y)) + g1.x * texture(uSdf, vec2(h1.x, h0.y)))
+       + g1.y * (g0.x * texture(uSdf, vec2(h0.x, h1.y)) + g1.x * texture(uSdf, vec2(h1.x, h1.y)));
+}
+
 // gelatina: cinta extruida en Z con las puntas redondeadas
-float jelly(vec3 p, out float t) {
+float jellyF(vec3 p, out float t, bool suave) {
   t = 0.;
   vec3 q = clamp(p, vec3(uBox.x, uBox.z, -HT - .08), vec3(uBox.y, uBox.w, HT + .08));
   float fuera = length(p - q);
   if (fuera > .05) return fuera;
-  vec4 c = campo(p.xy);
+  vec4 c = suave ? campoSuave(p.xy) : campo(p.xy);
   float d = c.r, dz = abs(p.z) - HT;
   t = c.g;
   // en una punta, lo que se mide es la distancia perpendicular y cuánto se pasa del extremo
@@ -80,6 +96,7 @@ float jelly(vec3 p, out float t) {
   if (pasado > 0.) { d = sqrt(max(d * d - pasado * pasado, 0.)); dz = length(vec2(pasado, p.z)) - HT; }
   vec2 w = vec2(d, dz); return min(max(w.x, w.y), 0.) + length(max(w, 0.)) - R;
 }
+float jelly(vec3 p, out float t) { return jellyF(p, t, false); }
 float scene(vec3 p, out int obj, out float t) { float g = ground(p), j = jelly(p, t); if (j < g) { obj = 1; return j; } obj = 2; return g; }
 
 vec3 nGround(vec3 p) {
@@ -89,7 +106,7 @@ vec3 nGround(vec3 p) {
 // e mayor que un texel (≈ .005): con uno menor la normal se vería a escalones
 vec3 nJelly(vec3 p) {
   const vec2 k = vec2(1, -1); const float e = .007; float tt;
-  return normalize(k.xyy * jelly(p + k.xyy * e, tt) + k.yyx * jelly(p + k.yyx * e, tt) + k.yxy * jelly(p + k.yxy * e, tt) + k.xxx * jelly(p + k.xxx * e, tt));
+  return normalize(k.xyy * jellyF(p + k.xyy * e, tt, true) + k.yyx * jellyF(p + k.yyx * e, tt, true) + k.yxy * jellyF(p + k.yxy * e, tt, true) + k.xxx * jellyF(p + k.xxx * e, tt, true));
 }
 // la AO no usa la cota rápida de la caja: justo afuera daría ~0 y dibujaría un rectángulo
 float distAO(vec3 p) {
@@ -168,8 +185,8 @@ vec3 entorno(vec3 d) {
   return mix(vec3(plano * .6), vec3(plano), smoothstep(-.3, .8, d.y)) * exposicion();
 }
 
-void main() {
-  vec2 ndc = uv * 2. - 1.;
+// Una muestra de la escena en la posición ndc (-1..1) de la pantalla.
+vec3 render(vec2 ndc) {
   vec3 rd = normalize(uFwd + ndc.x * uTan * (uRes.x / uRes.y) * uRight + ndc.y * uTan * uUp), ro = uCam;
   float t = 0., tj = 0.; int obj = 0; vec3 p = ro;
   for (int i = 0; i < 110; i++) { p = ro + rd * t; float d = scene(p, obj, tj); if (d < SURF) break; t += d; if (t > MAXD) break; }
@@ -198,6 +215,20 @@ void main() {
   // la ventana se apaga con una curva suave (sin borde recto) antes de llegar al borde del lienzo
   a *= smoothstep(1., .7, abs(ndc.x)) * smoothstep(1., .8, abs(ndc.y));
   // donde se desvanece, el color tiende al fondo: el borde nunca queda blanco ni gris
-  col = mix(uBg, col, a);
-  color = vec4(col, 1.);
+  return mix(uBg, col, a);
+}
+
+// Antialiasing sólo donde hace falta: el contorno de la gelatina deja líneas de un píxel (la
+// refracción asoma el piso claro por el borde de arriba) que, casi horizontales y sin suavizado,
+// se veían como rayas blancas cortadas. Donde la imagen cambia de golpe entre píxeles vecinos se
+// promedian cuatro muestras; en el resto, una sola (no cuesta nada).
+void main() {
+  vec2 ndc = uv * 2. - 1., px = 2. / uRes;
+  vec3 c = render(ndc);
+  float borde = fwidth(dot(c, vec3(.333)));
+  if (borde > .03) {
+    c = (render(ndc + px * vec2(-.375, -.125)) + render(ndc + px * vec2(.125, -.375))
+       + render(ndc + px * vec2(.375, .125)) + render(ndc + px * vec2(-.125, .375))) * .25;
+  }
+  color = vec4(c, 1.);
 }`;

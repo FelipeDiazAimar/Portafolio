@@ -1,57 +1,162 @@
-/* Promedio de las notas (ver GraficoNotas.jsx). Una sola serie en el azul del sitio; textos en las
-   tintas de texto; grilla y eje recesivos. */
+/* Promedio de las notas (ver GraficoNotas.jsx): tarjeta con borde que gira, foco de luz que sigue al
+   mouse, barras con brillo y resplandor. Una sola serie en el azul del sitio. */
+@property --giro {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
 .grafico {
-  margin: 1.5rem 0 0;
-  max-width: 26rem;
-  animation: aparecer 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --mx: 50%;
+  --my: 0px;
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: 34rem;
+  /* SF Pro se pide por nombre: se ve en Mac/iPhone/iPad; en el resto cae a la del sitio (Apple no
+     permite servirla desde la web) */
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', var(--font-sans), system-ui, sans-serif;
+  margin: 0;
+  padding: 1.4rem 1.5rem 1.1rem;
+  border-radius: 1.25rem;
+  background: color-mix(in srgb, var(--contacto-fondo) 82%, transparent);
+  box-shadow: 0 0 0 1px var(--contacto-linea), 0 24px 60px -24px color-mix(in srgb, var(--contacto-acento) 45%, transparent);
+  animation: entrar 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* borde de luz que da la vuelta */
+.haz {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: conic-gradient(from var(--giro), transparent 0 62%, var(--contacto-acento) 80%, #9cc4ff 88%, transparent 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: girar 5s linear infinite;
+  pointer-events: none;
+}
+
+/* foco que sigue al puntero */
+.luz {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(18rem circle at var(--mx) var(--my), color-mix(in srgb, var(--contacto-acento) 22%, transparent), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.4s;
+  pointer-events: none;
+}
+
+.grafico:hover .luz {
+  opacity: 1;
 }
 
 .cabeza {
   display: grid;
   grid-template-columns: auto 1fr;
   align-items: end;
-  column-gap: 0.9rem;
-  margin-bottom: 0.9rem;
+  column-gap: 1rem;
+  margin-bottom: 1rem;
 }
 
 .kicker {
   grid-column: 1 / -1;
-  margin-bottom: 0.2rem;
-  font: 600 0.66rem ui-monospace, monospace;
-  letter-spacing: 0.14em;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.3rem;
+  font: 600 0.66rem -apple-system, BlinkMacSystemFont, 'SF Pro Text', var(--font-sans), system-ui, sans-serif;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--contacto-tenue);
 }
 
+/* punto "en vivo" que late */
+.vivo {
+  position: relative;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--contacto-acento);
+}
+
+.vivo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--contacto-acento);
+  animation: onda 1.8s ease-out infinite;
+}
+
 .promedio {
-  font: 700 2.6rem/1 var(--font-sans);
-  letter-spacing: -0.04em;
+  font-weight: 700;
+  font-size: clamp(3.2rem, 7vw, 4.6rem);
+  line-height: 0.95;
+  letter-spacing: -0.05em;
   font-variant-numeric: tabular-nums;
-  color: var(--contacto-texto);
+  background: linear-gradient(110deg, var(--contacto-texto) 30%, var(--contacto-acento) 50%, var(--contacto-texto) 70%) 100% 0 / 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: brillo 4.5s ease-in-out 1.2s infinite;
 }
 
 .promedio small {
   margin-left: 0.1rem;
-  font-size: 0.5em;
+  font-size: 0.45em;
   color: var(--contacto-tenue);
+  -webkit-text-fill-color: var(--contacto-tenue);
 }
 
 .cuenta {
-  padding-bottom: 0.3rem;
-  font-size: 0.78rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding-bottom: 0.4rem;
+  font-size: 0.8rem;
   color: var(--contacto-tenue);
+}
+
+.chip {
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--contacto-acento) 18%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--contacto-acento) 55%, transparent);
+  font: 600 0.68rem -apple-system, BlinkMacSystemFont, 'SF Pro Text', var(--font-sans), system-ui, sans-serif;
+  color: var(--contacto-texto);
+  animation: aparecerChip 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.9s both;
 }
 
 .plot {
   position: relative;
-  padding-top: 1.4rem; /* lugar para "vos" y "prom." */
+  padding-top: 1.5rem; /* lugar para "vos" y "prom." */
+}
+
+.grilla {
+  position: absolute;
+  inset: 1.5rem 0 1.4rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.grilla span {
+  border-top: 1px dashed color-mix(in srgb, var(--contacto-linea) 80%, transparent);
 }
 
 .barras {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(10, minmax(0, 1fr));
-  gap: 2px; /* separación entre barras: la superficie, no un borde */
-  height: 84px;
+  gap: 5px;
+  height: clamp(90px, 11vw, 130px);
   align-items: end;
   border-bottom: 1px solid var(--contacto-linea);
 }
@@ -68,55 +173,86 @@
 }
 
 .barra {
+  position: relative;
   width: 100%;
   height: calc(var(--alto) * 100%);
-  min-height: 2px;
-  border-radius: 4px 4px 0 0;
-  background: var(--contacto-acento);
-  opacity: 0.42;
+  min-height: 3px;
+  border-radius: 6px 6px 0 0;
+  background: linear-gradient(to top, color-mix(in srgb, var(--contacto-acento) 55%, transparent), var(--contacto-acento));
+  opacity: 0.55;
+  box-shadow: 0 0 14px -2px color-mix(in srgb, var(--contacto-acento) 60%, transparent);
+  overflow: hidden;
   transform-origin: bottom;
-  animation: crecer 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
-  animation-delay: calc(var(--orden) * 45ms + 120ms);
-  transition: opacity 0.2s;
+  animation: crecer 1s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+  animation-delay: calc(var(--orden) * 60ms + 200ms);
+  transition: opacity 0.25s, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s;
+}
+
+/* destello que sube por cada barra, desfasado */
+.barra::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, transparent 35%, rgb(255 255 255 / 0.55) 50%, transparent 65%) 0 120% / 100% 300% no-repeat;
+  animation: destello 3.2s ease-in-out infinite;
+  animation-delay: calc(var(--orden) * 220ms + 1.4s);
 }
 
 .barra[data-vacia] {
-  opacity: 0.18;
+  opacity: 0.2;
+  box-shadow: none;
 }
 
-.columna[data-mia] .barra,
+.barra[data-vacia]::after {
+  display: none;
+}
+
+.columna[data-mia] .barra {
+  opacity: 1;
+  background: linear-gradient(to top, var(--contacto-acento), #9cc4ff);
+  box-shadow: 0 0 22px 2px color-mix(in srgb, var(--contacto-acento) 80%, transparent);
+  animation: crecer 1s cubic-bezier(0.34, 1.4, 0.64, 1) both, latir 2.2s ease-in-out infinite;
+  animation-delay: calc(var(--orden) * 60ms + 200ms), 1.6s;
+}
+
 .columna[data-apuntada] .barra {
   opacity: 1;
+  transform: scaleX(1.12) translateY(-3px);
+  box-shadow: 0 0 26px 2px color-mix(in srgb, var(--contacto-acento) 85%, transparent);
 }
 
 .etiquetaMia {
   position: absolute;
-  bottom: calc(var(--alto) * 100% + 4px);
+  bottom: calc(var(--alto) * 100% + 6px);
   left: 50%;
   translate: -50% 0;
-  font: 600 0.62rem ui-monospace, monospace;
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+  background: var(--contacto-acento);
+  font: 700 0.6rem -apple-system, BlinkMacSystemFont, 'SF Pro Text', var(--font-sans), system-ui, sans-serif;
   letter-spacing: 0.06em;
-  color: var(--contacto-texto);
+  color: #fff;
   white-space: nowrap;
+  animation: flotar 1.8s ease-in-out infinite;
 }
 
 .tooltip {
   position: absolute;
-  bottom: calc(var(--alto) * 100% + 1.4rem);
+  bottom: calc(var(--alto) * 100% + 1.7rem);
   left: 50%;
-  z-index: 2;
+  z-index: 3;
   display: grid;
   gap: 0.1rem;
   translate: -50% 0;
-  padding: 0.4rem 0.6rem;
-  border: 1px solid var(--contacto-linea);
-  border-radius: 8px;
+  padding: 0.4rem 0.65rem;
+  border-radius: 10px;
   background: var(--contacto-fondo);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 0.25);
+  box-shadow: 0 0 0 1px var(--contacto-linea), 0 10px 28px rgb(0 0 0 / 0.3);
   font-size: 0.72rem;
   color: var(--contacto-tenue);
   white-space: nowrap;
   pointer-events: none;
+  animation: aparecerChip 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
 .tooltip b {
@@ -138,28 +274,29 @@
 
 .promedioLinea {
   position: absolute;
-  top: 0.9rem;
-  bottom: 1.25rem;
+  top: 1rem;
+  bottom: 1.4rem;
   width: 0;
-  border-left: 2px dashed var(--contacto-tenue);
+  border-left: 2px dashed color-mix(in srgb, var(--contacto-texto) 70%, transparent);
   pointer-events: none;
+  transition: left 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.5s;
 }
 
 .promedioLinea span {
   position: absolute;
-  top: -0.95rem;
+  top: -1.05rem;
   left: 0;
   translate: -50% 0;
-  font: 600 0.6rem ui-monospace, monospace;
-  color: var(--contacto-tenue);
+  font: 600 0.6rem -apple-system, BlinkMacSystemFont, 'SF Pro Text', var(--font-sans), system-ui, sans-serif;
+  color: var(--contacto-texto);
   white-space: nowrap;
 }
 
 .eje {
   display: flex;
   justify-content: space-between;
-  margin-top: 0.35rem;
-  font: 500 0.62rem ui-monospace, monospace;
+  margin-top: 0.4rem;
+  font: 500 0.62rem -apple-system, BlinkMacSystemFont, 'SF Pro Text', var(--font-sans), system-ui, sans-serif;
   color: var(--contacto-tenue);
 }
 
@@ -178,16 +315,83 @@
   }
 }
 
-@keyframes aparecer {
+@keyframes entrar {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(14px) scale(0.97);
+  }
+}
+
+@keyframes girar {
+  to {
+    --giro: 360deg;
+  }
+}
+
+@keyframes destello {
+  0%,
+  45% {
+    background-position: 0 120%;
+  }
+  100% {
+    background-position: 0 -20%;
+  }
+}
+
+@keyframes brillo {
+  0%,
+  100% {
+    background-position: 100% 0;
+  }
+  50% {
+    background-position: 0 0;
+  }
+}
+
+@keyframes onda {
+  from {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(3.2);
+  }
+}
+
+@keyframes latir {
+  50% {
+    box-shadow: 0 0 34px 6px color-mix(in srgb, var(--contacto-acento) 90%, transparent);
+  }
+}
+
+@keyframes flotar {
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes aparecerChip {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .grafico,
-  .barra {
+  .barra,
+  .barra::after,
+  .haz,
+  .promedio,
+  .vivo::after,
+  .etiquetaMia,
+  .chip,
+  .columna[data-mia] .barra {
     animation: none;
+  }
+
+  .promedioLinea {
+    transition: none;
   }
 }

@@ -105,8 +105,9 @@ export const PALETAS = {
     brilloAurora: 0.8, // en oscuro, algo más tenue: el texto tiene que leerse encima
   },
   claro: {
-    fondoA: '#eef3ff',
-    fondoB: '#c4d5ff',
+    // el color de la página (--color-bg claro): lejos de la luz la sección se funde con el resto
+    fondoA: '#f5f6f8',
+    fondoB: '#f5f6f8',
     manchas: '#3d7bff',
     // los logos (dioramas) en azul profundo: en blanco, sobre el vidrio claro no se leían
     logo: '#1a3fa8',

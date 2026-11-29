@@ -30,6 +30,9 @@ export default function TextoDescifrado({
   const refOrden = useRef([]);
   const refPuntero = useRef(0);
   const refIntervalo = useRef(null);
+  // cada vez que se corta la animación (al sacar el mouse) sube: los pasos que quedaron en cola de la
+  // animación vieja no pueden volver a mezclar el texto
+  const refGeneracion = useRef(0);
 
   const caracteresDisponibles = useMemo(() => {
     return usarSoloCaracteresOriginales
@@ -133,6 +136,7 @@ export default function TextoDescifrado({
     if (!estaAnimando) return;
 
     let iteracionActual = 0;
+    const generacion = refGeneracion.current;
 
     const obtenerSiguienteIndice = (revelacionSet) => {
       const largoTexto = texto.length;
@@ -162,6 +166,7 @@ export default function TextoDescifrado({
 
     refIntervalo.current = setInterval(() => {
       setIndicesRevelados((prevRevelados) => {
+        if (generacion !== refGeneracion.current) return prevRevelados;
         if (secuencial) {
           // Forward
           if (direccion === 'forward') {
@@ -284,6 +289,7 @@ export default function TextoDescifrado({
   }, [estaAnimando, texto]);
 
   const restablecerTextoPlano = useCallback(() => {
+    refGeneracion.current += 1;
     clearInterval(refIntervalo.current);
     setEstaAnimando(false);
     setIndicesRevelados(new Set());

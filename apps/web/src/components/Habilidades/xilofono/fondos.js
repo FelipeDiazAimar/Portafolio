@@ -270,7 +270,14 @@ void main() {
   if (u_claro > 0.5) {
     vec3 revelado = clamp(senal, 0.0, 1.0);
     float cobertura = max(revelado.r, max(revelado.g, revelado.b));
-    col = mix(baseTema(), base, 0.72 * smoothstep(0.0, 1.0, cobertura));
+    // el celeste sólo vive cerca de la luz; lejos, la sección es del color de la página
+    float prox = smoothstep(0.85, 0.12, d);
+    // el degradé celeste (el de antes) también se queda alrededor de la luz: halo ancho que se apaga
+    float dg = smoothstep(0.0, 1.0, v_uv.y * 0.5 + (1.0 - v_uv.x) * 0.5);
+    vec3 hielo = mix(vec3(0.933, 0.953, 1.0), vec3(0.72, 0.8, 1.0), dg);
+    float halo = exp(-dot(dl, dl) / 0.7);
+    vec3 fondo = mix(baseTema(), hielo, halo);
+    col = mix(fondo, base, 0.72 * smoothstep(0.0, 1.0, cobertura) * prox);
     col = mix(col, vec3(1.0), clamp(brillo, 0.0, 1.0) * 0.5);
   } else {
     vec3 bruma = base * 0.16 * smoothstep(0.0, 1.0, foco) * (0.4 + 0.6 * rampa);

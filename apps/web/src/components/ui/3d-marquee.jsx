@@ -29,6 +29,11 @@ export const ThreeDMarquee = ({
   // (0,5) en lugar de achicarla con scale: el navegador pinta cada capa al tamaño sin escalar, y las
   // columnas enteras a ese tamaño (x3 de densidad del iPhone) agotaban la memoria.
   escalaDiseno = 1,
+  // Columnas de distinto largo: cada una termina en un punto distinto alrededor de una línea de la
+  // pantalla (el borde de abajo de `refFin`), corrida `desfases[i]` tarjetas (negativo = antes). Las
+  // tarjetas se van al llegar al final de su columna, como en una cinta. Sin `refFin`, sin cortes.
+  refFin = null,
+  desfases = null,
 }) => {
   const interactiva = typeof alApuntar === "function";
   const copia = (item) => (item && typeof item === "object" ? { ...item, esCopia: true } : item);
@@ -101,7 +106,7 @@ export const ThreeDMarquee = ({
             }
             onClick={interactiva ? () => alApuntar(clave) : undefined}
           >
-            <GridLineHorizontal className="-top-4" offset="20px" />
+            <GridLineHorizontal className={escalaDiseno < 1 ? undefined : "-top-4"} style={escalaDiseno < 1 ? { top: -16 * escalaDiseno } : undefined} offset="20px" />
             {item && typeof item === "object" && item.contenido ? (
               // El realce lo gobierna el contenedor (group-hover), que no se mueve, y el
               // elemento realzado no recibe el mouse (pointer-events-none): si crecía o
@@ -141,6 +146,8 @@ export const ThreeDMarquee = ({
   const refRaiz = useRef(null);
   const refEscala = useRef(null);
   const refLineas = useRef([]);
+  const refEnvolturas = useRef([]);
+  const refFundidos = useRef([]);
   const lineas = useRef([]);
   useEffect(() => {
     const els = refLineas.current.filter(Boolean);
@@ -203,6 +210,51 @@ export const ThreeDMarquee = ({
     // las tandas dependen de la cantidad de columnas y de filas
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [columnas, filas, images.length, escalaDiseno]);
+
+  // ---- Final de cada columna ---------------------------------------------------------------------
+  // La envoltura de la columna no se mueve (adentro corre la columna). En el punto local que cae sobre
+  // la línea de referencia de la pantalla, más su desfase, la columna termina: antes, un degradé al
+  // color de la página a lo largo de la propia columna (las tarjetas se desvanecen, no quedan cortadas)
+  // y desde ahí, el recorte. Es una capa de color y no una máscara: una máscara por columna obliga a
+  // pintar cada una en una superficie aparte (el iPhone se quedaba sin memoria). La columna se ve
+  // inclinada (rotateX/Z), pero a lo largo de ella la altura en pantalla crece pareja: el punto local
+  // sale de una regla de tres con la caja de la envoltura en pantalla.
+  useEffect(() => {
+    if (!refFin || !desfases) return undefined;
+    const recortar = () => {
+      const fin = refFin.current?.getBoundingClientRect();
+      if (!fin) return;
+      refEnvolturas.current.forEach((env, i) => {
+        if (!env) return;
+        const caja = env.getBoundingClientRect();
+        const alto = env.offsetHeight;
+        if (!caja.height || !alto) return;
+        const n = chunks[i]?.length ?? 0;
+        const paso = n ? (lineas.current[i]?.periodo || 0) / n : 0;
+        const yLocal = ((fin.bottom - caja.top) / caja.height) * alto + (desfases[i % desfases.length] ?? 0) * paso;
+        const abajo = Math.max(0, alto - yLocal);
+        env.style.clipPath = abajo > 0 ? `inset(-600px -600px ${abajo.toFixed(0)}px -600px)` : "";
+        // el degradé: algo más de una tarjeta y media de largo, terminando justo en el corte
+        const fundido = refFundidos.current[i];
+        if (fundido) {
+          const largo = Math.max(1, paso * 1.6);
+          fundido.style.display = abajo > 0 ? "block" : "none";
+          fundido.style.top = `${(yLocal - largo).toFixed(0)}px`;
+          fundido.style.height = `${largo.toFixed(0)}px`;
+        }
+      });
+    };
+    // espera a que las columnas tengan su período medido
+    const primero = setTimeout(recortar, 120);
+    const observador = new ResizeObserver(recortar);
+    if (refFin.current) observador.observe(refFin.current);
+    if (refRaiz.current) observador.observe(refRaiz.current);
+    return () => {
+      clearTimeout(primero);
+      observador.disconnect();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [refFin, desfases, columnas, filas, images.length, escalaDiseno]);
 
   // Cuánto de la columna (px locales) equivale a un desplazamiento del dedo o del mouse en pantalla:
   // el eje local de la columna se ve inclinado (0,707 · 0,406 por la rotación), escalado por la caja.
@@ -282,7 +334,7 @@ export const ThreeDMarquee = ({
   });
   // touch-action: none: mientras se arrastra una fila no se mueve la página (ni con el dedo ni con la
   // rueda, ver más abajo); en Proyectos hay bandas arriba y abajo que sí dejan scrollear
-  const estiloBase = "[data-mq-linea]{cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;will-change:transform}@media (max-width:768px){[data-mq-linea]{will-change:auto}[data-mq-grid]{display:none}}[data-mq-linea][data-arrastrando],[data-mq-linea][data-arrastrando] *{cursor:grabbing!important}";
+  const estiloBase = "[data-mq-linea]{cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;will-change:transform}@media (max-width:768px){[data-mq-linea]{will-change:auto}}[data-mq-linea][data-arrastrando],[data-mq-linea][data-arrastrando] *{cursor:grabbing!important}";
   const tanda = (sub) => (
     <>
       {sub.map(renderItem)}
@@ -312,9 +364,35 @@ export const ThreeDMarquee = ({
             className="relative top-96 right-[50%] grid size-full origin-top-left gap-8 transform-3d"
           >
             {chunks.map((subarray, colIndex) => (
-              <div key={colIndex + "marquee"} className="relative flex flex-col items-start gap-8" style={escalaDiseno < 1 ? { gap: 32 * escalaDiseno } : undefined} {...propsLinea(colIndex)}>
-                <GridLineVertical className="-left-4" offset="80px" />
-                {tanda(subarray)}
+              // la envoltura queda quieta y recorta el final de la columna (ver "Final de cada columna")
+              <div
+                key={colIndex + "marquee"}
+                ref={(el) => {
+                  refEnvolturas.current[colIndex] = el;
+                }}
+                className="relative"
+              >
+                <div className="relative flex flex-col items-start gap-8" style={escalaDiseno < 1 ? { gap: 32 * escalaDiseno } : undefined} {...propsLinea(colIndex)}>
+                  <GridLineVertical className={escalaDiseno < 1 ? undefined : "-left-4"} style={escalaDiseno < 1 ? { left: -16 * escalaDiseno } : undefined} offset="80px" />
+                  {tanda(subarray)}
+                </div>
+                {refFin && (
+                  <div
+                    aria-hidden="true"
+                    ref={(el) => {
+                      refFundidos.current[colIndex] = el;
+                    }}
+                    className="pointer-events-none absolute"
+                    style={{
+                      display: "none",
+                      left: -16 * escalaDiseno, // hasta la mitad del espacio entre columnas
+                      right: -16 * escalaDiseno,
+                      zIndex: 2,
+                      background:
+                        "linear-gradient(to bottom, transparent, color-mix(in srgb, var(--fondo-hondo, var(--color-bg)) 35%, transparent) 30%, color-mix(in srgb, var(--fondo-hondo, var(--color-bg)) 80%, transparent) 65%, var(--fondo-hondo, var(--color-bg)) 92%)",
+                    }}
+                  />
+                )}
               </div>
             ))}
           </div>
@@ -326,7 +404,8 @@ export const ThreeDMarquee = ({
 
 const GridLineHorizontal = ({
   className,
-  offset
+  offset,
+  style: estilo
 }) => {
   return (
     <div
@@ -343,7 +422,8 @@ const GridLineHorizontal = ({
           "--offset": offset || "200px",
 
           "--color-dark": "rgba(255, 255, 255, 0.2)",
-          maskComposite: "exclude"
+          maskComposite: "exclude",
+          ...estilo
         }
       }
       className={cn(
@@ -362,7 +442,8 @@ const GridLineHorizontal = ({
 
 const GridLineVertical = ({
   className,
-  offset
+  offset,
+  style: estilo
 }) => {
   return (
     <div
@@ -379,7 +460,8 @@ const GridLineVertical = ({
           "--offset": offset || "150px",
 
           "--color-dark": "rgba(255, 255, 255, 0.2)",
-          maskComposite: "exclude"
+          maskComposite: "exclude",
+          ...estilo
         }
       }
       className={cn(

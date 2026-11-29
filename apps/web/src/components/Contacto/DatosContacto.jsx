@@ -4,6 +4,7 @@
 import { DATOS_CONTACTO } from '@/data/contacto.js';
 import { ICONOS_CONTACTO } from './iconos.jsx';
 import useCopiar from './useCopiar.js';
+import { efectoClick } from '@/lib/efectoClick.js';
 import styles from './DatosContacto.module.css';
 
 // `nombre`: el nombre ASCII del footer (lo arma PiePagina porque lleva el efecto del stickman).
@@ -15,7 +16,20 @@ export default function DatosContacto({ nombre }) {
         {nombre}
         <span>Desarrollador Full Stack · San Francisco, Córdoba, Argentina</span>
         {/* borde de luz que gira + interior con brillo que lo barre (ver .cv en el CSS) */}
-        <a className={styles.cv} href="/CV-Felipe-Diaz-Aimar.pdf" download="CV-Felipe-Diaz-Aimar.pdf">
+        <a
+          className={styles.cv}
+          href="/CV-Felipe-Diaz-Aimar.pdf"
+          download="CV-Felipe-Diaz-Aimar.pdf"
+          onClick={(e) => {
+            const a = e.currentTarget;
+            efectoClick(a.firstElementChild, a, e);
+            // la flecha da un envión hacia abajo al descargar
+            a.firstElementChild.querySelector('svg')?.animate(
+              [{ transform: 'translateY(0)' }, { transform: 'translateY(5px)' }, { transform: 'translateY(-2px)' }, { transform: 'translateY(0)' }],
+              { duration: 480, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' },
+            );
+          }}
+        >
           <span className={styles.cvInterior}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path className={styles.cvFlecha} d="M12 4v11M7 11l5 5 5-5" />

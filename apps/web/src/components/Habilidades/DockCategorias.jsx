@@ -11,17 +11,18 @@ import useTema from '@/hooks/useTema.js';
 import { logoEnRelieve } from './diorama/relieve.js';
 import estilos from './Dock.module.css';
 
-// Logo que representa a cada categoría en el dock, con el color de su marca (null = el del texto).
+// Logo que representa a cada categoría en el dock. Todos van de un solo color (blanco en oscuro,
+// negro en claro): `color` queda en null.
 const REPRESENTANTE = {
-  lenguajes: { logo: 'typescript', color: '#3178C6' },
-  frontend: { logo: 'react', color: '#61DAFB' },
+  lenguajes: { logo: 'typescript', color: null },
+  frontend: { logo: 'react', color: null },
   animacion: { logo: 'threejs', color: null },
-  backend: { logo: 'node', color: '#5FA04E' },
-  datos: { logo: 'postgresql', color: '#4169E1' },
-  ia: { logo: 'gemini', color: '#8E75B2' },
-  integraciones: { logo: 'mercadopago', color: '#00B1EA' },
-  infra: { logo: 'docker', color: '#2496ED' },
-  calidad: { logo: 'vitest', color: '#6E9F18' },
+  backend: { logo: 'node', color: null },
+  datos: { logo: 'postgresql', color: null },
+  ia: { logo: 'gemini', color: null },
+  integraciones: { logo: 'mercadopago', color: null },
+  infra: { logo: 'docker', color: null },
+  calidad: { logo: 'vitest', color: null },
 };
 const USO = usoPorCategoria(CATEGORIAS, listarProyectos());
 
@@ -61,7 +62,7 @@ export default function DockCategorias({ categoria, alCategoria, alPrevia }) {
   // cambia el tema, por los logos sin color propio, que van del color del texto).
   useEffect(() => {
     let cancelado = false;
-    const colorTexto = tema === 'light' ? '#14161c' : '#f2f4f8';
+    const colorTexto = tema === 'light' ? '#000000' : '#ffffff';
     Promise.all(
       items.map((it, i) => {
         const svg = refItems.current[i]?.querySelector('svg')?.outerHTML;

@@ -6,6 +6,7 @@
 // (GraficoNotas, con lib/resenas.js).
 import { useEffect, useRef, useState } from 'react';
 import { enviarNota } from '@/lib/resenas.js';
+import { efectoClick } from '@/lib/efectoClick.js';
 import GraficoNotas from './GraficoNotas.jsx';
 import { Gelatina, subdividirCurva } from './fisicaGelatina.js';
 import { DOMINIO_SDF, FRAGMENT, FRAGMENT_SDF, PUNTOS_CURVA, TEXELES_SDF, VERTEX } from './shaderGelatina.js';
@@ -53,6 +54,61 @@ function compilar(gl, tipo, fuente) {
   return shader;
 }
 
+// Botón con borde de luz que gira, imán hacia el puntero, foco de luz, ícono que gira y efecto de
+// click (onda + chispas). El cambio de estado espera a que termine el efecto: el botón se desmonta.
+function BotonCambiar({ onClick, children, icono = 'girar' }) {
+  const refBoton = useRef(null);
+  const refEspera = useRef(0);
+  useEffect(() => () => clearTimeout(refEspera.current), []);
+
+  function seguir(e) {
+    const el = refBoton.current;
+    const r = el.getBoundingClientRect();
+    const dx = e.clientX - (r.left + r.width / 2);
+    const dy = e.clientY - (r.top + r.height / 2);
+    el.style.setProperty('--tx', `${(dx * 0.14).toFixed(1)}px`);
+    el.style.setProperty('--ty', `${(dy * 0.25).toFixed(1)}px`);
+    el.style.setProperty('--px', `${e.clientX - r.left}px`);
+    el.style.setProperty('--py', `${e.clientY - r.top}px`);
+  }
+  function soltar() {
+    refBoton.current?.style.setProperty('--tx', '0px');
+    refBoton.current?.style.setProperty('--ty', '0px');
+  }
+  function pulsar(e) {
+    const el = refBoton.current;
+    efectoClick(el.firstElementChild, el, e, { cantidad: 16 });
+    el.querySelector('[data-icono]')?.animate([{ transform: 'rotate(0) scale(1)' }, { transform: 'rotate(-360deg) scale(1.35)' }, { transform: 'rotate(-360deg) scale(1)' }], {
+      duration: 520,
+      easing: 'cubic-bezier(0.34, 1.3, 0.64, 1)',
+    });
+    clearTimeout(refEspera.current);
+    refEspera.current = setTimeout(onClick, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 380);
+  }
+
+  return (
+    <button ref={refBoton} type="button" className={styles.cambiar} onPointerMove={seguir} onPointerLeave={soltar} onClick={pulsar}>
+      <span className={styles.cambiarInterior}>
+        <span className={styles.cambiarIcono} data-icono aria-hidden="true">
+          {icono === 'girar' ? (
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M3 12a9 9 0 0 1 15.5-6.2L21 8" />
+              <path d="M21 3v5h-5" />
+              <path d="M21 12a9 9 0 0 1-15.5 6.2L3 16" />
+              <path d="M3 21v-5h5" />
+            </svg>
+          ) : (
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M4 20V10M10 20V4M16 20v-8M22 20H2" />
+            </svg>
+          )}
+        </span>
+        <span className={styles.cambiarTexto}>{children}</span>
+      </span>
+    </button>
+  );
+}
+
 export default function GelatinaResena() {
   const refLienzo = useRef(null);
   const refNota = useRef(null);
@@ -64,6 +120,20 @@ export default function GelatinaResena() {
   const [miNota, setMiNota] = useState(null);
   const [promedio, setPromedio] = useState(null);
   const refEnvio = useRef({ temporizador: 0, pedido: 0 });
+  // el gráfico ocupa el lugar de la gelatina (que se pausa mientras no se ve)
+  const [verGrafico, setVerGrafico] = useState(false);
+  const refPausa = useRef(false);
+  // (se pausa recién cuando la gelatina terminó de asentarse: así el número final queda bien)
+  useEffect(() => {
+    if (!verGrafico) {
+      refPausa.current = false;
+      return undefined;
+    }
+    const t = setTimeout(() => {
+      refPausa.current = true;
+    }, 1500);
+    return () => clearTimeout(t);
+  }, [verGrafico]);
 
   // Se manda la última nota (si se sigue arrastrando, sólo la final) y se muestra el resumen.
   function registrarNota(nota) {
@@ -74,7 +144,11 @@ export default function GelatinaResena() {
     envio.temporizador = setTimeout(() => {
       const pedido = ++envio.pedido;
       enviarNota(nota)
-        .then((resumen) => pedido === envio.pedido && setPromedio({ estado: 'listo', resumen }))
+        .then((resumen) => {
+          if (pedido !== envio.pedido) return;
+          setPromedio({ estado: 'listo', resumen });
+          setVerGrafico(true);
+        })
         .catch((error) => {
           if (pedido !== envio.pedido) return;
           console.warn('[reseña] sin promedio:', error.message);
@@ -258,6 +332,7 @@ export default function GelatinaResena() {
     }
     const agradecer = () => {
       const nota = porcentajeDe(objetivoX);
+      if (refNota.current) refNota.current.textContent = `${nota}%`;
       setFrase((f) => ({ texto: fraseDe(nota), clave: f.clave + 1 }));
       refRegistrar.current(nota);
     };
@@ -318,7 +393,7 @@ export default function GelatinaResena() {
       const dt = Math.min(0.1, (ahora - anterior) / 1000);
       anterior = ahora;
       // fuera de pantalla no hace falta simular ni dibujar (se retoma donde quedó)
-      if (!visible) {
+      if (!visible || refPausa.current) {
         cuadro = requestAnimationFrame(dibujar);
         return;
       }
@@ -402,12 +477,20 @@ export default function GelatinaResena() {
           <span key={frase.clave} className={frase.texto ? styles.frase : undefined}>{frase.texto}</span>
         </div>
         <div aria-live="polite">
-          {promedio?.resumen && <GraficoNotas resumen={promedio.resumen} miNota={miNota} />}
-          {promedio?.estado === 'cargando' && !promedio.resumen && <p className={styles.estadoPromedio}>Sumando tu nota…</p>}
-          {promedio?.estado === 'error' && <p className={styles.estadoPromedio}>No pude traer el promedio ahora. Tu nota quedó acá igual.</p>}
+          {verGrafico ? (
+            <BotonCambiar onClick={() => setVerGrafico(false)}>Cambiar mi nota</BotonCambiar>
+          ) : (
+            <>
+              {promedio?.estado === 'cargando' && <p className={styles.estadoPromedio}>Sumando tu nota…</p>}
+              {promedio?.estado === 'error' && <p className={styles.estadoPromedio}>No pude traer el promedio ahora. Tu nota quedó acá igual.</p>}
+              {promedio?.estado === 'listo' && promedio.resumen && (
+                <BotonCambiar onClick={() => setVerGrafico(true)} icono="grafico">Ver el promedio</BotonCambiar>
+              )}
+            </>
+          )}
         </div>
       </div>
-      <div className={`${styles.caja} ${activa ? styles.activa : ''}`}>
+      <div className={`${styles.caja} ${activa ? styles.activa : ''} ${verGrafico ? styles.conGrafico : ''}`}>
         {sinWebGL ? (
           <p className={styles.falla}>Tu navegador no soporta WebGL2, así que la gelatina no puede renderizarse.</p>
         ) : (
@@ -423,6 +506,11 @@ export default function GelatinaResena() {
           />
         )}
         <span className={styles.pista} aria-hidden="true">arrastrá ↔</span>
+        {verGrafico && promedio?.resumen && (
+          <div className={styles.graficoLugar}>
+            <GraficoNotas resumen={promedio.resumen} miNota={miNota} />
+          </div>
+        )}
       </div>
       {/* la línea del sitio pasa por encima de la gelatina (al final: queda arriba del lienzo) */}
       <LineaSeccion />

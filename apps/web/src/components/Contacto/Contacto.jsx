@@ -15,6 +15,7 @@ import Credencial from './Credencial.jsx';
 import FondoLuz from './FondoLuz.jsx';
 import Gracias from './Gracias.jsx';
 import SlideDestino, { AVION } from './SlideDestino.jsx';
+import { efectoClick } from '@/lib/efectoClick.js';
 import styles from './Contacto.module.css';
 import TextoPartido from '@/components/Revelar/TextoPartido.jsx';
 import LineaSeccion from '@/components/LineasScroll/LineaSeccion.jsx';
@@ -476,8 +477,18 @@ export default function Contacto() {
               type="button"
               className={styles.chip}
               aria-pressed={!propio && motivo === clave}
-              onClick={() => elegirMotivo(clave)}
+              onClick={(e) => {
+                const b = e.currentTarget;
+                efectoClick(b.firstElementChild, b, e, { cantidad: 14 });
+                // rebote de "apretado": se achica y vuelve pasándose un poco
+                b.animate(
+                  [{ transform: 'scale(1)' }, { transform: 'scale(0.9)', offset: 0.25 }, { transform: 'scale(1.08)', offset: 0.6 }, { transform: 'scale(1)' }],
+                  { duration: 460, easing: 'cubic-bezier(0.34, 1.3, 0.64, 1)' },
+                );
+                elegirMotivo(clave);
+              }}
             >
+              <span className={styles.chipOnda} aria-hidden="true" />
               {m.chip}
             </button>
           ))}
