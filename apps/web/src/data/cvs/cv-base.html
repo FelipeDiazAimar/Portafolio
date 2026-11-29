@@ -5,142 +5,106 @@
 <title>CV — Felipe Diaz Aimar</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!--
-  CV BASE de Felipe Diaz Aimar (A4, una página). Cómo se edita (ver docs/CVS-FDA.md):
-  - Todo es HTML + CSS en este mismo archivo: sin scripts ni librerías (se imprime a PDF tal cual).
-  - Columna izquierda (azul): foto, nombre, resumen, formación extra, habilidades, contacto.
-  - Columna derecha: Educación, Experiencia, Títulos, Disponibilidad. Cada bloque es un <div class="item">.
-  - Para agregar/quitar una experiencia: duplicá/borrá un <div class="item exp"> entero.
-  - Si el contenido no entra en la hoja, achicá textos o sacá ítems: la hoja NO crece (overflow oculto).
-  - La foto vive en /cv-assets/foto.jpg (sitio). Las medidas están en pt (1 pt = 1/72 in).
+  CV BASE de Felipe Diaz Aimar. Réplica medida del CV original (hecho en Canva): hoja de 595,5 × 842,25 pt, una página.
+  Cómo se edita (ver docs/CVS-FDA.md):
+  - Todo es HTML + CSS en este archivo: sin scripts ni librerías (se imprime a PDF tal cual).
+  - Columna izquierda (azul): foto, nombre, resumen, formación extra, habilidades y contacto. Sus bloques están
+    posicionados con `top` (en pt): si un bloque crece, bajá los de abajo.
+  - Columna derecha: tres secciones (Educación, Experiencia, Títulos) y Disponibilidad, que fluyen hacia abajo:
+    cada una es una `.barra` + `.item`s. Para sumar o quitar una experiencia, duplicá o borrá un `.item` entero.
+  - Si el contenido no entra en la hoja, acortá textos o sacá ítems: la hoja NO crece (overflow oculto).
+  - Imágenes: /cv-assets/foto.jpg, /cv-assets/logo-portfolio.png y los íconos vectoriales de /cv-assets/ico/.
+  - Tipografías: Figtree (texto), Libre Franklin (títulos) y Arimo (dos títulos de Educación, como en el original),
+    con el espaciado de letras ajustado para que cada línea mida lo mismo que en el original.
 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Fraunces:opsz,wght@9..144,800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Arimo:wght@700&family=Figtree:ital,wght@0,400;0,700;1,400&family=Libre+Franklin:wght@700&display=swap" rel="stylesheet">
 <style>
-  @page { size: A4; margin: 0; }
-  :root {
-    --azul: #2978ab;
-    --celeste: #dfeffa;
-    --texto: #1e1e1e;
-    --blanco: #ffffff;
-  }
+  @page { size: 595.5pt 842.25pt; margin: 0; }
+  :root { --azul: #2a78ab; --celeste: #e0effa; --texto: #1e1e1e; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { background: #e9edf1; }
   body {
-    font-family: 'Inter', Arial, Helvetica, sans-serif;
+    font-family: 'Figtree', Arial, Helvetica, sans-serif;
+    font-size: 10pt; line-height: 13.5pt; letter-spacing: -0.0062em;
     color: var(--texto);
-    font-size: 9.2pt;
-    line-height: 1.32;
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
   }
-  /* La hoja: A4 exacto. En pantalla se muestra centrada con sombra; al imprimir ocupa toda la página. */
-  .hoja {
-    position: relative;
-    width: 210mm;
-    height: 297mm;
-    margin: 0 auto;
-    background: var(--blanco);
-    overflow: hidden;
-  }
+  .hoja { position: relative; width: 595.5pt; height: 842.25pt; margin: 0 auto; background: #fff; overflow: hidden; }
   @media screen { .hoja { box-shadow: 0 6px 30px rgba(0, 0, 0, 0.18); } }
   @media print { html, body { background: none; } }
+  img { display: block; }
+  ul { list-style: none; }
+
+  /* ───────── tipos de texto (calibrados contra el original) ───────── */
+  .neg, h3 { font-weight: 700; letter-spacing: 0.0268em; }
+  .ital, h3 small, .sub { font-style: italic; letter-spacing: -0.0133em; }
+  h3 small { font-size: 1em; font-weight: 400; }
+  .tit { font-family: 'Libre Franklin', Arial, sans-serif; font-weight: 700; letter-spacing: 0.029em; text-transform: uppercase; }
+  .arimo { font-family: 'Arimo', Arial, sans-serif; font-weight: 700; letter-spacing: 0; color: #000; }
 
   /* ───────── columna izquierda ───────── */
-  .izq {
-    position: absolute; left: 0; top: 0; bottom: 0; width: 276pt;
-    background: var(--azul); color: var(--blanco);
-    padding: 22pt 10pt 0 12pt;
-  }
-  .foto {
-    width: 203pt; height: 203pt; border-radius: 50%; overflow: hidden;
-    margin: 0 0 12pt 26pt; background: #1d5a82;
-  }
-  .foto img { width: 100%; height: 100%; object-fit: cover; object-position: center 40%; display: block; }
-  .nombre {
-    font-weight: 800; font-size: 22.7pt; line-height: 31pt; text-transform: uppercase;
-    letter-spacing: 0.01em; padding-left: 2pt; margin-bottom: 11pt;
-  }
-  .resumen { font-size: 8.2pt; line-height: 12.7pt; padding-right: 2pt; margin-bottom: 7pt; }
-  .izq h2 {
-    font-size: 8.8pt; font-weight: 800; text-transform: uppercase; letter-spacing: 0.02em;
-    margin: 0 0 5pt 1pt; display: flex; align-items: center; gap: 4pt;
-  }
-  .izq ul { margin: 0 0 11pt 15pt; padding-left: 0; }
-  .izq li { font-size: 8.2pt; line-height: 12.6pt; margin-bottom: 0; padding-left: 1pt; }
-  .izq .habilidades li { margin-left: 2pt; }
-
-  .contacto { position: absolute; left: 12pt; bottom: 12pt; width: 240pt; }
-  .contacto h2 { margin-bottom: 4pt; }
-  .contacto h2 svg { width: 12pt; height: 12pt; }
-  .contacto p { display: flex; align-items: center; gap: 6pt; font-size: 7.6pt; line-height: 15.6pt; }
-  .contacto p svg { flex: none; width: 11pt; height: 11pt; }
-  .contacto a { color: var(--blanco); text-decoration: underline; }
+  .izq { position: absolute; left: 0; top: 0; bottom: 0; width: 276pt; background: var(--azul); color: #fff; }
+  .izq > * { position: absolute; }
+  .foto { left: 37.7pt; top: 21.5pt; width: 204.3pt; height: 204.3pt; border-radius: 50%; overflow: hidden; background: #1d5a82; }
+  .foto img { width: 100%; height: 100%; object-fit: cover; object-position: center 49%; }
+  .nombre { left: 14.2pt; top: 230.5pt; width: 250pt; font-size: 22.7pt; line-height: 31.5pt; }
+  .resumen { left: 9.4pt; top: 303.25pt; width: 253.6pt; }
+  .izq h2 { font-size: 10pt; line-height: 13.5pt; white-space: nowrap; }
+  .izq ul li { position: relative; }
+  .izq ul li::before { content: ''; position: absolute; left: -11pt; top: 5.2pt; width: 3pt; height: 3pt; border-radius: 50%; background: #fff; }
+  .formacion { left: 25.9pt; top: 451.4pt; width: 240pt; }
+  .formacion li { line-height: 12pt; }
+  .formacion li::before { top: 4.4pt; }
+  .habilidades { left: 28.6pt; top: 518.25pt; width: 238pt; }
+  .contacto-fila { left: 33.2pt; width: 240pt; font-size: 9pt; line-height: 16.5pt; letter-spacing: -0.0062em; white-space: nowrap; }
+  .contacto-fila a { color: #fff; text-decoration: underline; text-decoration-thickness: 0.7pt; text-underline-offset: 0.8pt; }
+  .contacto-fila img { position: absolute; left: -21.1pt; top: 3.7pt; width: 12.3pt; height: 12.3pt; }
+  .izq .llamar { left: 66.2pt; top: 720.9pt; width: 12.3pt; height: 12.3pt; }
 
   /* ───────── columna derecha ───────── */
-  .der { position: absolute; left: 286pt; top: 6pt; right: 0; bottom: 0; }
-  .barra {
-    height: 32pt; margin-top: 15pt; background: var(--celeste);
-    font-weight: 800; font-size: 8.8pt; text-transform: uppercase; letter-spacing: 0.02em;
-    display: flex; align-items: center; padding-left: 15pt;
-  }
-  .der > .barra:first-child { margin-top: 0; }
-  .bloque { margin: 11pt 8pt 0 0; }
-  .item { display: grid; grid-template-columns: 31pt 1fr; align-items: start; margin-bottom: 6.5pt; }
-  .item .ico { width: 24pt; height: 24pt; margin-top: 1pt; }
-  .item h3 { font-size: 9.4pt; font-weight: 700; line-height: 13.2pt; }
-  .item h3 small { font-size: 8.8pt; font-weight: 400; font-style: italic; }
-  .item .sub { font-size: 9.1pt; font-style: italic; line-height: 13.3pt; }
-  .item ul { margin: 1pt 0 0 17pt; }
-  .item li { font-size: 8.9pt; font-style: italic; line-height: 12.6pt; }
-  .item.exp li.normal { font-style: normal; }
-  .disp { display: grid; grid-template-columns: 31pt 1fr; align-items: center; font-size: 9.4pt; padding-top: 2pt; }
-  .disp .ico { width: 24pt; height: 24pt; }
-  .disp span { padding-left: 11pt; }
+  .der { position: absolute; left: 287pt; top: 7pt; right: 0; }
+  .barra { height: 32.5pt; display: flex; align-items: center; padding-bottom: 2.3pt; background: var(--celeste); font-size: 10pt; line-height: 13.5pt; }
+  .item { position: relative; }
+  .item > img { position: absolute; left: 0; }
+  .edu .item { padding-left: 35.8pt; width: 305.8pt; }
+  .edu h3 { font-size: 11pt; line-height: 15pt; }
+  .edu .sub { font-size: 11pt; line-height: 15pt; }
+  .exp .item, .tit-sec .item { padding-left: 30.5pt; width: 294.5pt; }
+  .exp h3, .tit-sec h3, .tit-sec .sub { font-size: 10pt; line-height: 13.5pt; }
+  .exp ul { margin-left: 34pt; margin-top: 0; width: 230pt; }
+  .exp li { position: relative; font-style: italic; letter-spacing: -0.0133em; }
+  .exp li.normal { font-style: normal; letter-spacing: -0.0062em; }
+  .exp li::before { content: ''; position: absolute; left: -11.5pt; top: 5.9pt; width: 3pt; height: 3pt; border: 0.75pt solid #1e1e1e; border-radius: 50%; }
+  .disp { position: relative; padding-left: 39.6pt; font-size: 10pt; line-height: 13.5pt; letter-spacing: -0.0062em; }
+  .disp img { position: absolute; left: 0.1pt; top: 0; width: 17.2pt; height: 17.3pt; }
 
   /* franja inferior con la URL del portafolio */
-  .portfolio {
-    position: absolute; left: 197pt; right: 0; bottom: 0; height: 37pt; background: var(--celeste);
-    display: flex; align-items: center; gap: 24pt; padding-left: 16pt;
-  }
-  .portfolio .logo { font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 14pt; letter-spacing: 0.03em; color: #162144; }
-  .portfolio a { font-weight: 700; font-size: 10.4pt; color: var(--texto); text-decoration: none; }
+  .portfolio { position: absolute; left: 197.4pt; right: 0; bottom: 0; height: 38.95pt; background: var(--celeste); }
+  .portfolio img { position: absolute; left: 12.1pt; top: 11.2pt; width: 82.5pt; height: 18pt; }
+  .portfolio a { position: absolute; left: 112.3pt; top: 10pt; font-size: 11pt; line-height: 15pt; font-weight: 700; letter-spacing: 0.0268em; color: var(--texto); text-decoration: none; white-space: nowrap; }
 </style>
 </head>
 <body>
-
-<!-- Íconos reutilizables (se usan con <use href="#i-…">) -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="i-gorro" viewBox="0 0 32 24"><path fill="#2978ab" d="M16 0 0 7.5 16 15l13-6.1V18h3V7.5L16 0zM6 13.4v5.2C6 21.4 10.5 24 16 24s10-2.6 10-5.4v-5.2L16 18.1 6 13.4z"/></symbol>
-  <symbol id="i-maletin" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" fill="#2978ab"/><path fill="#fff" d="M12 8.5A1.5 1.5 0 0 1 13.5 7h5A1.5 1.5 0 0 1 20 8.5V10h3.2c1 0 1.8.8 1.8 1.8V15H7v-3.2C7 10.8 7.8 10 8.8 10H12V8.5zM14 10h4V9h-4v1zM7 16.5h7v1.2c0 .5.4.8.8.8h2.4c.4 0 .8-.3.8-.8v-1.2h7v5.7c0 1-.8 1.8-1.8 1.8H8.8c-1 0-1.8-.8-1.8-1.8v-5.7z"/></symbol>
-  <symbol id="i-titulo" viewBox="0 0 32 32"><g fill="none" stroke="#2978ab" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><circle cx="16" cy="12" r="8.2"/><circle cx="16" cy="12" r="4.8"/><path d="m11.5 18.6-2.6 9.4 7.1-3.6 7.1 3.6-2.6-9.4"/></g></symbol>
-  <symbol id="i-reloj" viewBox="0 0 32 32"><g fill="none" stroke="#2978ab" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="26" height="26" rx="8"/><circle cx="16" cy="16" r="8"/><path d="M16 11v5.5l3.4 2"/></g></symbol>
-  <symbol id="i-casa" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="#fff"/><path fill="#2978ab" d="M8 3.4 3.2 7.6h1.4V12h2.2V9.4h2.4V12h2.2V7.6h1.4L8 3.4z"/></symbol>
-  <symbol id="i-in" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="#fff"/><path fill="#2978ab" d="M4.6 6.6h1.7v5.2H4.6V6.6zm.85-2.5a1 1 0 1 1 0 2 1 1 0 0 1 0-2zM7.3 6.6h1.6v.7c.3-.5.9-.9 1.8-.9 1.7 0 2 1.1 2 2.5v2.9h-1.7V9.2c0-.6 0-1.4-.9-1.4s-1 .6-1 1.3v2.7H7.3V6.6z"/></symbol>
-  <symbol id="i-mail" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="#fff"/><path fill="#2978ab" d="M4 5.2h8c.3 0 .6.3.6.6v4.4c0 .3-.3.6-.6.6H4c-.3 0-.6-.3-.6-.6V5.8c0-.3.3-.6.6-.6zm.5 1 3.5 2.7 3.5-2.7z"/></symbol>
-  <symbol id="i-tel" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="#fff"/><path fill="#2978ab" d="M5.2 3.6c.3-.2.6-.1.8.2l.8 1.5c.1.3.1.5-.1.7l-.5.6a5.4 5.4 0 0 0 2.5 2.5l.6-.5c.2-.2.5-.2.7-.1l1.5.8c.3.2.4.5.2.8-.5.9-1.4 1.3-2.4 1-2.3-.7-4.3-2.7-5-5-.3-1 .1-1.9 1-2.5z"/></symbol>
-  <symbol id="i-persona" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="#fff"/><circle cx="8" cy="6" r="2.2" fill="#2978ab"/><path fill="#2978ab" d="M3.9 12.2c0-2 1.8-3.2 4.1-3.2s4.1 1.2 4.1 3.2z"/></symbol>
-  <symbol id="i-llamar" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="#fff"/><path fill="#2978ab" d="M5.2 3.6c.3-.2.6-.1.8.2l.8 1.5c.1.3.1.5-.1.7l-.5.6a5.4 5.4 0 0 0 2.5 2.5l.6-.5c.2-.2.5-.2.7-.1l1.5.8c.3.2.4.5.2.8-.5.9-1.4 1.3-2.4 1-2.3-.7-4.3-2.7-5-5-.3-1 .1-1.9 1-2.5z"/></symbol>
-</svg>
-
 <div class="hoja">
 
   <!-- ═════════ COLUMNA IZQUIERDA ═════════ -->
   <aside class="izq">
     <div class="foto"><img src="/cv-assets/foto.jpg" alt="Felipe Diaz Aimar"></div>
-    <div class="nombre">Felipe Diaz<br>Aimar</div>
+    <div class="nombre tit">Felipe Diaz<br>Aimar</div>
 
     <!-- RESUMEN: lo más cambiante entre CVs; adaptarlo a cada puesto -->
     <p class="resumen">Estudiante de Ingeniería en Sistemas en la UTN, impulsado por la pasión por la tecnología y la búsqueda constante de soluciones inteligentes. Me destaco por anticiparme a problemas, adaptarme rápido y trabajar con personas diversas para lograr mejores resultados. Me gusta aprender con nuevos desafíos, asumir responsabilidad y aportar ideas que optimicen procesos. Busco generar impacto real en el área IT con soluciones prácticas, eficientes y orientadas al usuario.</p>
 
-    <h2>Formación extra</h2>
-    <ul>
+    <h2 class="tit" style="left:10.3pt; top:430.1pt">Formacion extra</h2>
+    <ul class="formacion">
       <li>Curso de Desarrollo Web</li>
       <li>Curso de Programacion con Arduino</li>
       <li>Curso de Informatica</li>
     </ul>
 
-    <h2>Habilidades técnicas</h2>
+    <h2 class="tit" style="left:11.6pt; top:499.2pt">Habilidades técnicas</h2>
     <ul class="habilidades">
       <li>Paquete Office (Word, Excel, PowerPoint).</li>
       <li>Lenguajes de Programación: C#, JavaScript, Java, SQL, Python, C++, Kotlin, HTML, TS, JSX, CSS, PHP</li>
@@ -153,93 +117,93 @@
       <li>Idiomas: Ingles (Avanzado B2), Español (Nativo)</li>
     </ul>
 
-    <div class="contacto">
-      <h2>Sobre mi <svg><use href="#i-llamar"/></svg></h2>
-      <p><svg><use href="#i-casa"/></svg><a>San Francisco, Cordoba</a></p>
-      <p><svg><use href="#i-in"/></svg><a href="http://www.linkedin.com/in/felipe-aimar">http://www.linkedin.com/in/felipe-aimar</a></p>
-      <p><svg><use href="#i-mail"/></svg><a href="mailto:felipediazaimar@gmail.com">felipediazaimar@gmail.com</a></p>
-      <p><svg><use href="#i-tel"/></svg><a>+54 9 3564-690844</a></p>
-      <p><svg><use href="#i-persona"/></svg><a>Fecha de nacimiento: 10/09/2004</a></p>
-      <p><svg><use href="#i-persona"/></svg><a>20-45934288-6</a></p>
-    </div>
+    <h2 class="tit" style="left:12.3pt; top:720.2pt">Sobre mi</h2>
+    <img class="llamar" src="/cv-assets/ico/c-llamar.svg" alt="">
+    <p class="contacto-fila" style="top:736.4pt"><img src="/cv-assets/ico/c-casa.svg" alt=""><a>San Francisco, Cordoba</a></p>
+    <p class="contacto-fila" style="top:752.9pt"><img src="/cv-assets/ico/c-in.svg" alt=""><a href="http://www.linkedin.com/in/felipe-aimar">http://www.linkedin.com/in/felipe-aimar</a></p>
+    <p class="contacto-fila" style="top:769.4pt"><img src="/cv-assets/ico/c-mail.svg" alt=""><a href="mailto:felipediazaimar@gmail.com">felipediazaimar@gmail.com</a></p>
+    <p class="contacto-fila" style="top:785.9pt"><img src="/cv-assets/ico/c-tel.svg" alt=""><a>+54 9 3564-690844</a></p>
+    <p class="contacto-fila" style="top:802.4pt"><img src="/cv-assets/ico/c-persona.svg" alt=""><a>Fecha de nacimiento: 10/09/2004</a></p>
+    <p class="contacto-fila" style="top:819pt"><img src="/cv-assets/ico/c-persona.svg" alt=""><a>20-45934288-6&nbsp;</a></p>
   </aside>
 
   <!-- ═════════ COLUMNA DERECHA ═════════ -->
   <main class="der">
 
-    <div class="barra">Educación</div>
-    <section class="bloque">
-      <div class="item">
-        <svg class="ico"><use href="#i-gorro"/></svg>
-        <div><h3>Ingeniería en Sistemas de Información</h3><p class="sub">Universidad Tecnológica Nacional, Facultad Regional San Francisco (2022 - Actualidad)</p></div>
+    <section class="edu">
+      <div class="barra tit" style="padding-left:13.5pt">Educación</div>
+      <div class="item" style="margin-top:8.43pt">
+        <img src="/cv-assets/ico/gorro.svg" alt="" style="top:1.3pt; width:25.4pt; height:14.8pt">
+        <h3>Ingeniería en Sistemas de Información</h3>
+        <p class="sub">Universidad Tecnológica Nacional, Facultad Regional San Francisco (2022 - Actualidad)</p>
       </div>
-      <div class="item">
-        <svg class="ico"><use href="#i-gorro"/></svg>
-        <div><h3>Ingles con certificación internacional (B2)</h3><p class="sub">English Private Institute - Certificación de Cambridge University (2016 - 2022)</p></div>
+      <div class="item" style="margin-top:4.64pt">
+        <img src="/cv-assets/ico/gorro.svg" alt="" style="top:5pt; width:25.4pt; height:14.8pt">
+        <h3 class="arimo">Ingles con certificación internacional (B2)</h3>
+        <p class="sub" style="padding-top:0.8pt">English Private Institute - Certificación de Cambridge University (2016 - 2022)</p>
       </div>
-      <div class="item">
-        <svg class="ico"><use href="#i-gorro"/></svg>
-        <div><h3>Secundario Completo con Diploma de Abanderado</h3><p class="sub">Instituto San Francisco de Asís (2016 -2022)</p></div>
-      </div>
-    </section>
-
-    <div class="barra">Experiencia laboral</div>
-    <section class="bloque">
-      <div class="item exp">
-        <svg class="ico"><use href="#i-maletin"/></svg>
-        <div>
-          <h3>Encargado de laboratorio de Ing. en sistemas de información <small>(2024 - 2024)</small></h3>
-          <ul><li>Gestión y mantenimiento de software de seguridad y antivirus para protección de equipos y datos.</li></ul>
-        </div>
-      </div>
-      <div class="item exp">
-        <svg class="ico"><use href="#i-maletin"/></svg>
-        <div>
-          <h3>Profesor de laboratorio en Ing. en sistemas de información <small>(2025 - 2025)</small></h3>
-          <ul><li>Enseñanza práctica en sistemas y programación.</li><li>Experiencia en registro y control de procesos.</li></ul>
-        </div>
-      </div>
-      <div class="item exp">
-        <svg class="ico"><use href="#i-maletin"/></svg>
-        <div>
-          <h3>Tecnico Informatico en Dario Martínez Computación <small>(2025 - 2026)</small></h3>
-          <ul><li>Instalación y configuración de equipos (PC, notebooks, celulares, impresoras.)</li><li>Soporte técnico a usuarios y resolución de incidencias de software/hardware.</li><li>Documentación de tareas y procesos internos.</li><li>Automatización de tareas mediante Excel y macros.</li></ul>
-        </div>
-      </div>
-      <div class="item exp">
-        <svg class="ico"><use href="#i-maletin"/></svg>
-        <div>
-          <h3>Desarrollador de software - MBRF <small>(2026 - Actualidad)</small></h3>
-          <ul><li class="normal">Desarrollo de dashboards y aplicaciones para entornos industriales</li><li class="normal">Análisis de requerimientos con usuarios de planta (perfil funcional)</li><li class="normal">Automatización de procesos y visualización de KPIs operativos</li><li class="normal">Mantenimiento y modernización de sistemas legacy</li></ul>
-        </div>
+      <div class="item" style="margin-top:6.89pt">
+        <img src="/cv-assets/ico/gorro.svg" alt="" style="top:2pt; width:25.4pt; height:14.8pt">
+        <h3 class="arimo">Secundario Completo con Diploma de Abanderado</h3>
+        <p class="sub" style="padding-top:0.7pt">Instituto San Francisco de Asís (2016 -2022)</p>
       </div>
     </section>
 
-    <div class="barra">Titulos</div>
-    <section class="bloque">
-      <div class="item">
-        <svg class="ico"><use href="#i-titulo"/></svg>
-        <div><h3>Titulo de educación secundaria.</h3><p class="sub">Instituto San Francisco de Asís.</p></div>
+    <section class="exp">
+      <div class="barra tit" style="margin-top:9.45pt; padding-left:11.9pt">Experiencia laboral</div>
+      <div class="item" style="margin-top:8.22pt">
+        <img src="/cv-assets/ico/maletin.svg" alt="" style="top:1.25pt; width:19.9pt; height:19.9pt">
+        <h3>Encargado de laboratorio de Ing. en sistemas de información <small>(2024 - 2024)</small></h3>
+        <ul><li>Gestión y mantenimiento de software de seguridad y antivirus para protección de equipos y datos.</li></ul>
       </div>
-      <div class="item">
-        <svg class="ico"><use href="#i-titulo"/></svg>
-        <div><h3>Certificación de Inglés (Nivel B2)</h3><p class="sub">Cambridge University - English Private Institute (E.P.I.)</p></div>
+      <div class="item" style="margin-top:7.87pt">
+        <img src="/cv-assets/ico/maletin.svg" alt="" style="top:1.25pt; width:19.9pt; height:19.9pt">
+        <h3>Profesor de laboratorio en Ing. en sistemas de información <small>(2025 - 2025)</small></h3>
+        <ul><li>Enseñanza práctica en sistemas y programación.</li><li>Experiencia en registro y control de procesos.</li></ul>
       </div>
-      <div class="item">
-        <svg class="ico"><use href="#i-titulo"/></svg>
-        <div><h3>Desarrollo con Python (Nivel Federal)</h3><p class="sub">Aprende Programando</p></div>
+      <div class="item" style="margin-top:9.32pt">
+        <img src="/cv-assets/ico/maletin.svg" alt="" style="top:1.25pt; width:19.9pt; height:19.9pt">
+        <h3>Tecnico Informatico en Dario Martínez Computación <small>(2025 - 2026)</small></h3>
+        <ul><li>Instalación y configuración de equipos (PC, notebooks, celulares, impresoras.)</li><li>Soporte técnico a usuarios y resolución de incidencias de software/hardware.</li><li>Documentación de tareas y procesos internos.</li><li>Automatización de tareas mediante Excel y macros.</li></ul>
+      </div>
+      <div class="item" style="margin-top:7.63pt">
+        <img src="/cv-assets/ico/maletin.svg" alt="" style="top:1.25pt; width:19.9pt; height:19.9pt">
+        <h3>Desarrollador de software - MBRF <small>(2026 - Actualidad)</small></h3>
+        <ul><li class="normal">Desarrollo de dashboards y aplicaciones para entornos industriales</li><li class="normal">Análisis de requerimientos con usuarios de planta (perfil funcional)</li><li class="normal">Automatización de procesos y visualización de KPIs operativos</li><li class="normal">Mantenimiento y modernización de sistemas legacy</li></ul>
       </div>
     </section>
 
-    <div class="barra">Disponibilidad horaria</div>
-    <section class="bloque">
-      <div class="disp"><svg class="ico"><use href="#i-reloj"/></svg><span>Jornada completa - Full Time</span></div>
+    <section class="tit-sec">
+      <div class="barra tit" style="margin-top:9.74pt; padding-left:9.2pt">Titulos</div>
+      <div class="item" style="margin-top:7.87pt">
+        <img src="/cv-assets/ico/titulo.svg" alt="" style="top:1.45pt; left:0.5pt; width:14.1pt; height:20.6pt">
+        <h3>Titulo de educación secundaria.</h3>
+        <p class="sub">Instituto San Francisco de Asís.</p>
+      </div>
+      <div class="item" style="margin-top:7.47pt">
+        <img src="/cv-assets/ico/titulo.svg" alt="" style="top:1.45pt; left:0.5pt; width:14.1pt; height:20.6pt">
+        <h3>Certificación de Inglés (Nivel B2)</h3>
+        <p class="sub">Cambridge University - English Private Institute (E.P.I.)</p>
+      </div>
+      <div class="item" style="margin-top:8.32pt">
+        <img src="/cv-assets/ico/titulo.svg" alt="" style="top:1.45pt; left:0.5pt; width:14.1pt; height:20.6pt">
+        <h3>Desarrollo con Python (Nivel Federal)</h3>
+        <p class="sub">Aprende Programando</p>
+      </div>
+    </section>
+
+    <section>
+      <div class="barra tit" style="margin-top:6.93pt; padding-left:9.7pt">Disponibilidad horaria</div>
+      <div class="disp" style="margin-top:9.89pt">
+        <img src="/cv-assets/ico/reloj.svg" alt="">
+        Jornada completa - Full Time
+      </div>
     </section>
   </main>
 
   <!-- Franja inferior: URL del portafolio (siempre el dominio vigente) -->
   <div class="portfolio">
-    <span class="logo">PORTFOLIO</span>
+    <img src="/cv-assets/logo-portfolio.png" alt="Portfolio">
     <a href="https://aimarfelipe.vercel.app">https://aimarfelipe.vercel.app</a>
   </div>
 

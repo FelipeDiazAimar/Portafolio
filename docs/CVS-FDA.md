@@ -45,10 +45,11 @@ Rutas públicas (el id es un uuid imposible de adivinar; así se comparten por W
 2. **Partir del CV oficial** (no desde cero):
    `node apps/web/scripts/cv.mjs ver oficial --html cv-nuevo.html`
 3. **Adaptar `cv-nuevo.html`** a la oferta. Reglas:
-   - Es una **hoja A4 fija** (`.hoja`, 210×297 mm, `overflow: hidden`): **tiene que entrar en una página**. Si algo no entra, acortá textos o sacá ítems; nunca achiques fuentes por debajo de ~8 pt.
+   - Es una **hoja fija de 595,5 × 842,25 pt** (`.hoja`, `overflow: hidden`): **tiene que entrar en una página**. Si algo no entra, acortá textos o sacá ítems; nunca achiques fuentes por debajo de ~8 pt. El diseño es una réplica medida del CV original hecho en Canva (íconos vectoriales de `/cv-assets/ico/`, logo de `/cv-assets/logo-portfolio.png`).
    - Lo que más se adapta: el **resumen** (columna izquierda), el orden y la redacción de las **viñetas de experiencia**, **habilidades técnicas** (poner primero lo que pide la oferta) y formación extra.
    - **No inventar** experiencia, títulos, tecnologías ni fechas. Sólo reordenar, resaltar y reformular lo que Felipe ya tiene. Ante la duda, preguntar.
-   - Estructura: columna izquierda `.izq` (foto, nombre, `.resumen`, listas, `.contacto`) y derecha `.der` con `.barra` (título de sección) + `.bloque` con `.item` (uno por estudio/experiencia/título). Duplicar/borrar un `.item` entero para agregar/quitar. Las secciones fluyen hacia abajo.
+   - Estructura: la columna izquierda `.izq` tiene sus bloques posicionados con `top` en pt (foto, `.nombre`, `.resumen`, `.formacion`, `.habilidades`, filas de contacto): si el resumen o una lista crecen, bajá los bloques de abajo. La derecha (`.der`) fluye: `.barra` (título de sección) + `.item` (uno por estudio, experiencia o título) con un `margin-top` calibrado contra el original; duplicar o borrar un `.item` entero agrega o quita uno y empuja lo de abajo.
+   - Tipografías: Figtree (texto), Libre Franklin (títulos) y Arimo (dos títulos de Educación), con el espaciado de letras ajustado para que cada línea mida lo mismo que en el original. No cambiarlas sin recalibrar.
    - Sin `<script>`, sin librerías: la respuesta lleva una CSP que los bloquea. Imágenes sólo de `/cv-assets/…` o `https://`. Fuentes: Google Fonts (ya enlazadas).
    - Mantener la URL **https://aimarfelipe.vercel.app** en la franja inferior.
 4. **Verificar**: `node apps/web/scripts/cv.mjs pdf <id> --salida prueba.pdf` (o subirlo y mirarlo en `/fda`) y confirmar que es **1 página** y se ve bien (renderizar a imagen y mirar).

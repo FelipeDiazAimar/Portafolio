@@ -33,6 +33,24 @@
         "value": "fraunces",
         "createdAt": "2026-11-29T03:50:43.409Z",
         "reason": "CV impreso A4 (replica del PDF original): fuera del alcance de DESIGN.md, que describe solo el ABM; fuentes elegidas por Claude como reemplazo de las del PDF, no confirmadas por el usuario"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "figtree",
+        "createdAt": "2026-11-29T04:07:18.128Z",
+        "reason": "CV impreso (replica medida del PDF original): fuera del alcance de DESIGN.md, que describe solo el ABM; fuentes elegidas por Claude midiendo anchos contra el PDF, no confirmadas por el usuario"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "arimo",
+        "createdAt": "2026-11-29T04:07:18.497Z",
+        "reason": "CV impreso (replica medida del PDF original): fuera del alcance de DESIGN.md, que describe solo el ABM; fuentes elegidas por Claude midiendo anchos contra el PDF, no confirmadas por el usuario"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "libre franklin",
+        "createdAt": "2026-11-29T04:07:18.944Z",
+        "reason": "CV impreso (replica medida del PDF original): fuera del alcance de DESIGN.md, que describe solo el ABM; fuentes elegidas por Claude midiendo anchos contra el PDF, no confirmadas por el usuario"
       }
     ]
   }
