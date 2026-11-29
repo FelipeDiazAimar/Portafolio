@@ -154,9 +154,23 @@ export default function Revelador() {
   return null;
 }
 
-// ¿React ya hidrató este nodo? (al hidratar le agrega su fibra como propiedad propia)
+// ¿React ya hidrató este nodo y lo confirmó? Al hidratar le agrega su fibra como propiedad propia, pero
+// eso solo no alcanza: si un intento de hidratación se interrumpe (llega una actualización a mitad de
+// camino) React lo descarta y lo repite, y el nodo queda con la fibra del intento descartado. Marcarlo
+// ahí (clase rv, estilos) hacía que el intento siguiente avisara una diferencia con el HTML. Se exige
+// que la fibra (o su alternativa) cuelgue del árbol que React ya confirmó (root.current).
+function enArbolConfirmado(fibra) {
+  if (!fibra) return false;
+  let nodo = fibra;
+  while (nodo.return) nodo = nodo.return;
+  return nodo.tag === 3 && nodo.stateNode?.current === nodo;
+}
+
 function hidratado(el) {
-  return Object.keys(el).some((k) => k.startsWith('__reactFiber$'));
+  const clave = Object.keys(el).find((k) => k.startsWith('__reactFiber$'));
+  if (!clave) return false;
+  const fibra = el[clave];
+  return enArbolConfirmado(fibra) || enArbolConfirmado(fibra.alternate);
 }
 
 function iniciarRevelador() {

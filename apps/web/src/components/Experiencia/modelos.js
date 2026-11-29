@@ -400,16 +400,20 @@ function rack(acento) {
   const negro = mat('#16181d', { metal: 0.5, rugosidad: 0.4 });
   caja(g, [0.7, 2.1, 0.8], [0, 1.05, 0.42], negro);
   const leds = [];
-  for (let i = 0; i < 9; i++) {
+  for (let i = 0; i < 8; i++) {
     const y = 0.35 + i * 0.2;
     caja(g, [0.62, 0.16, 0.02], [0, y, 0.83], mat('#23262d', { metal: 0.6 }));
     for (let k = 0; k < 6; k++) leds.push(caja(g, [0.02, 0.02, 0.01], [-0.25 + k * 0.035, y, 0.845], mat(k % 3 === 0 ? acento : '#59ff9c', { emisivo: 1 })));
   }
-  // timón de Kubernetes en la puerta
+  // Frente de arriba del rack, con el timón de Kubernetes chico encastrado a la derecha (como la
+  // chapa de la marca). Antes era una lámina de 36 cm centrada a 2 m: sobresalía por arriba del rack
+  // y quedaba flotando delante de la puerta.
+  caja(g, [0.62, 0.2, 0.02], [0, 1.96, 0.83], mat('#1d2026', { metal: 0.6, rugosidad: 0.35 }));
+  caja(g, [0.3, 0.012, 0.004], [-0.1, 1.96, 0.842], mat(acento, { emisivo: 0.8 }));
   lamina(
     g,
-    [0.36, 0.36],
-    [0.13, 2.0, 0.825],
+    [0.15, 0.15],
+    [0.2, 1.96, 0.8415],
     (ctx, w, h) => {
       ctx.clearRect(0, 0, w, h);
       ctx.fillStyle = '#326ce5';

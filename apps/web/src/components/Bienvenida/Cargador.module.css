@@ -35,6 +35,7 @@
 }
 
 .loader {
+  position: relative;
   width: 12em;
   height: 12em;
   transition:
@@ -43,7 +44,34 @@
     opacity 0.6s ease;
 }
 
-.loader path {
+/* el SVG (respaldo, con la animación CSS) y el canvas que dibuja el Worker, uno encima del otro */
+.dibujo,
+.lienzo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.lienzo {
+  visibility: hidden;
+}
+
+/* con el Worker andando (lo marca el script del Cargador) se ve el canvas y el SVG deja de animarse:
+   su animación la pintaba el hilo principal y se trababa mientras arranca la página */
+:global(html[data-cargador-hilo]) .lienzo {
+  visibility: visible;
+}
+
+:global(html[data-cargador-hilo]) .dibujo {
+  visibility: hidden;
+}
+
+:global(html[data-cargador-hilo]) .dibujo path {
+  animation: none;
+}
+
+.dibujo path {
   stroke: currentColor;
   stroke-width: 0.6px;
   animation:

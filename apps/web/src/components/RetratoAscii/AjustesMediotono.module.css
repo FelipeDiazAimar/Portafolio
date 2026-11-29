@@ -1,0 +1,100 @@
+/* Panel de ajuste del medio tono (sólo con ?ajustarMediotono). Fijo abajo a la izquierda, por encima
+   de todo: el hero no recibe el mouse, así que va portaleado al body. */
+.panel {
+  position: fixed;
+  left: 1rem;
+  bottom: 1rem;
+  z-index: 100000;
+  width: min(22rem, calc(100vw - 2rem));
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 14px;
+  background: rgb(10 12 18 / 0.88);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: #eef2f8;
+  font: 500 0.78rem/1.35 var(--font-sans, system-ui);
+  box-shadow: 0 18px 50px rgb(0 0 0 / 0.4);
+}
+
+.cabeza {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0.7rem 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+}
+
+.cuerpo {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0 0.95rem 0.95rem;
+}
+
+.fila {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.etiqueta {
+  display: flex;
+  justify-content: space-between;
+  color: rgb(238 242 248 / 0.75);
+}
+
+.etiqueta b {
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+}
+
+.fila input {
+  width: 100%;
+  accent-color: #4d8dff;
+}
+
+.casilla {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: rgb(238 242 248 / 0.75);
+}
+
+.botones {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.botones button,
+.valores button {
+  flex: 1;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid rgb(77 141 255 / 0.5);
+  border-radius: 999px;
+  background: rgb(77 141 255 / 0.16);
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.botones button:hover,
+.valores button:hover {
+  background: rgb(77 141 255 / 0.32);
+}
+
+.valores {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.valores code {
+  display: block;
+  padding: 0.5rem 0.6rem;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 0.06);
+  font: 500 0.7rem/1.45 ui-monospace, monospace;
+  word-break: break-word;
+  user-select: all;
+}

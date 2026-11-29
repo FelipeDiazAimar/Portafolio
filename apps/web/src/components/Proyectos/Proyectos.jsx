@@ -67,6 +67,11 @@ export function configurarMarquesina(ancho, alto, total, tactilBajo = false) {
     },
   };
 }
+// Largo de cada columna de la marquesina: dónde termina respecto del borde de abajo de la sección, en
+// tarjetas (negativo = antes). Así los finales quedan escalonados, no parejos. En el celular todos
+// terminan antes del borde: ahí el pasillo empieza enseguida y taparía el resto.
+const DESFASES_PC = [-0.8, 0.6, -0.3, 1.0, -0.6, 0.3, -1.0, 0.8, -0.2, 0.5, -0.7, 1.1, 0];
+const DESFASES_MOVIL = [-1.6, -0.5, -1.2, -0.2, -1.4];
 // Cuánto se ve el título antes de irse y dejar solo la marquesina.
 const TITULO_VISIBLE_MS = 4000;
 // Cómo se ve en pantalla un lado de la grilla inclinada (rotateX 55° · rotateZ −45°).
@@ -493,7 +498,9 @@ export default function Proyectos() {
       const abre = etapa === 'convertir' ? suaveP(limitar(t / 0.35, 0, 1)) : 0;
       const sale = 1 - limitar((y - c0) / (L * 0.32), 0, 1);
       const oscuro = dentro ? suaveP(limitar(tCola / 0.55, 0, 1)) * suaveP(sale) : 0;
-      fijar(velo, 'opacity', (oscuro * 0.94).toFixed(3));
+      // del todo opaco (antes 0,94): detrás se veía Sobre mí moviéndose con el scroll y la línea del
+      // sitio pasando por debajo del recuadro
+      fijar(velo, 'opacity', oscuro.toFixed(3));
       const recuadro = dentro ? suaveP(limitar((tCola - 0.15) / 0.4, 0, 1)) * suaveP(sale) : 0;
       fijar(caja, 'opacity', recuadro.toFixed(3));
       lienzo.style.setProperty('--abre-k', (1 - abre).toFixed(3));
@@ -701,6 +708,8 @@ export default function Proyectos() {
             columnas={marquesina.columnas}
             anchoCaja={marquesina.anchoCaja}
             escalaDiseno={marquesina.f}
+            refFin={refPanel}
+            desfases={marquesina.f < 1 ? DESFASES_MOVIL : DESFASES_PC}
           />
           ) : null}
           <div className={styles.velo} aria-hidden="true" />

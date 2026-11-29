@@ -52,6 +52,15 @@
   opacity: 1;
 }
 
+/* los puntos de medio tono de la entrada (MediotonoRetrato): encima de la foto, del mismo tamaño */
+.mediotono {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
 /* El hero pasó al fondo de esqueletos: la foto (y su revelado) se disuelven mientras la onda de
    rayos X sale de la cara: se desenfocan y se apagan, sin cortes. */
 .apagado > * {

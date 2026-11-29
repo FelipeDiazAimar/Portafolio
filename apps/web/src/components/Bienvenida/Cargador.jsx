@@ -1,5 +1,15 @@
+'use client';
+
 // From Uiverse.io by SelfMadeSystem - https://uiverse.io/SelfMadeSystem/giant-bird-69
 // MIT License, Copyright (c) SelfMadeSystem (SelfMadeSystem)
+//
+// El dibujo del trazo, en un hilo aparte. El loader se ve justo mientras la página arranca (React se
+// hidrata, se cargan los modelos y se compilan los shaders): el hilo principal está ocupado y una
+// animación CSS de stroke-dasharray (la pinta ese hilo) se congelaba: el loader se trababa. Acá la
+// misma animación se dibuja en un canvas desde un Web Worker (OffscreenCanvas), que sigue fluido
+// aunque la página esté trabada. Lo arranca un script en línea apenas llega el HTML, antes de React.
+// Sin OffscreenCanvas (navegadores viejos) queda el SVG con su animación CSS de siempre.
+import { useEffect, useRef } from 'react';
 import styles from './Cargador.module.css';
 
 const TRAZOS = [
@@ -20,15 +30,108 @@ const TRAZOS = [
   'M 30.2223 21.2875 C 30.5674 21.2875 30.8471 21.0195 30.8471 20.6889 V 18.92 L 31.9916 18.9675 C 32.3376 18.9833 32.628 18.7259 32.643 18.3956 C 32.658 18.0654 32.3907 17.786 32.0459 17.7717 L 30.2495 17.6969 C 30.077 17.6889 29.9133 17.7497 29.7902 17.8624 C 29.6671 17.9753 29.5976 18.1315 29.5976 18.2948 V 20.6889 C 29.5974 21.0195 29.8772 21.2875 30.2223 21.2875 Z',
 ];
 
+// Lo que corre en el Worker: la misma animación del CSS (dashArray 4 s ease-in-out + dashOffset 4 s
+// lineal, con pathLength 360), dibujada en el OffscreenCanvas.
+const CODIGO_WORKER = `
+let ctx = null, trazos = [], largos = [], color = '#fff', escala = 1, ancho = 0, alto = 0, vivo = true;
+// ease-in-out de CSS: cubic-bezier(0.42, 0, 0.58, 1)
+function curva(x) {
+  let a = 0, b = 1, t = x;
+  for (let i = 0; i < 18; i++) {
+    t = (a + b) / 2;
+    const bx = 3 * (1 - t) * (1 - t) * t * 0.42 + 3 * (1 - t) * t * t * 0.58 + t * t * t;
+    if (bx < x) a = t; else b = t;
+  }
+  return 3 * (1 - t) * t * t + t * t * t;
+}
+const K = [[0, 1, 359, 0], [0, 359, 1, 0], [359, 1, 0, 0]];
+const pasoRaf = typeof requestAnimationFrame === 'function' ? requestAnimationFrame : (f) => setTimeout(() => f(performance.now()), 16);
+function cuadro(ahora) {
+  if (!vivo) return;
+  const u = (ahora % 4000) / 4000;
+  const tramo = u < 0.5 ? 0 : 1;
+  const e = curva(tramo === 0 ? u / 0.5 : (u - 0.5) / 0.5);
+  const patron = K[tramo].map((v, i) => v + (K[tramo + 1][i] - v) * e);
+  const desfase = 365 - 360 * u;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, ancho, alto);
+  ctx.setTransform(escala, 0, 0, escala, 0, 0);
+  ctx.lineWidth = 0.6;
+  ctx.strokeStyle = color;
+  for (let i = 0; i < trazos.length; i++) {
+    const k = largos[i] / 360;
+    ctx.setLineDash(patron.map((v) => v * k));
+    ctx.lineDashOffset = desfase * k;
+    ctx.stroke(trazos[i]);
+  }
+  pasoRaf(cuadro);
+}
+onmessage = (e) => {
+  const d = e.data;
+  if (d.tipo === 'parar') { vivo = false; close(); return; }
+  // el tamaño se fija acá, en el canvas del worker
+  d.lienzo.width = d.ancho; d.lienzo.height = d.alto;
+  ctx = d.lienzo.getContext('2d');
+  ancho = d.ancho; alto = d.alto;
+  trazos = d.trazos.map((s) => new Path2D(s));
+  largos = d.largos; color = d.color; escala = d.escala;
+  pasoRaf(cuadro);
+};
+`;
+
+// Script en línea (corre al parsear el HTML, antes de React): arma el Worker y le pasa el canvas.
+// Se ubica por document.currentScript: su hermano anterior es el canvas y el de antes, el SVG.
+const ARRANQUE = `(function () {
+  try {
+    var s = document.currentScript, lienzo = s && s.previousElementSibling, svg = lienzo && lienzo.previousElementSibling;
+    if (!lienzo || !svg || !lienzo.transferControlToOffscreen || typeof Worker === 'undefined' || typeof Path2D === 'undefined') return;
+    var caja = svg.getBoundingClientRect();
+    if (caja.width < 2) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var caminos = svg.querySelectorAll('path'), trazos = [], largos = [];
+    for (var i = 0; i < caminos.length; i++) { trazos.push(caminos[i].getAttribute('d')); largos.push(caminos[i].getTotalLength()); }
+    var url = URL.createObjectURL(new Blob([${JSON.stringify(CODIGO_WORKER)}], { type: 'text/javascript' }));
+    var w = new Worker(url);
+    var off = lienzo.transferControlToOffscreen();
+    w.postMessage({ lienzo: off, ancho: Math.round(caja.width * dpr), alto: Math.round(caja.height * dpr), trazos: trazos, largos: largos, color: getComputedStyle(svg).color, escala: (caja.width * dpr) / 64 }, [off]);
+    lienzo.__trabajador = w;
+    document.documentElement.setAttribute('data-cargador-hilo', '');
+  } catch (e) {}
+})();`
+  // en un solo renglón: el navegador normaliza los saltos de línea (CRLF → LF) del script al leer el
+  // HTML y React, al compararlo con el original, avisaba una diferencia de hidratación
+  .replace(/\s*[\r\n]+\s*/g, ' ');
+
 // Loader previo de la Bienvenida: se ve mientras cargan la aurora y la tipografía.
 export default function Cargador({ visible }) {
+  const refLienzo = useRef(null);
+
+  // Ya ido el loader, el Worker se apaga (después del fundido de salida)
+  useEffect(() => {
+    if (visible) return undefined;
+    const t = setTimeout(() => {
+      const w = refLienzo.current?.__trabajador;
+      if (w) {
+        w.postMessage({ tipo: 'parar' });
+        w.terminate();
+        refLienzo.current.__trabajador = null;
+      }
+    }, 1000);
+    return () => clearTimeout(t);
+  }, [visible]);
+
   return (
     <div className={`${styles.capa} ${visible ? '' : styles.oculta}`} role="status" aria-label="Cargando" aria-hidden={!visible || undefined}>
-      <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" className={styles.loader}>
-        {TRAZOS.map((d) => (
-          <path key={d} pathLength="360" d={d} />
-        ))}
-      </svg>
+      <div className={styles.loader}>
+        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" className={styles.dibujo}>
+          {TRAZOS.map((d) => (
+            <path key={d} pathLength="360" d={d} />
+          ))}
+        </svg>
+        {/* el Worker le fija el tamaño (Chrome lo refleja en width/height) antes de que React lo hidrate */}
+        <canvas ref={refLienzo} className={styles.lienzo} aria-hidden="true" suppressHydrationWarning />
+        <script dangerouslySetInnerHTML={{ __html: ARRANQUE }} />
+      </div>
     </div>
   );
 }

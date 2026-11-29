@@ -81,13 +81,13 @@ function tramos(vw, vh) {
   const aMano = (tramo) => (propios[tramo] ?? []).map((q) => aPagina(q, arribas, vw, vh));
   // a mano sólo hasta el borde del pasillo: la línea termina en el borde de arriba de la sección
   // (bajando al centro) y la escena del pasillo la tapa al subir
-  // Teléfono: entre Proyectos y el pasillo hay un hueco chico y el pie de Proyectos se funde a negro
-  // por encima de la línea (que va detrás de todo): la línea se cortaba en seco en ese borde y
-  // asomaba en el hueco como una "U" suelta. Ahí termina adentro de Proyectos, bajo el fundido.
+  // Teléfono: entre Proyectos y el pasillo el hueco es chico; la línea baja derecho y entra al pasillo,
+  // que la tapa con su degradé de arriba (como a las tarjetas). Con los puntos de PC hacía una "U"
+  // suelta en el hueco.
   const angosta = vw <= 768;
-  const finA = angosta ? p.bottom - vh * 0.08 : e.top - vh * 0.15;
+  const finA = angosta ? p.bottom - vh * 0.2 : e.top - vh * 0.15;
   const manoA = aMano('a').filter(([, y]) => y < finA);
-  const bordeA = angosta ? [[X(0.5), p.bottom - vh * 0.06]] : [[X(0.5), e.top - vh * 0.1], [X(0.5), e.top + 2]];
+  const bordeA = angosta ? [[X(0.5), p.bottom - vh * 0.12], [X(0.5), e.top + vh * 0.12]] : [[X(0.5), e.top - vh * 0.1], [X(0.5), e.top + 2]];
   // (sin los puntos que caen antes de donde baja la hélice de Títulos, ni los muy pegados entre sí:
   // dejan esquinas cerradas)
   let manoC = ralear(aMano('c').filter(([, y]) => y > t.bottom + vh * 0.25), vh * 0.2);
@@ -104,7 +104,7 @@ function tramos(vw, vh) {
       puntos: manoA.length
         ? suavizar(ralear([[X(-0.06), manoA[0][1] - vh * 0.3], ...manoA, ...bordeA], vh * 0.12), { fijosFin: bordeA.length, vueltas: 4 })
         : angosta
-          ? [[X(1.06), p.bottom - vh * 0.5], [X(0.3), p.bottom - vh * 0.3], [X(0.24), p.bottom - vh * 0.14], ...bordeA]
+          ? [[X(1.06), p.bottom - vh * 0.55], [X(0.3), p.bottom - vh * 0.36], ...bordeA]
           : [[X(1.06), p.bottom - vh * 0.5], [X(0.26), p.bottom - vh * 0.1], [X(0.16), p.bottom + vh * 0.04], ...bordeA],
       lazos: [],
     },

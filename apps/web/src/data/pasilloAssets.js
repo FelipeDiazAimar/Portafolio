@@ -60,7 +60,8 @@ export const AMBIENTES = {
       piso: ['SchoolDesk_01', 'SchoolChair_01', 'projector_screen', 'standing_chalkboard_01'],
       mueble: ['wooden_bookshelf_worn', 'vintage_cabinet_01', 'painted_wooden_shelves', 'vintage_grandfather_clock_01'],
       pared: ['fancy_picture_frame_01', 'hanging_picture_frame_02', 'wall_clock'],
-      techo: ['lantern_chandelier_01'],
+      // (sin modelo de techo: luminarias LED lineales hechas en relleno.js, más modernas)
+      techo: [],
     },
   },
   freelance: {
@@ -115,7 +116,8 @@ export const AMBIENTES = {
       piso: ['old_drill_press'],
       mueble: ['drawer_cabinet', 'worn_metal_rack', 'steel_frame_shelves_02', 'steel_frame_shelves_03', 'tool_cart', 'metal_tool_chest'],
       pared: ['vintage_telephone_wall_clock', 'industrial_wall_lamp'],
-      techo: ['industrial_pipe_lamp'],
+      // (sin modelo de techo: la lámpara de caño parecía de escritorio; luminarias LED en relleno.js)
+      techo: [],
     },
   },
   mbrf: {

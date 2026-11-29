@@ -1321,6 +1321,10 @@ function cosaDePiso(S, u, ctx, id, cabe) {
   return u + mitad;
 }
 
+// Hasta dónde llega el cartel colgado de la entrada de cada pasillo (EscenaPasillo: z = -3,378), con
+// margen: lo que corre pegado al techo por los costados empieza después.
+const CARTEL_HASTA = 3.85;
+
 // Techo de cada temática (siempre sobre los costados, para no tapar la vista).
 function techo(lote, largo, z0, ctx, id, xs = [-1, 1]) {
   const { r } = ctx;
@@ -1337,10 +1341,46 @@ function techo(lote, largo, z0, ctx, id, xs = [-1, 1]) {
     } else if (id === 'tecnico') {
       for (let k = 0; k < 3; k++) lote.cil(0.022, 0.022, largo, lado * (1.5 + k * 0.08), TECHO - 0.05, zc, '#8a929c', { ...tubo, mat: 'metal' });
     } else {
-      lote.cil(0.24, 0.24, largo, lado * 0.95, TECHO - 0.26, zc, '#b8bec6', { ...tubo, mat: 'metal', lados: 20 });
+      // el ducto grande arranca pasando el cartel de entrada (cuelga a 3,4 m y mide 2,3 m de ancho): antes
+      // corría desde el principio a la misma altura y le atravesaba los costados. Al empezar, un codo
+      // que entra al techo (como baja un ducto de verdad), con su collar.
+      const desde = z0 - CARTEL_HASTA;
+      const largoDucto = largo - CARTEL_HASTA;
+      if (largoDucto > 0.5) {
+        lote.cil(0.24, 0.24, largoDucto, lado * 0.95, TECHO - 0.26, desde - largoDucto / 2, '#b8bec6', { ...tubo, mat: 'metal', lados: 20 });
+        lote.cil(0.24, 0.24, 0.5, lado * 0.95, TECHO - 0.25, desde - 0.24, '#b8bec6', { mat: 'metal', lados: 20 });
+        lote.cil(0.27, 0.27, 0.05, lado * 0.95, TECHO - 0.06, desde - 0.24, '#9aa1ab', { mat: 'metal', lados: 20 });
+      }
       lote.cil(0.05, 0.05, largo, lado * 1.6, TECHO - 0.1, zc, '#dc2626', { ...tubo, mat: 'metal' });
       lote.cil(0.04, 0.04, largo, lado * 1.75, TECHO - 0.1, zc, '#16a34a', { ...tubo, mat: 'metal' });
     }
+  }
+}
+
+// Luminarias LED lineales colgantes, hechas acá (no son modelos): en Profesor y en Técnico los
+// modelos de techo (un candelabro de faroles y una lámpara de caño, que parecía de escritorio) se
+// veían fuera de lugar. Una barra larga a lo largo del pasillo con el difusor encendido abajo,
+// colgada de dos cables finos con su florón. `claro`: la carcasa (clara en Profesor, grafito en Técnico).
+const LUMINARIAS = {
+  docencia: { carcasa: '#dcd8d0', difusor: '#fff6e6', alto: 0.5, largo: 1.2, ancho: 0.08 },
+  tecnico: { carcasa: '#2b3038', difusor: '#eef5ff', alto: 0.42, largo: 1.35, ancho: 0.11 },
+};
+
+function luminariasModernas(lote, plan, z0, largo, xs, r, estilo) {
+  let k = 0;
+  for (let z = z0 - 1.4; z > z0 - largo + 0.4; z -= r.entre(2.4, 2.9)) {
+    const x = xs[k % xs.length] * 0.85;
+    const yb = TECHO - estilo.alto; // centro de la barra
+    lote.caja(estilo.ancho, 0.045, estilo.largo, x, yb, z, estilo.carcasa, { mat: 'metal', redondeo: 0.01 });
+    // difusor encendido, apenas más chico que la carcasa, en la cara de abajo
+    lote.caja(estilo.ancho * 0.8, 0.01, estilo.largo - 0.04, x, yb - 0.027, z, estilo.difusor, { mat: 'brillo' });
+    for (const dz of [-estilo.largo * 0.4, estilo.largo * 0.4]) {
+      lote.cil(0.003, 0.003, estilo.alto - 0.02, x, (TECHO + yb) / 2, z + dz, '#2a2a2a', { mat: 'metal', lados: 6 });
+      lote.cil(0.028, 0.028, 0.014, x, TECHO - 0.007, z + dz, estilo.carcasa, { mat: 'metal', lados: 16 });
+    }
+    // la luz de verdad, apenas debajo de la barra (EscenaPasillo le resta 0,25)
+    plan.luces.push([x, yb + 0.2, z]);
+    k++;
   }
 }
 
@@ -1475,7 +1515,8 @@ export function* rellenarPasilloPorPartes({ id, largo, vestibulo = 0, objetos, s
   }
   techo(lote, ultimo ? largo - ANTESALA : largo, 0, ctx, id);
   yield;
-  lamparas(plan, 0, ultimo ? largo - ANTESALA : largo, [-1, 1], r);
+  if (LUMINARIAS[id]) luminariasModernas(lote, plan, 0, ultimo ? largo - ANTESALA : largo, [-1, 1], r, LUMINARIAS[id]);
+  else lamparas(plan, 0, ultimo ? largo - ANTESALA : largo, [-1, 1], r);
   return { grupo: yield* lote.construirPorPartes(materiales), plan };
 }
 

@@ -20,15 +20,16 @@
   background: transparent;
 }
 
-/* La marquesina 3D ocupa todo el fondo y sigue 30 % de pantalla por encima y por debajo de la
-   sección: las tarjetas no se cortan en el borde, flotan sobre las secciones vecinas y se desvanecen
-   recién en las puntas de esa extensión. La parte que cae dentro de la sección queda opaca. */
+/* La marquesina 3D ocupa todo el fondo: sigue 30 % de pantalla por encima de la sección (y ahí se
+   desvanece) y por debajo baja hasta el pasillo, sin degradé propio: la tapa el degradé de arriba del
+   pasillo (Experiencia va encima, z 8). `--hasta-pasillo` = el margin-top de Experiencia. */
 .fondo {
+  --hasta-pasillo: clamp(16rem, 60svh, 36rem);
   position: absolute;
-  inset: -30svh 0;
-  --corte: 11%;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, rgba(0, 0, 0, 0.1) calc(var(--corte) * 0.3), rgba(0, 0, 0, 0.45) calc(var(--corte) * 0.6), #000 var(--corte), #000 calc(100% - var(--corte)), rgba(0, 0, 0, 0.45) calc(100% - var(--corte) * 0.6), rgba(0, 0, 0, 0.1) calc(100% - var(--corte) * 0.3), transparent 100%);
-  mask-image: linear-gradient(to bottom, transparent 0, rgba(0, 0, 0, 0.1) calc(var(--corte) * 0.3), rgba(0, 0, 0, 0.45) calc(var(--corte) * 0.6), #000 var(--corte), #000 calc(100% - var(--corte)), rgba(0, 0, 0, 0.45) calc(100% - var(--corte) * 0.6), rgba(0, 0, 0, 0.1) calc(100% - var(--corte) * 0.3), transparent 100%);
+  inset: -30svh 0 calc(-1 * var(--hasta-pasillo));
+  --corte: 9%;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, rgba(0, 0, 0, 0.1) calc(var(--corte) * 0.3), rgba(0, 0, 0, 0.45) calc(var(--corte) * 0.6), #000 var(--corte), #000 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, rgba(0, 0, 0, 0.1) calc(var(--corte) * 0.3), rgba(0, 0, 0, 0.45) calc(var(--corte) * 0.6), #000 var(--corte), #000 100%);
   /* sin proyecto abierto la extensión se ve; al abrirlo se recorta a la sección (al cerrar, vuelve
      recién cuando las tarjetas ya regresaron) */
   clip-path: inset(0);
@@ -36,7 +37,7 @@
 }
 
 .panel[data-activo='true'] .fondo {
-  clip-path: inset(30svh 0);
+  clip-path: inset(30svh 0 var(--hasta-pasillo));
   transition: clip-path 0s;
 }
 
@@ -106,7 +107,8 @@
   inset: var(--intro-arriba) var(--intro-lado) var(--intro-abajo);
   z-index: 1;
   border-radius: var(--intro-radio);
-  background: radial-gradient(120% 140% at 70% 50%, #1b1d26 0%, #121318 55%, #0d0e12 100%);
+  /* degradé apenas insinuado (antes iba de #1b1d26 a #0d0e12 y se notaba el centro claro) */
+  background: radial-gradient(120% 140% at 60% 50%, #14161c 0%, #111216 60%, #0e0f13 100%);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07);
   pointer-events: none;
   opacity: 0;
@@ -124,8 +126,8 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  /* a los costados igual que antes; en vertical es más ancho para no tapar las tarjetas que salen de la sección */
-  background: radial-gradient(ellipse calc(50vw * 1.414) calc(50svh * 2.3) at 50% 50%, transparent 34%, var(--color-bg) 92%);
+  /* sólo a los costados: abajo no hay degradé (las tarjetas siguen hasta el pasillo y las tapa el suyo) */
+  background: linear-gradient(to right, var(--color-bg), transparent 16%, transparent 84%, var(--color-bg));
 }
 
 /* Bandas de scroll de la página (sólo celular): la marquesina atrapa el gesto para arrastrar sus filas */
@@ -376,28 +378,10 @@
      que en el iPhone agota la memoria): sin esto la grilla se corta recta contra las secciones vecinas */
   .velo {
     z-index: 1;
+    /* arriba se funde con Sobre mí; abajo, nada: las tarjetas siguen y las tapa el degradé del pasillo */
     background:
-      linear-gradient(to bottom, var(--color-bg) 0%, transparent 26%, transparent 66%, var(--color-bg) 100%),
-      radial-gradient(ellipse at 50% 60%, transparent 30%, var(--color-bg) 92%);
-  }
-
-  /* Pie del panel: el velo queda debajo del lienzo de las tarjetas 3D (el del puente), así que las
-     tarjetas llegaban enteras al borde y se cortaban recto contra el pasillo. Este fundido va por
-     encima de ellas y termina en el negro de la página (el del hueco y el borde del pasillo), no en
-     el gris del tema, que dejaba un escalón. */
-  .panel::after {
-    content: '';
-    position: absolute;
-    inset: auto 0 0;
-    z-index: 2;
-    height: 34%;
-    pointer-events: none;
-    background: linear-gradient(
-      to bottom,
-      transparent,
-      color-mix(in srgb, var(--fondo-hondo, var(--color-bg)) 55%, transparent) 45%,
-      var(--fondo-hondo, var(--color-bg)) 100%
-    );
+      linear-gradient(to bottom, var(--color-bg) 0%, transparent 26%),
+      linear-gradient(to right, var(--color-bg), transparent 14%, transparent 86%, var(--color-bg));
   }
 }
 
