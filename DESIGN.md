@@ -19,23 +19,23 @@ colors:
   acento-claro: "#1f6e9f"
 typography:
   display:
-    fontFamily: "Bricolage Grotesque, Segoe UI, system-ui, sans-serif"
+    fontFamily: "SF Pro Display, Inter, Segoe UI, system-ui, sans-serif"
     fontSize: "1.4rem"
     fontWeight: 700
     lineHeight: 1.15
     letterSpacing: "-0.02em"
   title:
-    fontFamily: "Bricolage Grotesque, Segoe UI, system-ui, sans-serif"
+    fontFamily: "SF Pro Display, Inter, Segoe UI, system-ui, sans-serif"
     fontSize: "1rem"
     fontWeight: 700
     lineHeight: 1.25
   body:
-    fontFamily: "Instrument Sans, Segoe UI, system-ui, sans-serif"
+    fontFamily: "SF Pro Text, Inter, Segoe UI, system-ui, sans-serif"
     fontSize: "0.88rem"
     fontWeight: 400
     lineHeight: 1.5
   label:
-    fontFamily: "Instrument Sans, Segoe UI, system-ui, sans-serif"
+    fontFamily: "SF Pro Text, Inter, Segoe UI, system-ui, sans-serif"
     fontSize: "0.78rem"
     fontWeight: 500
     lineHeight: 1.3
@@ -137,11 +137,11 @@ Paleta fría y contenida: grises azulados para la mesa y un celeste que repite e
 
 ## Typography
 
-**Display Font:** Bricolage Grotesque (con Segoe UI, system-ui)
-**Body Font:** Instrument Sans (con Segoe UI, system-ui)
+**Display Font:** SF Pro Display (con Inter, Segoe UI, system-ui)
+**Body Font:** SF Pro Text (con Inter, Segoe UI, system-ui)
 **Label/Mono Font:** JetBrains Mono, solo para la tecla "/" del buscador
 
-**Character:** Un titular con carácter para nombres y números, y una sans neutra y legible para todo lo operativo.
+**Character:** La tipografía del sistema de Apple, nítida y neutra, en dos tamaños ópticos (Display para titulares y números, Text para lo operativo). SF Pro no se puede empaquetar en una web: se pide primero y donde no está (Windows, Android) entra Inter como equivalente libre.
 
 ### Hierarchy
 - **Display** (700, 1.4rem, 1.15): título editable del CV.

@@ -17,8 +17,8 @@
   --violeta: #a78bfa;
   --mal: #ef6a6a;
   --dorado: #e6b422;
-  --t-titulos: var(--fda-titulos), 'Segoe UI', system-ui, sans-serif;
-  --t-interfaz: var(--fda-interfaz), 'Segoe UI', system-ui, sans-serif;
+  --t-titulos: -apple-system, BlinkMacSystemFont, 'SF Pro Display', var(--fda-respaldo), 'Segoe UI', system-ui, sans-serif;
+  --t-interfaz: -apple-system, BlinkMacSystemFont, 'SF Pro Text', var(--fda-respaldo), 'Segoe UI', system-ui, sans-serif;
   --t-codigo: var(--fda-codigo), ui-monospace, Consolas, monospace;
   font-family: var(--t-interfaz);
   color: var(--tinta);
