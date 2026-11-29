@@ -417,8 +417,10 @@ export class EscenaRayosX {
     const atributo = document.documentElement.getAttribute('data-theme');
     const actual = atributo === 'light' || atributo === 'dark' ? atributo : tema;
     this.uComposicion.u_claro.value = TEMA_CLARO_RAYOSX && actual === 'light' ? 1 : 0;
-    // el fondo del revelado del retrato copia el de la página (token --color-bg, en sRGB)
-    const fondo = colorCss(getComputedStyle(document.documentElement).getPropertyValue('--color-bg'));
+    // el fondo del revelado del retrato copia el de la página: el negro hondo del hero (--fondo-hondo;
+    // con --color-bg, un gris azulado, se veía un rectángulo azul detrás del esqueleto), en sRGB
+    const estilos = getComputedStyle(document.documentElement);
+    const fondo = colorCss(estilos.getPropertyValue('--fondo-hondo').trim() || estilos.getPropertyValue('--color-bg'));
     if (fondo) this.uComposicion.u_fondoPagina.value.setRGB(fondo[0], fondo[1], fondo[2]);
   }
 

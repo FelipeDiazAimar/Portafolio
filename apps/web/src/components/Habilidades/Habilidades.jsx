@@ -1,5 +1,7 @@
 'use client';
 
+import useConsulta from '@/hooks/useConsulta.js';
+import useUnionSeccion from '@/hooks/useUnionSeccion.js';
 import { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { TECNOLOGIAS } from '@/data/tecnologias.js';
@@ -48,10 +50,17 @@ export default function Habilidades() {
   refTema.current = tema;
   // Embudo: si el scroll se detiene cerca de la sección, la acomoda sola en pantalla.
   useEmbudo(refSeccion);
+  // teléfono: el borde de arriba se funde con la página (la unión con Títulos era un corte seco)
+  const telefono = useConsulta('(max-width: 768px)');
+  useUnionSeccion(refSeccion, { arriba: true, abajo: false, fraccion: 0.35, activo: telefono });
 
   // En el celular el xilófono sólo existe con la sección cerca de la pantalla: un canvas WebGL parado
   // sigue ocupando memoria de video y, sumado al resto, Safari cierra la página. En PC queda montado.
   const [cerca, setCerca] = useState(true);
+  // Si el navegador le quita el contexto WebGL (en el celular pasa por memoria, con varias escenas 3D
+  // en la página) y no lo devuelve, la hélice quedaba en negro: "aparecía y se iba". Se arma de nuevo
+  // sobre un canvas nuevo (uno que perdió el contexto ya no sirve).
+  const [intento, setIntento] = useState(0);
   useEffect(() => {
     if (!window.matchMedia('(max-width: 900px), (pointer: coarse) and (max-height: 520px)').matches) return undefined;
     const seccion = refSeccion.current;
@@ -72,6 +81,14 @@ export default function Habilidades() {
     let observadorTamano = null;
     let observadorVista = null;
     let alRueda = null;
+    let reintento = 0;
+    const alPerderContexto = () => {
+      clearTimeout(reintento);
+      reintento = setTimeout(() => {
+        if (!cancelado && motor?.perdido) setIntento((n) => n + 1);
+      }, 1200);
+    };
+    const alRecuperarContexto = () => clearTimeout(reintento);
     let cancelarPrecalentado = () => {};
     let cancelarDioramas = () => {};
     const lienzo = refLienzo.current;
@@ -165,6 +182,8 @@ export default function Habilidades() {
         return;
       }
       refMotor.current = motor;
+      lienzo.addEventListener('webglcontextlost', alPerderContexto);
+      lienzo.addEventListener('webglcontextrestored', alRecuperarContexto);
       const medir = () => {
         const caja = lienzo.getBoundingClientRect();
         motor.redimensionar(Math.max(1, Math.round(caja.width)), Math.max(1, Math.round(caja.height)));
@@ -195,15 +214,27 @@ export default function Habilidades() {
 
     return () => {
       cancelado = true;
+      clearTimeout(reintento);
+      lienzo.removeEventListener('webglcontextlost', alPerderContexto);
+      lienzo.removeEventListener('webglcontextrestored', alRecuperarContexto);
       cancelarPrecalentado();
       cancelarDioramas();
       observadorTamano?.disconnect();
       observadorVista?.disconnect();
       if (alRueda) lienzo.removeEventListener('wheel', alRueda);
+      const renderer = motor?.renderer;
       motor?.liberar();
+      // renderer.dispose() no suelta el contexto WebGL: queda vivo hasta que lo recoja el GC. En el
+      // celular la hélice se arma de nuevo cada vez que la sección se acerca, así que tras un rato de
+      // ir y venir había más de 16 contextos y el navegador mataba el más viejo (a veces, el que se
+      // estaba mirando: "la hélice desaparecía"). Si el canvas ya salió de la página, se suelta ahora.
+      // (Si sigue conectado —el doble montaje de desarrollo— se va a reusar: no se toca.)
+      setTimeout(() => {
+        if (renderer && !lienzo.isConnected) renderer.forceContextLoss();
+      }, 0);
       refMotor.current = null;
     };
-  }, [reducido, cerca]);
+  }, [reducido, cerca, intento]);
 
   useEffect(() => {
     refMotor.current?.aplicarTema(tema);
@@ -285,6 +316,7 @@ export default function Habilidades() {
         {conWebGL && cerca && (
           <div className={estilos.escenario}>
             <canvas
+              key={intento}
               ref={refLienzo}
               className={estilos.lienzo}
               aria-hidden="true"
@@ -296,7 +328,8 @@ export default function Habilidades() {
               onDoubleClick={() => refMotor.current?.restablecerVista()}
             />
             <EsqueletoEscena visible={!listo} etiqueta="Cargando la hélice de tecnologías" />
-            {listo && <MarcaUso refMarca={refMarca} tecnologia={senalada} />}
+            {/* en el teléfono no: las píldoras con los proyectos tapaban la hélice y se veían mal */}
+            {listo && !telefono && <MarcaUso refMarca={refMarca} tecnologia={senalada} />}
             {listo && (
               <div className={estilos.controles} role="group" aria-label="Vista del modelo">
                 <button type="button" className={estilos.control} aria-label="Alejar" onClick={() => refMotor.current?.zoomRelativo(1 / 1.5)}>

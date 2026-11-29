@@ -42,7 +42,8 @@ test('proyectos: tipo y estado válidos', () => {
   }
 });
 
-// (3) problema de 60–220 caracteres, 3–5 features y stack ⊆ ids de TECNOLOGIAS.
+// (3) problema de 60–220 caracteres, 3–8 features y stack ⊆ ids de TECNOLOGIAS.
+// Tope en 8 por Neifert (bot + presupuestos + servidor dedicado); los chips muestran 3.
 test('proyectos: problema, features y stack válidos', () => {
   const ids = new Set(TECNOLOGIAS.map((tecnologia) => tecnologia.id));
   for (const proyecto of proyectos) {
@@ -51,7 +52,7 @@ test('proyectos: problema, features y stack válidos', () => {
       `${proyecto.slug}: problema de ${proyecto.problema.length} caracteres`,
     );
     assert.ok(
-      proyecto.features.length >= 3 && proyecto.features.length <= 5,
+      proyecto.features.length >= 3 && proyecto.features.length <= 8,
       `${proyecto.slug}: ${proyecto.features.length} features`,
     );
     for (const id of proyecto.stack) {
@@ -156,7 +157,7 @@ test('normalizarProyectoRemoto: mapea los campos remotos a los locales', () => {
 
 // Cada tecnología del catálogo figura en el stack de al menos un proyecto (no hay habilidades "huérfanas").
 // Excepciones a propósito: herramientas y tecnologías que uso pero que no figuran en el stack de un proyecto.
-const SIN_PROYECTO = new Set(['claude', 'mcp', 'kubernetes', 'godot']);
+const SIN_PROYECTO = new Set(['claude', 'mcp', 'kubernetes', 'godot', 'c']);
 test('catálogo: toda tecnología se usó en algún proyecto (salvo las excepciones)', () => {
   const usadas = new Set(listarProyectos().flatMap((proyecto) => proyecto.stack));
   const huerfanas = TECNOLOGIAS.filter((t) => !usadas.has(t.id) && !SIN_PROYECTO.has(t.id)).map((t) => t.id);

@@ -4,6 +4,7 @@ import Habilidades from '@/components/Habilidades/Habilidades.jsx';
 import Experiencia from '@/components/Experiencia/Experiencia.jsx';
 import Titulos from '@/components/Titulos/Titulos.jsx';
 import Contacto from '@/components/Contacto/Contacto.jsx';
+import PaginaHidratada from '@/components/PaginaHidratada/PaginaHidratada.jsx';
 import styles from './page.module.css';
 
 const SECCIONES = [
@@ -38,6 +39,8 @@ export default function HomePage() {
           </section>
         )
       )}
+      {/* avisa que la página ya se hidrató (ver lib/hidratacion.js) */}
+      <PaginaHidratada />
     </>
   );
 }

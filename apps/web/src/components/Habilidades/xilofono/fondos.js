@@ -246,7 +246,9 @@ void main() {
   // la luz: sigue al mouse (o pasea sola si no está)
   vec2 paseo = vec2(0.5 + 0.35 * sin(u_time * 0.31), 0.55 + 0.2 * sin(u_time * 0.23));
   vec2 luzPos = mix(paseo, u_raton, u_ratonFuerza);
-  vec2 dl = (uv0 - luzPos) * vec2(u_aspecto, 1.0);
+  // el tamaño del foco se mide en el alto: en una pantalla vertical (teléfono) quedaba enorme y
+  // encendía todo el ancho; ahí se achica (≈ a la mitad en 390 × 844)
+  vec2 dl = (uv0 - luzPos) * vec2(u_aspecto, 1.0) / clamp(u_aspecto * 1.1, 0.55, 1.0);
   float d = length(dl);
   float foco = 1.0 - 2.0 * (d / 0.5);
   float cercania = exp(-dot(dl, dl) / 0.25);

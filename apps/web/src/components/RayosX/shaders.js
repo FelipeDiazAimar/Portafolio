@@ -202,8 +202,7 @@ void main() {
   color -= grano;
   float l = dot(color, vec3(0.299, 0.587, 0.114));
   color = mix(vec3(l), color, 0.985);
-  // los negros suben hacia azul marino (el "bajo contraste" del original), después tone mapping
-  color = mix(u_tinte, color, 0.9);
+  // (sin el tinte azul marino del original en los negros: el fondo queda negro como el del hero)
   color = aSrgb(aces(color));
   if (u_claro > 0.5) {
     // negativo: fondo claro, huesos azul oscuro

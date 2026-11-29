@@ -15,7 +15,7 @@
 // La de Sobre mí va sobre el fondo del panel y por detrás del titular y las portadas.
 // `refPoner.current(fase)` le pasa la fase del reel; ReelHitos la llama en cada cuadro.
 import { useEffect, useRef } from 'react';
-import { alCuadro } from '@/lib/movimiento.js';
+import { alCuadro, altoVista, scroll } from '@/lib/movimiento.js';
 import { suavizar, aRuta, bezier, COLOR_LINEA, ENTRADA_REEL, grosorLinea, largoHasta, spline, tablaAvance, trazar, unirTrazos } from '@/lib/trazos.js';
 import { aPagina, arribasSecciones, EVENTO_LINEA_EDITADA, puntosLinea } from '@/lib/lineaEditable.js';
 import styles from './ReelHitos.module.css';
@@ -42,16 +42,21 @@ export default function LineaReel({ total, refPoner, refHero }) {
     let medida = null;
     let fase = 0;
     let ultimo = '';
+    // posiciones guardadas (en armar): medir con getBoundingClientRect en cada cuadro forzaba un
+    // recálculo de estilos y layout de toda la página (era lo más caro del sitio al scrollear)
+    let pagina = { arriba: 0, desfase: 0, alto: 0, altoPanel: 0 };
 
     const pintar = () => {
       if (!medida) return;
       const { W, recorrido, entrada, horizontal, trazo, tablaY, tablaX, hero, tablaHero } = medida;
-      const vh = window.innerHeight;
+      const vh = altoVista();
       const avance = total > 1 ? Math.min(1, Math.max(0, fase / (total - 1))) : 0;
       const corrimiento = avance * recorrido;
-      // las dos medidas salen del mismo momento: el borde de arriba de la sección (y del panel)
-      const arribaSeccion = contenedor.getBoundingClientRect().top;
-      const arribaPanel = panel.getBoundingClientRect().top;
+      // las dos medidas salen del mismo momento: el borde de arriba de la sección (y del panel), desde
+      // las posiciones guardadas y el scroll del cuadro. El panel es sticky (top: 0): queda pegado
+      // arriba hasta que se termina la sección
+      const arribaSeccion = pagina.arriba - scroll.y;
+      const arribaPanel = Math.min(Math.max(0, arribaSeccion + pagina.desfase), arribaSeccion + pagina.alto - pagina.altoPanel);
       // 1. bajada del hero (coordenadas de la sección: su borde de arriba es y = 0)
       const largoHero = largoHasta(hero, tablaHero, vh * PUNTA_Y - arribaSeccion);
       // 2. entrada del panel y después el reel
@@ -62,6 +67,9 @@ export default function LineaReel({ total, refPoner, refHero }) {
       ultimo = clave;
       grupo.setAttribute('transform', `translate(${(-corrimiento).toFixed(1)} 0)`);
       ruta.style.strokeDashoffset = (trazo.largo - largo).toFixed(1);
+      // con largo 0 el trazo (de punta redondeada) igual pintaba un punto en el borde del panel: se
+      // veía suelto debajo de la bajada del hero, como si la línea estuviera desfasada
+      ruta.style.opacity = largo > 0.5 ? '1' : '0';
       rutaHero.style.strokeDashoffset = (hero.largo - largoHero).toFixed(1);
       rutaHero.style.opacity = largoHero > 0.5 ? '1' : '0';
     };
@@ -78,7 +86,12 @@ export default function LineaReel({ total, refPoner, refHero }) {
       const ancho = grosorLinea(W).toFixed(1);
       const xE = W * ENTRADA_REEL;
       // 1. la bajada del hero, en coordenadas de la sección (y < 0 = arriba de ella, sobre el hero)
-      const arriba = contenedor.getBoundingClientRect().top + window.scrollY;
+      const cajaSeccion = contenedor.getBoundingClientRect();
+      const arriba = cajaSeccion.top + window.scrollY;
+      // dónde está el panel dentro de la sección cuando no está pegado (si ahora lo está, se conserva
+      // la medida anterior)
+      const desfase = cajaSeccion.top >= 0 ? panel.getBoundingClientRect().top - cajaSeccion.top : pagina.desfase;
+      pagina = { arriba, desfase, alto: contenedor.offsetHeight, altoPanel: panel.offsetHeight };
       // (si se dibujó a mano en el modo editor, pasa por esos puntos)
       // (sólo los puntos de antes del borde: adentro manda la línea del reel; redondeados, y bajando
       // derecho al empalme)
@@ -127,14 +140,13 @@ export default function LineaReel({ total, refPoner, refHero }) {
     ro.observe(document.body);
     refPoner.current = poner;
     // también mientras se baja (el reel todavía no manda su fase)
+    // (corre en cada cuadro del ticker: escuchar también el scroll sólo la repetía)
     const quitar = alCuadro(pintar);
-    window.addEventListener('scroll', pintar, { passive: true });
     window.addEventListener(EVENTO_LINEA_EDITADA, armar);
     return () => {
       window.removeEventListener(EVENTO_LINEA_EDITADA, armar);
       ro.disconnect();
       quitar();
-      window.removeEventListener('scroll', pintar);
       refPoner.current = null;
     };
   }, [total, refPoner, refHero]);

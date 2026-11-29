@@ -6,7 +6,7 @@
 // misma regla para la punta que la capa de la página, y se mueve con el scroll nativo de la sección:
 // las dos coinciden exactas en los bordes.
 import { useEffect, useRef } from 'react';
-import { alCuadro, movimientoReducido } from '@/lib/movimiento.js';
+import { alCuadro, altoVista, movimientoReducido, scroll } from '@/lib/movimiento.js';
 import { COLOR_LINEA, largoHasta, puntaDePagina } from '@/lib/trazos.js';
 import { EVENTO_LINEA_FINAL, lineaFinalActual } from '@/lib/puente.js';
 import styles from './LineasScroll.module.css';
@@ -38,9 +38,11 @@ export default function LineaSeccion() {
       ultimo = -1;
       pintar();
     };
-    const pintar = () => {
+    // la posición viene del cuadro común (scroll.y, sin leer el DOM): leer window.scrollY acá, en
+    // cada cuadro y en cada sección con línea, forzaba un recálculo de estilos de toda la página
+    const pintar = (_dt, s) => {
       if (!linea) return;
-      const dibujado = largoHasta(linea.trazo, linea.tabla, puntaDePagina(window.scrollY, window.innerHeight));
+      const dibujado = largoHasta(linea.trazo, linea.tabla, puntaDePagina(s?.y ?? scroll.y, altoVista()));
       if (Math.abs(dibujado - ultimo) < 0.1) return;
       ultimo = dibujado;
       ruta.style.strokeDashoffset = (linea.trazo.largo - dibujado).toFixed(1);
@@ -51,13 +53,12 @@ export default function LineaSeccion() {
     window.addEventListener(EVENTO_LINEA_FINAL, armar);
     const ro = new ResizeObserver(armar);
     ro.observe(seccion);
+    // (corre en cada cuadro del ticker: escuchar también el scroll sólo la repetía)
     const quitar = alCuadro(pintar);
-    window.addEventListener('scroll', pintar, { passive: true });
     return () => {
       window.removeEventListener(EVENTO_LINEA_FINAL, armar);
       ro.disconnect();
       quitar();
-      window.removeEventListener('scroll', pintar);
     };
   }, []);
 

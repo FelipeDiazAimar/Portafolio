@@ -32,7 +32,7 @@ const SEPARACION_SUBTITULO_PX = 6;
 // Texto de presentación bajo el subtítulo. Lo que va entre ** ** sale en
 // negrita, y después de cada coma o punto va un salto de renglón (\n).
 const PRESENTACION =
-  'Construyo **aplicaciones web de punta a punta**,\nde la interfaz a la base de datos.\nMe gusta el **código claro**\ny los **detalles cuidados**.';
+  'Construyo **aplicaciones de punta a punta**,\nDesde la toma de requerimientos hasta el soporte.\nMe gusta ver funcionar las cosas\ny cómo están hechas.';
 
 // Fase 1: se dibuja la onda sonora completa.
 const DISPERSION_ONDA_MS = 550;

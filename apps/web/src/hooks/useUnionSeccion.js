@@ -8,10 +8,11 @@ import { bandasDeUnion, mascaraDeUnion } from '@/lib/uniones.js';
 // fundidos (`--banda-arriba` / `--banda-abajo`). El elemento tiene que ocupar la sección entera
 // (inset: 0), así su rect es el de la sección.
 // `fraccion`: cuánto de la ventana puede medir el fundido.
-export default function useUnionSeccion(ref, { arriba = true, abajo = true, fraccion = 0.4 } = {}) {
+// `activo`: false lo apaga (p. ej. sólo en teléfonos).
+export default function useUnionSeccion(ref, { arriba = true, abajo = true, fraccion = 0.4, activo = true } = {}) {
   useEffect(() => {
     const el = ref.current;
-    if (!el) return undefined;
+    if (!el || !activo) return undefined;
     const mascara = mascaraDeUnion(arriba, abajo);
     el.style.webkitMaskImage = mascara;
     el.style.maskImage = mascara;
@@ -46,5 +47,5 @@ export default function useUnionSeccion(ref, { arriba = true, abajo = true, frac
       el.style.webkitMaskImage = '';
       el.style.maskImage = '';
     };
-  }, [ref, arriba, abajo, fraccion]);
+  }, [ref, arriba, abajo, fraccion, activo]);
 }

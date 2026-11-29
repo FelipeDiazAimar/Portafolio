@@ -186,6 +186,15 @@
     display: none;
   }
 
+  /* teléfono: la barra de agentes arriba y centrada, debajo del header (abajo quedaba sobre las
+     portadas). Se centra con `translate`: la aparición (GSAP) anima `transform`, no lo pisa. */
+  .pildora {
+    left: 50%;
+    top: calc(4.6rem + env(safe-area-inset-top, 0px));
+    bottom: auto;
+    translate: -50% 0;
+  }
+
   .chip {
     font-size: 9px;
   }

@@ -45,7 +45,13 @@
    varias veces"). Los bordes se funden con el velo, que es barato. */
 @media (max-width: 768px) {
   .fondo,
+  .panel .fondo,
   .panel[data-activo='true'] .fondo {
+    /* (.panel .fondo: más específico que [data-ola], que si no ganaba según el orden de las hojas) */
+    /* sin la "ola" por velocidad ([data-ola] en globals.css): inclinaba y estiraba la marquesina
+       unos píxeles por debajo del fundido del pie del panel (que no se inclina), y al scrollear su
+       borde parpadeaba como una línea entre Proyectos y el pasillo */
+    transform: none;
     inset: 0;
     -webkit-mask-image: none;
     mask-image: none;
@@ -374,6 +380,25 @@
       linear-gradient(to bottom, var(--color-bg) 0%, transparent 26%, transparent 66%, var(--color-bg) 100%),
       radial-gradient(ellipse at 50% 60%, transparent 30%, var(--color-bg) 92%);
   }
+
+  /* Pie del panel: el velo queda debajo del lienzo de las tarjetas 3D (el del puente), así que las
+     tarjetas llegaban enteras al borde y se cortaban recto contra el pasillo. Este fundido va por
+     encima de ellas y termina en el negro de la página (el del hueco y el borde del pasillo), no en
+     el gris del tema, que dejaba un escalón. */
+  .panel::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    z-index: 2;
+    height: 34%;
+    pointer-events: none;
+    background: linear-gradient(
+      to bottom,
+      transparent,
+      color-mix(in srgb, var(--fondo-hondo, var(--color-bg)) 55%, transparent) 45%,
+      var(--fondo-hondo, var(--color-bg)) 100%
+    );
+  }
 }
 
 @keyframes bajarSuave {
@@ -391,7 +416,8 @@
    La sección se alarga y el panel queda pegado arriba mientras el scroll arma las piezas: portadas
    → conectores → tarjetas 3D → marquesina. El lienzo de las piezas es fijo y ocupa la ventana:
    así las piezas siguen en pantalla mientras "Sobre mí" se va y el panel llega. */
-@media (min-width: 769px) and (prefers-reduced-motion: no-preference) and (not ((pointer: coarse) and (max-height: 520px))) {
+/* (también en el teléfono: sin el puente quedaba un hueco vacío entre Sobre mí y Proyectos) */
+@media (prefers-reduced-motion: no-preference) and (not ((pointer: coarse) and (max-height: 520px))) {
   .contenedor:not([data-puente='false']) {
     --puente: 230svh;
     height: calc(max(100svh, 600px) + var(--puente));

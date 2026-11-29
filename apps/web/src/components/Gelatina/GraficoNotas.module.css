@@ -1,0 +1,193 @@
+/* Promedio de las notas (ver GraficoNotas.jsx). Una sola serie en el azul del sitio; textos en las
+   tintas de texto; grilla y eje recesivos. */
+.grafico {
+  margin: 1.5rem 0 0;
+  max-width: 26rem;
+  animation: aparecer 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.cabeza {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: end;
+  column-gap: 0.9rem;
+  margin-bottom: 0.9rem;
+}
+
+.kicker {
+  grid-column: 1 / -1;
+  margin-bottom: 0.2rem;
+  font: 600 0.66rem ui-monospace, monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--contacto-tenue);
+}
+
+.promedio {
+  font: 700 2.6rem/1 var(--font-sans);
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--contacto-texto);
+}
+
+.promedio small {
+  margin-left: 0.1rem;
+  font-size: 0.5em;
+  color: var(--contacto-tenue);
+}
+
+.cuenta {
+  padding-bottom: 0.3rem;
+  font-size: 0.78rem;
+  color: var(--contacto-tenue);
+}
+
+.plot {
+  position: relative;
+  padding-top: 1.4rem; /* lugar para "vos" y "prom." */
+}
+
+.barras {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 2px; /* separación entre barras: la superficie, no un borde */
+  height: 84px;
+  align-items: end;
+  border-bottom: 1px solid var(--contacto-linea);
+}
+
+/* la columna entera es el área de toque (más grande que la barra) */
+.columna {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 100%;
+  cursor: default;
+  touch-action: manipulation;
+}
+
+.barra {
+  width: 100%;
+  height: calc(var(--alto) * 100%);
+  min-height: 2px;
+  border-radius: 4px 4px 0 0;
+  background: var(--contacto-acento);
+  opacity: 0.42;
+  transform-origin: bottom;
+  animation: crecer 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--orden) * 45ms + 120ms);
+  transition: opacity 0.2s;
+}
+
+.barra[data-vacia] {
+  opacity: 0.18;
+}
+
+.columna[data-mia] .barra,
+.columna[data-apuntada] .barra {
+  opacity: 1;
+}
+
+.etiquetaMia {
+  position: absolute;
+  bottom: calc(var(--alto) * 100% + 4px);
+  left: 50%;
+  translate: -50% 0;
+  font: 600 0.62rem ui-monospace, monospace;
+  letter-spacing: 0.06em;
+  color: var(--contacto-texto);
+  white-space: nowrap;
+}
+
+.tooltip {
+  position: absolute;
+  bottom: calc(var(--alto) * 100% + 1.4rem);
+  left: 50%;
+  z-index: 2;
+  display: grid;
+  gap: 0.1rem;
+  translate: -50% 0;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--contacto-linea);
+  border-radius: 8px;
+  background: var(--contacto-fondo);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.25);
+  font-size: 0.72rem;
+  color: var(--contacto-tenue);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.tooltip b {
+  font-weight: 600;
+  color: var(--contacto-texto);
+}
+
+/* las de los bordes, hacia adentro: no se salen del gráfico */
+.columna:nth-child(-n + 2) .tooltip {
+  left: 0;
+  translate: 0 0;
+}
+
+.columna:nth-last-child(-n + 2) .tooltip {
+  left: auto;
+  right: 0;
+  translate: 0 0;
+}
+
+.promedioLinea {
+  position: absolute;
+  top: 0.9rem;
+  bottom: 1.25rem;
+  width: 0;
+  border-left: 2px dashed var(--contacto-tenue);
+  pointer-events: none;
+}
+
+.promedioLinea span {
+  position: absolute;
+  top: -0.95rem;
+  left: 0;
+  translate: -50% 0;
+  font: 600 0.6rem ui-monospace, monospace;
+  color: var(--contacto-tenue);
+  white-space: nowrap;
+}
+
+.eje {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.35rem;
+  font: 500 0.62rem ui-monospace, monospace;
+  color: var(--contacto-tenue);
+}
+
+.soloLectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@keyframes crecer {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grafico,
+  .barra {
+    animation: none;
+  }
+}

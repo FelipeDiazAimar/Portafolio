@@ -67,6 +67,63 @@ export const suave = (x) => {
 // la "u_scrollXStrength" de Lusion (lo que deforma las imágenes en un scroll rápido).
 export const scroll = { y: 0, vel: 0, fuerza: 0, direccion: 1 };
 
+// Alto de la ventana, guardado: leer window.innerHeight (o scrollY) en cada cuadro, después de que
+// algo cambió estilos, obliga al navegador a recalcular estilos y layout en ese momento.
+let altoGuardado = 0;
+export function altoVista() {
+  if (typeof window === 'undefined') return 0;
+  if (!altoGuardado) {
+    altoGuardado = window.innerHeight;
+    window.addEventListener('resize', () => (altoGuardado = window.innerHeight), { passive: true });
+  }
+  return altoGuardado;
+}
+
+// Posiciones de página guardadas. Lo que corre en cada cuadro no debe medir con
+// getBoundingClientRect: si algo cambió estilos en ese cuadro, cada medición obliga al navegador a
+// recalcular estilos y layout de toda la página (era lo más caro del sitio al scrollear). Se mide
+// una vez y se vuelve a medir sólo cuando cambia el alto de la página.
+let versionPagina = 0;
+let observandoPagina = false;
+const guardadas = new WeakMap();
+function vigilarPagina() {
+  if (observandoPagina || typeof ResizeObserver === 'undefined') return;
+  observandoPagina = true;
+  new ResizeObserver(() => {
+    versionPagina += 1;
+  }).observe(document.body);
+}
+// Borde de arriba de `el` en coordenadas de página (no sirve para elementos sticky: ver arribaPegado).
+export function cajaEnPagina(el) {
+  vigilarPagina();
+  let c = guardadas.get(el);
+  if (!c || c.v !== versionPagina || c.alto === undefined) {
+    const r = el.getBoundingClientRect();
+    c = { v: versionPagina, y: r.top + window.scrollY, alto: r.height };
+    guardadas.set(el, c);
+  }
+  return c;
+}
+export function arribaEnPagina(el) {
+  return cajaEnPagina(el).y;
+}
+// Borde de arriba EN LA PANTALLA de un elemento sticky (top: 0) dentro de `contenedor`, para el
+// scroll `y`: queda pegado arriba mientras dura el contenedor y después se va con él.
+export function arribaPegado(el, contenedor, y) {
+  vigilarPagina();
+  let c = guardadas.get(el);
+  if (!c || c.v !== versionPagina) {
+    const cajaC = contenedor.getBoundingClientRect();
+    const previo = c?.desfase ?? 0;
+    // dónde está dentro del contenedor cuando no está pegado (si ahora lo está, se conserva)
+    const desfase = cajaC.top >= 0 ? el.getBoundingClientRect().top - cajaC.top : previo;
+    c = { v: versionPagina, arriba: cajaC.top + window.scrollY, alto: contenedor.offsetHeight, altoEl: el.offsetHeight, desfase };
+    guardadas.set(el, c);
+  }
+  const arribaC = c.arriba - y;
+  return Math.min(Math.max(0, arribaC + c.desfase), arribaC + c.alto - c.altoEl);
+}
+
 const oyentes = new Set();
 // Se suscribe al cuadro común (ticker de GSAP). Devuelve la función para salir.
 export function alCuadro(fn) {
@@ -82,7 +139,7 @@ export function tickMovimiento(dt) {
   const lenis = window.__lenis;
   // (el scroll suavizado puede pasarse un poco del final o del principio; la página no se mueve más
   // allá, así que lo que sigue al scroll tampoco)
-  const limite = lenis?.limit ?? document.documentElement.scrollHeight - window.innerHeight;
+  const limite = lenis?.limit ?? document.documentElement.scrollHeight - altoVista();
   const y = Math.min(Math.max(0, lenis ? lenis.animatedScroll : window.scrollY), Math.max(0, limite));
   const vel = lenis && lenis.isScrolling ? lenis.velocity : ultimoY === null ? 0 : y - ultimoY;
   ultimoY = y;

@@ -69,6 +69,12 @@
   visibility: hidden;
 }
 
+/* oculto, el brillo de los bloques seguía animándose para siempre: cada escena ya cargada obligaba
+   a recalcular estilos en cada cuadro (y a quien leyera el scroll, a pagarlo) */
+.escenaOculta .bloque {
+  animation: none;
+}
+
 .escenaMarco {
   --esq-radio: 1.25rem;
   --esq-ancho: min(62%, 52rem);

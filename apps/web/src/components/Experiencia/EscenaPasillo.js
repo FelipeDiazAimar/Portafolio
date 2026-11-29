@@ -21,13 +21,15 @@ import { N8AOPostPass } from 'n8ao';
 import { ALTO, ANCHO, DESPUES_DE_LA_PUERTA, guinadaDe, pasilloEn, puntoEn, tramoEn } from '@/lib/pasillo.js';
 import { AMBIENTES, TEXTURA_TECHO } from '@/data/pasilloAssets.js';
 import { construirModelo, fuente, lamina, liberarModelos } from './modelos.js';
-import { HUECOS, crearMaterialesPasillo, medida, poblarMueble, rellenarCruce, rellenarPasillo } from './relleno.js';
+import { HUECOS, copiaDePlan, crearMaterialesPasilloPorPartes, medida, poblarMueble, rellenarCruce, rellenarPasilloPorPartes } from './relleno.js';
+import { correrTodo } from './atlas.js';
 import { crearRecursos } from './recursos.js';
 import { crearEfectos } from './efectosPasillo.js';
 import { crearConstruccion } from './construccion.js';
 import { crearFondo } from './fondos.js';
 import { modoRendimiento } from '@/lib/rendimiento.js';
 import { registrarPuntaPiso } from '@/lib/puente.js';
+import { scroll as scrollPagina } from '@/lib/movimiento.js';
 
 const ALTURA_OJOS = 1.62;
 const MIRADA_ADELANTE = 2.6;
@@ -417,7 +419,7 @@ function posters(g, p, trabajo, indice) {
   });
 }
 
-export function crearEscenaPasillo({ lienzo, trabajos, recorrido, tema = 'dark', alCuadro, alPerder, alSoltar, alIrA }) {
+export function crearEscenaPasillo({ lienzo, trabajos, recorrido, tema = 'dark', alCuadro, alPerder, alSoltar, alIrA, alCruzarPuerta }) {
   const alta = calidadAlta();
   const angosta = window.matchMedia('(max-width: 760px)').matches;
   const renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: !alta, powerPreference: 'high-performance', stencil: false });
@@ -477,7 +479,7 @@ export function crearEscenaPasillo({ lienzo, trabajos, recorrido, tema = 'dark',
     return l;
   });
 
-  const recursos = crearRecursos(renderer, medida);
+  const recursos = crearRecursos(renderer, medida, { antesDeTexturas: compilarConTexturas });
   const matTechoBase = recursos.materialPBR(TEXTURA_TECHO, { color: '#e9e7e2' });
   const matLuzTechoBase = new THREE.MeshBasicMaterial({ color: 0xfffaf0 });
   // construcción en tiempo real: la estructura se arma primero (demora 0), el resto después
@@ -508,7 +510,10 @@ export function crearEscenaPasillo({ lienzo, trabajos, recorrido, tema = 'dark',
   }
 
   // Cartel colgante al comienzo de cada pasillo: período, puesto y lugar.
-  function cartelEntrada(padre, trabajo, numero) {
+  function cartelEntrada(destino, trabajo, numero) {
+    // todo el cartel en un grupo (en un teléfono vertical se achica, ver el final)
+    const padre = new THREE.Group();
+    destino.add(padre);
     const soporte = new THREE.MeshStandardMaterial({ color: 0x2c3038, metalness: 0.9, roughness: 0.35 });
     for (const x of [-0.9, 0.9]) {
       const barra = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.32, 8), soporte);
@@ -555,6 +560,14 @@ export function crearEscenaPasillo({ lienzo, trabajos, recorrido, tema = 'dark',
     brillante.anisotropy = normal.anisotropy;
     carteles.push({ material, normal, brillante });
     aplicarCartel(carteles.at(-1));
+    // en un teléfono el campo visual a lo ancho es estrecho y el cartel (2,36 m) se cortaba a los
+    // costados: se achica desde donde cuelga del techo (sigue colgado, sólo más chico)
+    if (angosta) {
+      const pivote = new THREE.Vector3(0, ALTO, -3.4);
+      for (const hijo of padre.children) hijo.position.sub(pivote);
+      padre.position.copy(pivote);
+      padre.scale.setScalar(0.62);
+    }
   }
 
   // Marco de puerta al entrar a cada pasillo (metal pintado, con un filo de luz del color del trabajo).
@@ -716,7 +729,12 @@ export function crearEscenaPasillo({ lienzo, trabajos, recorrido, tema = 'dark',
     }
     const luzPuerta = new THREE.PointLight(0xfff2e0, 0, 9, 1.6);
     luzPuerta.position.set(0, 1.6, fondo + 0.4);
-    padre.add(luzPuerta);
+    // va en la escena y no en el grupo del pasillo: ese grupo se oculta lejos de la cámara, y una luz
+    // que deja de contar cambia la cantidad de luces de todos los shaders (todos se recompilaban de
+    // forma sincrónica al llegar al último pasillo y los precompilados no servían)
+    padre.updateWorldMatrix(true, false);
+    luzPuerta.position.applyMatrix4(padre.matrixWorld);
+    escena.add(luzPuerta);
     return {
       abrir(f, t) {
         const e = f * f * (3 - 2 * f);
@@ -754,7 +772,6 @@ export function crearEscenaPasillo({ lienzo, trabajos, recorrido, tema = 'dark',
   recorrido.pasillos.forEach((p, i) => {
     const trabajo = trabajos[i];
     const tex = AMBIENTES[trabajo.id]?.texturas ?? AMBIENTES.laboratorio.texturas;
-    const materiales = crearMaterialesPasillo(trabajo.id, recursos, { alta });
     const matPiso = recursos.materialPBR(tex.piso, { color: '#6b6b6b' });
     const matPared = recursos.materialPBR(tex.pared, { color: '#8a8a8a' });
     // la estructura de cada pasillo se arma primero (demora 0) con su propio frente de obra
@@ -831,19 +848,8 @@ export function crearEscenaPasillo({ lienzo, trabajos, recorrido, tema = 'dark',
       }
     });
 
-    const { grupo: relleno, plan } = rellenarPasillo({
-      id: trabajo.id,
-      largo: L,
-      vestibulo: p.vestibulo,
-      objetos: p.objetos.map((o) => ({ a: o.a, lado: o.lado, modelo: trabajo.objetos[o.indice].modelo, ...medidas.get(o.indice) })),
-      semilla: 1000 + i * 97,
-      ultimo: !p.cruce,
-      materiales,
-      excluidos,
-    });
-    g.add(relleno);
-
     const grupos = [g];
+    let cruce = null;
     if (p.cruce) {
       const c = new THREE.Group();
       c.position.set(p.cruce[0], 0, p.cruce[1]);
@@ -858,19 +864,67 @@ export function crearEscenaPasillo({ lienzo, trabajos, recorrido, tema = 'dark',
       const xCerrado = -p.giro * (ANCHO / 2);
       plano(c, ANCHO, ALTO, matPared, [xCerrado, ALTO / 2, 0], [0, p.giro > 0 ? Math.PI / 2 : -Math.PI / 2, 0], [ANCHO / TEXEL.pared, ALTO / TEXEL.pared]);
       cartelCruce(c, trabajos[i + 1], p.giro);
-      c.add(rellenarCruce({ id: trabajo.id, giro: p.giro, semilla: 5000 + i * 131, materiales, plan }).grupo);
+      cruce = c;
     } else {
       puerta = puertaFinal(g, L, matPared);
     }
 
-    // posiciones de lámparas en el mundo (para mover las luces); primero las de las vitrinas
+    // posiciones de lámparas en el mundo (para mover las luces); primero las de las vitrinas (las
+    // de los muebles se suman al armar el relleno)
     g.updateMatrixWorld(true);
     const lamparas = luzVitrinas.map((v) => v.applyMatrix4(g.matrixWorld));
-    for (const [x, y, z] of plan.luces) lamparas.push(new THREE.Vector3(x, y - 0.25, z).applyMatrix4(g.matrixWorld));
     for (let z = 1.5; z < L; z += 3) lamparas.push(new THREE.Vector3(0, ALTO - 0.35, -z).applyMatrix4(g.matrixWorld));
     for (const a of anclas) if (a.pasillo === i) construccion.aplicar(a.grupo, i, 1.2, { destacado: true });
     for (const grupo of grupos) construccion.aplicar(grupo, i, 1.2);
-    zonas.push({ indice: i, trabajo, grupos, g, plan, materiales, realesTooltip, lamparas, cargada: false });
+
+    // El relleno (estanterías, muebles, cosas chicas, sus etiquetas y el plan de modelos reales) es
+    // lo caro de armar: ~0,3 s por pasillo en una PC y más de 2 s en un celular. Se genera recién
+    // cuando hace falta (al acercarse, para precompilar o precargar) y de a un pasillo por vez en
+    // los ratos libres, así crear la escena no traba la página.
+    // `objetos`/`ids`: lo que se cargó (modelos reales), para poder liberarlo; `generacion` sube al
+    // liberar, así lo que todavía estaba llegando no se agrega a un pasillo ya liberado
+    const zona = { indice: i, trabajo, grupos, g, plan: null, planInicial: null, materiales: null, realesTooltip, lamparas, cargada: false, objetos: [], ids: new Set(), generacion: 0, temporizador: 0 };
+    // Por partes (generador): el armado cede cada pocos milisegundos y se consume de a poco en
+    // segundo plano, aun mientras se scrollea (ver compilarEnOcio). `armar()` lo termina de un tirón
+    // si el pasillo hace falta ya (continuando el mismo proceso si ya había empezado).
+    zona.proceso = null;
+    zona.armarPorPartes = () => armarPorPartes();
+    zona.armar = () => {
+      if (zona.plan) return zona;
+      zona.proceso ??= armarPorPartes();
+      correrTodo(zona.proceso);
+      zona.proceso = null;
+      return zona;
+    };
+    function* armarPorPartes() {
+      const materiales = yield* crearMaterialesPasilloPorPartes(trabajo.id, recursos, { alta });
+      const { grupo: relleno, plan } = yield* rellenarPasilloPorPartes({
+        id: trabajo.id,
+        largo: L,
+        vestibulo: p.vestibulo,
+        objetos: p.objetos.map((o) => ({ a: o.a, lado: o.lado, modelo: trabajo.objetos[o.indice].modelo, ...medidas.get(o.indice) })),
+        semilla: 1000 + i * 97,
+        ultimo: !p.cruce,
+        materiales,
+        excluidos,
+      });
+      const nuevos = [relleno];
+      if (cruce) nuevos.push(rellenarCruce({ id: trabajo.id, giro: p.giro, semilla: 5000 + i * 131, materiales, plan }).grupo);
+      g.add(relleno);
+      if (cruce) cruce.add(nuevos[1]);
+      for (const grupo of nuevos) {
+        construccion.aplicar(grupo, i, 1.2);
+        if (rendimiento) grupo.traverse(sombraSegunModo);
+        grupo.updateMatrixWorld(true);
+      }
+      for (const [x, y, z] of plan.luces) lamparas.push(new THREE.Vector3(x, y - 0.25, z).applyMatrix4(g.matrixWorld));
+      zona.materiales = materiales;
+      // cargar los modelos consume el plan: se guarda una copia para poder volver a cargarlos igual
+      zona.planInicial = copiaDePlan(plan);
+      zona.plan = plan;
+      return zona;
+    }
+    zonas.push(zona);
   });
   raiz.updateMatrixWorld(true);
 
@@ -938,19 +992,44 @@ export function crearEscenaPasillo({ lienzo, trabajos, recorrido, tema = 'dark',
       if (process.env.NODE_ENV !== 'production' && performance.now() - t0 > 30) console.warn(`[pasillo] trabajo lento ${Math.round(performance.now() - t0)} ms`, trabajo.etiqueta ?? '');
     }
   }
+  // Un modelo recién llegado se muestra cuando sus shaders están compilados y sus texturas ya están
+  // en la GPU. Las texturas se suben de a una por tarea de la cola (cada una cuesta unos ms): si no,
+  // se subían todas juntas en el primer cuadro que las dibujaba y el scroll se trababa.
   function mostrarCompilado(objeto) {
     objeto.visible = false;
-    const listo = () => {
-      if (!destruida) objeto.visible = true;
+    const subir = () => {
+      const texturas = new Set();
+      objeto.traverse((o) => {
+        for (const m of Array.isArray(o.material) ? o.material : o.material ? [o.material] : []) for (const clave in m) if (m[clave]?.isTexture) texturas.add(m[clave]);
+      });
+      const tareas = [...texturas].map((t) =>
+        enCola(() => {
+          // si el pasillo se liberó mientras tanto, el modelo ya no está en la escena
+          if (destruida || !objeto.parent) return;
+          try {
+            renderer.initTexture(t);
+          } catch {
+            /* textura liberada */
+          }
+        }),
+      );
+      Promise.allSettled(tareas).then(() => {
+        if (!destruida) objeto.visible = true;
+      });
     };
-    if (renderer.compileAsync) renderer.compileAsync(objeto, camara, escena).then(listo, listo);
-    else listo();
+    if (renderer.compileAsync) compilarComoSeDibuja(objeto).then(subir, subir);
+    else subir();
   }
 
-  async function ubicar(colocacion, padre, zona, ancla) {
+  async function ubicar(colocacion, padre, zona, ancla, gen = zona.generacion) {
+    // false si la escena se destruyó o el pasillo se liberó mientras esto llegaba
+    const vigente = () => !destruida && zona.generacion === gen;
     const modelo = await recursos.instancia(colocacion.id).catch(() => null);
-    if (!modelo || destruida) return null;
+    if (!modelo || !vigente()) return null;
     const agregar = () => {
+      if (!vigente()) return;
+      zona.objetos.push(modelo);
+      zona.ids.add(colocacion.id);
       modelo.position.set(colocacion.x, colocacion.y, colocacion.z);
       modelo.rotation.y = colocacion.giro ?? 0;
       padre.add(modelo);
@@ -961,8 +1040,9 @@ export function crearEscenaPasillo({ lienzo, trabajos, recorrido, tema = 'dark',
     };
     agregar.etiqueta = `agregar ${colocacion.id}`;
     await enCola(agregar);
-    if (!colocacion.poblar || destruida) return modelo;
+    if (!colocacion.poblar || !vigente()) return modelo;
     const poblar = () => {
+      if (!vigente()) return null;
       modelo.updateMatrixWorld(true);
       return poblarMueble({
         id: zona.trabajo.id,
@@ -979,22 +1059,27 @@ export function crearEscenaPasillo({ lienzo, trabajos, recorrido, tema = 'dark',
       console.warn(`[pasillo] no se pudo poblar ${colocacion.id}`, error);
       return null;
     });
-    if (!poblado || destruida) return modelo;
+    if (!poblado || !vigente()) return modelo;
     await enCola(() => {
+      if (!vigente()) {
+        poblado.grupo.traverse((m) => m.geometry?.dispose());
+        return;
+      }
       construccion.aplicar(poblado.grupo, zona.indice, 1.2, { destacado: ancla !== undefined });
       modelo.add(poblado.grupo);
       if (ancla !== undefined) poblado.grupo.traverse((m) => (m.userData.ancla = ancla));
       if (rendimiento) poblado.grupo.traverse(sombraSegunModo);
     });
-    await Promise.allSettled(poblado.colocaciones.map((c) => ubicar(c, modelo, zona, ancla)));
+    if (!vigente()) return modelo;
+    await Promise.allSettled(poblado.colocaciones.map((c) => ubicar(c, modelo, zona, ancla, gen)));
     return modelo;
   }
 
   // Lo suelto que se repite en un pasillo (el mismo modelo varias veces) se dibuja con una malla
   // instanciada por pieza: una llamada de dibujo por pieza en vez de una por copia
-  async function ubicarInstanciados(id, lista, zona) {
+  async function ubicarInstanciados(id, lista, zona, gen = zona.generacion) {
     const plantilla = await recursos.plantilla(id).catch(() => null);
-    if (!plantilla || destruida) return;
+    if (!plantilla || destruida || zona.generacion !== gen) return;
     plantilla.updateMatrixWorld(true);
     const eje = new THREE.Vector3(0, 1, 0);
     const unidad = new THREE.Vector3(1, 1, 1);
@@ -1014,7 +1099,9 @@ export function crearEscenaPasillo({ lienzo, trabajos, recorrido, tema = 'dark',
       grupo.add(inst);
     });
     await enCola(() => {
-      if (destruida) return;
+      if (destruida || zona.generacion !== gen) return;
+      zona.objetos.push(grupo);
+      zona.ids.add(id);
       zona.g.add(grupo);
       if (rendimiento) grupo.traverse(sombraSegunModo);
       construccion.aplicar(grupo, zona.indice, 1.2);
@@ -1026,28 +1113,99 @@ export function crearEscenaPasillo({ lienzo, trabajos, recorrido, tema = 'dark',
     const zona = zonas[i];
     if (!zona || zona.cargada) return;
     zona.cargada = true;
+    // si se llegó antes de que se armara en un rato libre (p. ej. saltando lejos), se arma ahora
+    zona.armar();
     // primero los muebles que se pueblan (consumen objetos pendientes), después lo suelto
+    const gen = zona.generacion;
     const conPoblar = zona.plan.colocaciones.filter((c) => c.poblar);
     const sueltos = zona.plan.colocaciones.filter((c) => !c.poblar);
     const tooltip = zona.realesTooltip.map((r) =>
-      ubicar(r, r.grupo, zona, r.ancla).then(() => {
+      ubicar(r, r.grupo, zona, r.ancla, gen).then(() => {
         if (!destruida) medirAncla(anclas[r.ancla]);
       }),
     );
-    Promise.allSettled([...tooltip, ...conPoblar.map((c) => ubicar(c, zona.g, zona))]).then((resultados) => {
+    Promise.allSettled([...tooltip, ...conPoblar.map((c) => ubicar(c, zona.g, zona, undefined, gen))]).then((resultados) => {
       for (const r of resultados) if (r.status === 'rejected') console.warn('[pasillo]', r.reason);
+      if (destruida || zona.generacion !== gen) return null;
       const porId = new Map();
       for (const c of sueltos) porId.set(c.id, [...(porId.get(c.id) ?? []), c]);
       return Promise.allSettled(
-        [...porId].map(([id, lista]) => (lista.length > 1 ? ubicarInstanciados(id, lista, zona) : ubicar(lista[0], zona.g, zona))),
+        [...porId].map(([id, lista]) => (lista.length > 1 ? ubicarInstanciados(id, lista, zona, gen) : ubicar(lista[0], zona.g, zona, undefined, gen))),
       );
     });
+  }
+
+  // ---- liberar memoria: pasillos lejanos ---------------------------------------------------------
+  // Recorrer todo el pasillo dejaba ~935 MB de texturas y ~260 MB de geometría en la GPU (nunca se
+  // liberaba nada), de más para un celular. Ahora los modelos reales (lo más pesado) sólo quedan
+  // cargados en el pasillo actual y sus vecinos. Se liberan con unos segundos de demora, así ir y
+  // volver por un cruce no recarga.
+  const DEMORA_LIBERAR_MS = 4000;
+
+  // Todo lo que todavía usa la escena (aunque esté oculto): eso no se libera.
+  function enUsoEnEscena() {
+    const usados = new Set();
+    escena.traverse((o) => {
+      if (o.geometry) usados.add(o.geometry);
+      for (const m of Array.isArray(o.material) ? o.material : o.material ? [o.material] : []) {
+        usados.add(m);
+        for (const clave in m) if (m[clave]?.isTexture) usados.add(m[clave]);
+      }
+    });
+    return usados;
+  }
+  // Libera de la GPU lo que usaban `objetos` (ya sacados de la escena) y la escena ya no usa.
+  function liberarRecursos(objetos, usados) {
+    for (const raiz of objetos)
+      raiz.traverse((o) => {
+        if (o.isInstancedMesh) o.dispose();
+        if (o.geometry && !usados.has(o.geometry)) o.geometry.dispose();
+        for (const m of Array.isArray(o.material) ? o.material : o.material ? [o.material] : []) {
+          if (usados.has(m)) continue;
+          for (const clave in m) if (m[clave]?.isTexture && !usados.has(m[clave])) m[clave].dispose();
+          m.dispose();
+        }
+      });
+  }
+
+  // Saca los modelos reales del pasillo y los libera (también de la caché de recursos). El plan
+  // vuelve a su copia inicial, así al volver se cargan igual.
+  function liberarModelos(zona) {
+    if (!zona.cargada) return;
+    zona.cargada = false;
+    zona.generacion++;
+    for (const o of zona.objetos) o.removeFromParent();
+    const usados = enUsoEnEscena();
+    liberarRecursos(zona.objetos, usados);
+    const otros = new Set(zonas.filter((z) => z !== zona && z.cargada).flatMap((z) => [...z.ids]));
+    for (const id of zona.ids) if (!otros.has(id)) recursos.olvidar(id);
+    zona.objetos = [];
+    zona.ids.clear();
+    if (zona.planInicial) zona.plan = copiaDePlan(zona.planInicial);
+    for (const a of anclas) if (a.pasillo === zona.indice) medirAncla(a);
+  }
+
+  // (el relleno generado no se desarma: rearmarlo al volver costaba un tirón de ~0,3 s y liberaba
+  // poco, porque sus texturas son casi todas compartidas con la estructura)
+  function revisarLiberar(zona, k) {
+    const sobra = Math.abs(zona.indice - k) >= 2 && zona.cargada;
+    if (!sobra) {
+      clearTimeout(zona.temporizador);
+      zona.temporizador = 0;
+      return;
+    }
+    if (zona.temporizador) return;
+    zona.temporizador = setTimeout(() => {
+      zona.temporizador = 0;
+      if (destruida) return;
+      if (Math.abs(zona.indice - ultimaZona) >= 2) liberarModelos(zona);
+    }, DEMORA_LIBERAR_MS);
   }
 
   // los archivos de los dos primeros pasillos se bajan en segundo plano apenas hay un respiro,
   // así al llegar a la sección ya están (y no aparecen de golpe)
   const precarga = setTimeout(() => {
-    const ids = zonas.slice(0, 2).flatMap((z) => [...z.plan.colocaciones.map((c) => c.id), ...z.realesTooltip.map((r) => r.id)]);
+    const ids = zonas.slice(0, 2).flatMap((z) => [...z.armar().plan.colocaciones.map((c) => c.id), ...z.realesTooltip.map((r) => r.id)]);
     recursos.precargar([...new Set(ids)]);
   }, 3500);
 
@@ -1134,6 +1292,59 @@ export function crearEscenaPasillo({ lienzo, trabajos, recorrido, tema = 'dark',
   }
   efectos ??= crearEfectos({ escena, camara, composer: null });
   fijarTema(tema);
+
+  // compileAsync arma el programa según el destino de dibujo de ese momento: con postprocesado la
+  // escena se dibuja en un buffer del composer (sin mapeo de tonos y en espacio lineal), y compilar
+  // contra el lienzo daba otro programa. El precompilado no servía y el cuadro volvía a compilar
+  // todo de forma sincrónica (~8 s de trabas al entrar al pasillo).
+  let compilando = 0; // compilaciones asíncronas en curso (ver precalentar)
+  function compilarComoSeDibuja(objeto) {
+    const previo = renderer.getRenderTarget();
+    renderer.setRenderTarget(composer && !rendimiento ? composer.inputBuffer : null);
+    try {
+      compilando += 1;
+      const promesa = renderer.compileAsync(objeto, camara, escena);
+      promesa.then(
+        () => (compilando -= 1),
+        () => (compilando -= 1),
+      );
+      return promesa;
+    } finally {
+      renderer.setRenderTarget(previo);
+    }
+  }
+
+  // Al llegar las texturas de un material PBR (ver recursos.js): compila la variante con texturas
+  // usando una malla de prueba por cada tipo de malla que usa el material (instanciada o no, con
+  // sombras, con color por vértice...: todo eso cambia el programa).
+  const planoPrueba = new THREE.PlaneGeometry(1, 1);
+  function compilarConTexturas(prueba, material) {
+    if (destruida || !renderer.compileAsync) return null;
+    const grupo = new THREE.Group();
+    const variantes = new Set();
+    escena.traverse((o) => {
+      if (!o.isMesh) return;
+      if (!(Array.isArray(o.material) ? o.material.includes(material) : o.material === material)) return;
+      const a = o.geometry.attributes;
+      const clave = `${o.isInstancedMesh ? 1 : 0}${o.receiveShadow ? 1 : 0}${a.color?.itemSize ?? 0}${a.tangent ? 1 : 0}${a.uv1 ? 1 : 0}`;
+      if (variantes.has(clave)) return;
+      variantes.add(clave);
+      const copia = o.isInstancedMesh ? new THREE.InstancedMesh(o.geometry, prueba, 1) : new THREE.Mesh(o.geometry, prueba);
+      copia.receiveShadow = o.receiveShadow;
+      copia.castShadow = o.castShadow;
+      grupo.add(copia);
+    });
+    if (!grupo.children.length) {
+      const m = new THREE.Mesh(planoPrueba, prueba);
+      m.receiveShadow = true;
+      grupo.add(m);
+    }
+    // las texturas se suben a la GPU desde la cola con presupuesto (de a una, en ratos libres): si no,
+    // se subían varias juntas en un solo bloque (o en el primer cuadro que las dibujaba)
+    for (const clave in prueba) if (prueba[clave]?.isTexture) porSubir.add(prueba[clave]);
+    pedirOcio();
+    return compilarComoSeDibuja(grupo);
+  }
 
   // ---- cámara -------------------------------------------------------------------------------
   let objetivo = 0;
@@ -1249,9 +1460,14 @@ export function crearEscenaPasillo({ lienzo, trabajos, recorrido, tema = 'dark',
 
   let ancho = 1;
   let alto = 1;
+  let tamanoPrevio = '';
   function tamano(w, h) {
     ancho = Math.max(1, w);
     alto = Math.max(1, h);
+    // asignar el tamaño del lienzo lo borra aunque sea el mismo: sólo si cambió de verdad
+    const clave = `${ancho}x${alto}@${renderer.getPixelRatio()}`;
+    if (clave === tamanoPrevio) return;
+    tamanoPrevio = clave;
     renderer.setSize(ancho, alto, false);
     composer?.setSize(ancho, alto, false);
     camara.aspect = ancho / alto;
@@ -1305,39 +1521,86 @@ export function crearEscenaPasillo({ lienzo, trabajos, recorrido, tema = 'dark',
   // por vez) en los momentos libres del navegador y sólo con la cámara casi quieta, mientras
   // recorrés el actual; así al entrar no se traba y compilar tampoco traba el scroll. Se compila
   // malla por malla (three compila lo visible desde el objeto que recibe, sin mirar al padre).
+  // Antes de compilar, el pasillo se arma (su relleno se genera en un rato libre, uno por vez).
   const precompilados = new Set();
+  const porArmar = [];
+  const PRESUPUESTO_ARMAR_MS = 5;
   const porCompilar = [];
+  const porSubir = new Set(); // texturas (atlas, carteles...) que se suben a la GPU antes de verse
   let ociosa = 0;
   function precompilar(i) {
     const z = zonas[i];
     if (!z || precompilados.has(i) || !renderer.compileAsync) return;
     precompilados.add(i);
+    porArmar.push(z);
+    pedirOcio();
+  }
+  function encolarMallas(z) {
     const vistos = new Set();
     for (const g of z.grupos)
       g.traverse((o) => {
         if (!o.isMesh || !o.material || Array.isArray(o.material) || vistos.has(o.material.uuid)) return;
         vistos.add(o.material.uuid);
         porCompilar.push(o);
+        for (const clave in o.material) if (o.material[clave]?.isTexture) porSubir.add(o.material[clave]);
       });
-    pedirOcio();
   }
   function pedirOcio() {
-    if (ociosa || !porCompilar.length || destruida) return;
-    const pedir = window.requestIdleCallback ?? ((f) => setTimeout(() => f({ timeRemaining: () => 8 }), 120));
-    ociosa = pedir(compilarEnOcio, { timeout: 2000 });
+    if (ociosa || (!porCompilar.length && !porArmar.length && !porSubir.size) || destruida) return;
+    // con la página animada casi nunca hay ratos libres y el navegador recién llamaba al vencer el
+    // plazo: con 2 s la preparación de los pasillos no terminaba nunca. Con 50 ms avanza a un ritmo
+    // parejo (unos ms de trabajo por vez, ver compilarEnOcio)
+    const pedir = window.requestIdleCallback ?? ((f) => setTimeout(() => f({ timeRemaining: () => 6 }), 50));
+    ociosa = pedir(compilarEnOcio, { timeout: 50 });
   }
   function compilarEnOcio(plazo) {
     ociosa = 0;
     if (destruida) return;
-    // con la cámara en movimiento se espera: compilar ahora podría costar un cuadro
-    if (velocidad < 0.6) {
-      while (porCompilar.length && plazo.timeRemaining() > 6) {
-        const malla = porCompilar.shift();
-        renderer.compileAsync(malla, camara, escena).catch(() => {});
+    // con la página animada (la home lo está siempre) el navegador casi nunca da más de 1–2 ms
+    // libres: esperar un rato "holgado" dejaba todo en cola para siempre. Se usa un presupuesto
+    // propio; pedir la compilación es barato (el driver compila en paralelo, ver compileAsync), así
+    // que se hace también con la cámara en movimiento (si no, al scrollear nunca se compilaba y el
+    // pasillo siguiente compilaba todo de golpe al aparecer)
+    // con la página quieta (nadie scrollea) se avanza mucho más por vez; scrolleando, poco
+    const quieta = !window.__lenis?.isScrolling && Math.abs(scrollPagina.vel) < 0.5 && !corriendo;
+    const hasta = performance.now() + Math.max(quieta ? 24 : 4, plazo.timeRemaining());
+    while (porCompilar.length && performance.now() < hasta) {
+      const malla = porCompilar.shift();
+      compilarComoSeDibuja(malla).catch(() => {});
+    }
+    for (const t of porSubir) {
+      if (performance.now() >= hasta) break;
+      porSubir.delete(t);
+      try {
+        renderer.initTexture(t);
+      } catch {
+        /* imagen todavía no lista: se sube al dibujarla */
+      }
+    }
+    // armar un pasillo: por partes, unos pocos ms por vez (también mientras se scrollea: cada parte
+    // es corta). Antes era un bloque de 0,3–0,6 s que había que esperar a hacer con la página quieta,
+    // y si no llegaba a hacerse se armaba de golpe al entrar al pasillo (trabas de más de 1 s).
+    if (!porCompilar.length && !porSubir.size && porArmar.length) {
+      const z = porArmar[0];
+      if (z.plan) porArmar.shift();
+      else {
+        z.proceso ??= z.armarPorPartes();
+        const limite = performance.now() + (quieta ? 24 : PRESUPUESTO_ARMAR_MS);
+        let paso = z.proceso.next();
+        while (!paso.done && performance.now() < limite) paso = z.proceso.next();
+        if (paso.done) {
+          z.proceso = null;
+          porArmar.shift();
+          encolarMallas(z);
+        }
       }
     }
     pedirOcio();
   }
+  // todos los pasillos se arman y compilan ya, en orden y en ratos libres: la escena se crea bastante
+  // antes de que se llegue a la sección, así al entrar (y al pasar de un pasillo al otro) el relleno
+  // está hecho y los programas están listos
+  for (const z of zonas) precompilar(z.indice);
 
   function actualizarZonas() {
     const k = tramoEn(recorrido, actual).pasillo;
@@ -1347,6 +1610,7 @@ export function crearEscenaPasillo({ lienzo, trabajos, recorrido, tema = 'dark',
         const visible = Math.abs(z.indice - k) <= 1;
         for (const g of z.grupos) g.visible = visible;
         if (Math.abs(z.indice - k) <= 1) cargarZona(z.indice);
+        revisarLiberar(z, k);
       });
       precompilar(k + 2);
       const luz = LUZ[zonas[k]?.trabajo.id] ?? LUZ.laboratorio;
@@ -1392,7 +1656,10 @@ export function crearEscenaPasillo({ lienzo, trabajos, recorrido, tema = 'dark',
       const desde = i === 0 ? 0.45 : -ANCHO / 2;
       const hasta = p.cruce ? p.largo + ANCHO / 2 : p.largo - 1.4;
       if (Math.abs(ancho) <= W2 && largo >= desde && largo <= hasta) return true;
-      if (!p.cruce) return false;
+      // el último pasillo termina en la puerta: por el vano (sólo por su ancho) se puede seguir y
+      // cruzarla hasta la luz del otro lado. Antes el límite quedaba 1,4 m antes de la pared y la
+      // puerta se abría pero no se podía pasar.
+      if (!p.cruce) return largo > hasta && largo <= p.largo + DESPUES_DE_LA_PUERTA && Math.abs(ancho) <= ANCHO_VANO / 2 - 0.3;
       const cx = x - p.cruce[0];
       const cz = z - p.cruce[1];
       return Math.abs(cx * p.dir[0] + cz * p.dir[1]) <= W2 && Math.abs(cx * p.der[0] + cz * p.der[1]) <= W2;
@@ -1440,6 +1707,7 @@ export function crearEscenaPasillo({ lienzo, trabajos, recorrido, tema = 'dark',
   }
 
   let luz = 0;
+  let puertaCruzada = false;
   let velocidad = 0;
   const posPrevia = new THREE.Vector3();
   const posSombra = new THREE.Vector3(Infinity, 0, 0);
@@ -1563,6 +1831,12 @@ export function crearEscenaPasillo({ lienzo, trabajos, recorrido, tema = 'dark',
     const abrir = suavizar(sPuerta - 4.6, sPuerta - 1.3, actual);
     puerta?.abrir(abrir, t);
     luz = suavizar(sPuerta - 0.9, recorrido.largo - 0.15, actual);
+    // en el recorrido libre, cruzar la puerta termina el recorrido: la página sigue desde el final
+    // de la sección (como al llegar scrolleando)
+    if (libre && luz > 0.97 && !puertaCruzada) {
+      puertaCruzada = true;
+      alCruzarPuerta?.();
+    } else if (!libre) puertaCruzada = false;
     // zoom (botón derecho): se acerca el campo visual
     zoom += (zoomObjetivo - zoom) * (1 - Math.exp(-dt * 7));
     const fovBase = ancho < 760 ? 78 : 66;
@@ -1587,9 +1861,11 @@ export function crearEscenaPasillo({ lienzo, trabajos, recorrido, tema = 'dark',
       posSombra.copy(camara.position);
       qSombra.copy(camara.quaternion);
     }
+    // antes de dibujar: cambiar el tamaño del lienzo lo borra, y si se hacía después del dibujo ese
+    // cuadro se mostraba vacío (el "pantallazo negro" justo cuando los cuadros venían lentos)
+    ajustarResolucion(reloj.getDelta());
     if (composer && !rendimiento) composer.render(dt);
     else renderer.render(escena, camara);
-    ajustarResolucion(reloj.getDelta());
     proyectar();
     efectos.cuadro({ dt, velocidad });
     adelante.set(0, 0, -1).applyQuaternion(camara.quaternion);
@@ -1705,18 +1981,31 @@ export function crearEscenaPasillo({ lienzo, trabajos, recorrido, tema = 'dark',
       cabeceo = Math.max(-1.2, Math.min(1.2, cabeceo - dy));
     },
     // mirada con el puntero: x, y en [-1, 1]
-    mirar(x, y) {
-      giroMiradaObjetivo = -x * 0.22;
+    // `alcance`: giro máximo (rad); con el mouse es sutil, con el dedo se mira bien a los costados
+    mirar(x, y, alcance = 0.22) {
+      giroMiradaObjetivo = -x * alcance;
       inclinacionObjetivo = -y * 0.1;
     },
     fijarTema,
     fijarRendimiento,
     tamano,
     arrancar,
+    // Un cuadro completo con la sección todavía fuera de vista: compila los pases del
+    // postprocesado y del mapa de sombras y sube lo que falte a la GPU. Si no, eso pasaba en el
+    // primer cuadro real, al acercarse a la sección (~0,8 s trabado). Se llama en un momento quieto.
+    // Devuelve false si todavía no es momento: con pasillos sin armar o shaders compilándose, el
+    // cuadro los compilaría todos de golpe (una traba de varios segundos).
+    precalentar() {
+      if (corriendo || destruida) return true;
+      if (compilando > 0 || porArmar.length || porCompilar.length || porSubir.size) return false;
+      tic(performance.now());
+      return true;
+    },
     frenar,
     destruir() {
       destruida = true;
       clearTimeout(precarga);
+      for (const z of zonas) clearTimeout(z.temporizador);
       frenar();
       lienzo.removeEventListener('webglcontextlost', alPerderContexto);
       document.removeEventListener('visibilitychange', alCambiarVisibilidad);
@@ -1741,7 +2030,7 @@ export function crearEscenaPasillo({ lienzo, trabajos, recorrido, tema = 'dark',
         c.normal.dispose();
         c.brillante.dispose();
       }
-      for (const z of zonas) z.materiales.atlas.dispose();
+      for (const z of zonas) z.materiales?.atlas.dispose();
       entorno.dispose();
       efectos.destruir();
       composer?.dispose();

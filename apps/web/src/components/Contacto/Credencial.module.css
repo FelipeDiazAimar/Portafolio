@@ -122,6 +122,7 @@
 .foto img {
   display: block;
   width: 100%;
+  height: auto;
   margin-top: -56px;
   pointer-events: none;
 }
@@ -294,8 +295,15 @@
 }
 
 @media (max-width: 560px) {
+  /* teléfono: la credencial va de fondo y ocupa toda la sección (ver Contacto.module.css) */
   .zona {
-    min-height: 660px;
+    min-height: 0;
+    height: 100%;
+  }
+
+  /* quedaría debajo de los botones del panel */
+  .pista {
+    display: none;
   }
 }
 

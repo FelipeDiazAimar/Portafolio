@@ -93,7 +93,7 @@ function pastilla(ctx, x, y, ancho, alto, radio = alto / 2) {
 export function clavesDe(hito, maximo = 3) {
   const vistas = new Set();
   return dividirResaltado(hito.descripcion)
-    .filter((p) => p.resaltado && p.texto.length <= 26)
+    .filter((p) => p.resaltado && p.texto.length <= 32)
     .map((p) => p.texto.charAt(0).toUpperCase() + p.texto.slice(1))
     .filter((t) => (vistas.has(t.toLowerCase()) ? false : vistas.add(t.toLowerCase())))
     .slice(0, maximo);

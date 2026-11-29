@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import ListaLineas from '@/components/ListaLineas/ListaLineas.jsx';
 import useTema from '@/hooks/useTema.js';
 import InterruptorTema from './InterruptorTema.jsx';
+import InterruptorRendimiento from './InterruptorRendimiento.jsx';
 import { irASeccion } from '@/lib/teletransporte.js';
 import styles from './MenuMovil.module.css';
 
@@ -148,7 +149,11 @@ export default function MenuMovil({ enlaces }) {
             alElegir={alElegir}
           />
 
-          <InterruptorTema tema={tema} alAlternar={alternar} />
+          {/* abajo: rendimiento y tema (en pantallas anchas están en el header) */}
+          <div className={styles.controles}>
+            <InterruptorRendimiento />
+            <InterruptorTema tema={tema} alAlternar={alternar} />
+          </div>
         </div>
       </aside>
     </div>

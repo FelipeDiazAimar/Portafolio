@@ -17,6 +17,7 @@ export const TECNOLOGIAS = [
   { id: 'socketio', color: '#010101', nombre: 'Socket.IO', icono: 'SiSocketdotio', sigla: 'IO', href: 'https://socket.io' },
   { id: 'go', color: '#00ADD8', nombre: 'Go', icono: 'SiGo', sigla: 'Go', href: 'https://go.dev' },
   { id: 'python', color: '#3776AB', nombre: 'Python', icono: 'SiPython', sigla: 'Py', href: 'https://www.python.org' },
+  { id: 'c', color: '#A8B9CC', nombre: 'C', icono: 'SiC', sigla: 'C', href: 'https://en.cppreference.com/w/c' },
   { id: 'flask', color: '#3BABC3', nombre: 'Flask', icono: 'SiFlask', sigla: 'Fl', href: 'https://flask.palletsprojects.com' },
   { id: 'php', color: '#777BB4', nombre: 'PHP', icono: 'SiPhp', sigla: 'PHP', href: 'https://www.php.net' },
   { id: 'supabase', color: '#3FCF8E', nombre: 'Supabase', icono: 'SiSupabase', sigla: 'Sb', href: 'https://supabase.com' },

@@ -1,6 +1,7 @@
 import ProjectCard from '@/components/ProjectCard/ProjectCard.jsx';
 import { listarProyectos, resumenCifras } from '@/lib/proyectos.js';
 import styles from './page.module.css';
+import PaginaHidratada from '@/components/PaginaHidratada/PaginaHidratada.jsx';
 
 export default function ProyectosPage() {
   const proyectos = listarProyectos();
@@ -18,6 +19,7 @@ export default function ProyectosPage() {
           <ProjectCard key={proyecto.slug} proyecto={proyecto} />
         ))}
       </div>
+      <PaginaHidratada />
     </section>
   );
 }

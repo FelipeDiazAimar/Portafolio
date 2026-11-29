@@ -297,3 +297,15 @@
 .lineaAtras {
   z-index: -1;
 }
+
+/* Vertical (teléfono): las tarjetas suben por debajo del rótulo "Títulos 01/06" y del header. Un velo
+   arriba, entre las tarjetas y el texto, los deja leer sin tapar las tarjetas en el medio. */
+.escenario[data-modo='vertical']::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(10.5rem + env(safe-area-inset-top, 0px));
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(to bottom, var(--fondo-hondo, var(--color-bg)) 42%, color-mix(in srgb, var(--fondo-hondo, var(--color-bg)) 70%, transparent) 70%, transparent);
+}

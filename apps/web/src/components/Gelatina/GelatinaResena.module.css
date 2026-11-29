@@ -6,6 +6,12 @@
   align-items: center;
 }
 
+/* el texto va por encima de la línea de la sección (LineaSeccion, z 1): la línea pasa por detrás */
+.texto {
+  position: relative;
+  z-index: 2;
+}
+
 .kicker {
   font: 500 0.65rem ui-monospace, monospace;
   letter-spacing: 0.18em;
@@ -113,4 +119,18 @@
   .caja {
     height: clamp(280px, 62vw, 380px);
   }
+}
+
+/* Teléfono: la gelatina ocupa todo el ancho de la pantalla (sale del margen del pie, el mismo
+   clamp que .superior en PiePagina.module.css): así es más larga */
+@media (max-width: 640px) {
+  .caja {
+    margin-inline: calc(-1 * clamp(1.25rem, 8vw, 6rem));
+  }
+}
+
+.estadoPromedio {
+  margin: 1.2rem 0 0;
+  font-size: 0.78rem;
+  color: var(--contacto-tenue);
 }

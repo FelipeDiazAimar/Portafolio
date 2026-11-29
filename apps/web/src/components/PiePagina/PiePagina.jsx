@@ -190,7 +190,7 @@ export default function PiePagina() {
   );
 
   return (
-    <footer className={styles.envoltorio} ref={refPie}>
+    <footer id="pie" className={styles.envoltorio} ref={refPie}>
       <div className={styles.superior}>
         <GelatinaResena />
         <DatosContacto

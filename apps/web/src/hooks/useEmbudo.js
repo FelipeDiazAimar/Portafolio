@@ -12,7 +12,9 @@ const EMBUDO_ESPERA_MS = 220;
 // cuando otra parte de la página pidió no imantar (data-sin-iman en <html>).
 // `fraccionAngosta`: en pantallas angostas (celular) puede usarse una zona de atracción más grande,
 // porque las secciones son mucho más altas que la pantalla.
-export default function useEmbudo(refSeccion, { fraccionAngosta = EMBUDO_FRACCION } = {}) {
+// `objetivoY`: en vez del borde de arriba de la sección, una posición de scroll propia (px
+// absolutos de la página) a la que asentarse; devuelve null si ahora no hay que imantar.
+export default function useEmbudo(refSeccion, { fraccionAngosta = EMBUDO_FRACCION, objetivoY = null } = {}) {
   useEffect(() => {
     const seccion = refSeccion.current;
     if (!seccion) return undefined;
@@ -20,7 +22,12 @@ export default function useEmbudo(refSeccion, { fraccionAngosta = EMBUDO_FRACCIO
     let dedos = 0;
     const intentar = () => {
       if (dedos > 0 || document.documentElement.dataset.sinIman) return;
-      const distancia = seccion.getBoundingClientRect().top;
+      let distancia = seccion.getBoundingClientRect().top;
+      if (objetivoY) {
+        const destino = objetivoY();
+        if (destino === null) return;
+        distancia = destino - window.scrollY;
+      }
       const fraccion = window.innerWidth < 900 ? fraccionAngosta : EMBUDO_FRACCION;
       if (Math.abs(distancia) < 2 || Math.abs(distancia) > window.innerHeight * fraccion) return;
       window.scrollTo({ top: window.scrollY + distancia, behavior: 'smooth' });
@@ -44,5 +51,5 @@ export default function useEmbudo(refSeccion, { fraccionAngosta = EMBUDO_FRACCIO
       window.removeEventListener('touchend', alTocar);
       window.removeEventListener('touchcancel', alTocar);
     };
-  }, [refSeccion, fraccionAngosta]);
+  }, [refSeccion, fraccionAngosta, objetivoY]);
 }

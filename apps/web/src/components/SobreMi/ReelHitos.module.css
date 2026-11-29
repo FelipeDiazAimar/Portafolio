@@ -936,10 +936,35 @@
     translate: none;
   }
 
+  /* compacta: el dibujo chico a la izquierda y el texto a la derecha (antes la imagen iba a todo
+     el ancho y la nota tapaba media pantalla) */
   .notaCaja {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr;
+    column-gap: 0.85rem;
+    align-items: start;
+    padding: 0.75rem 0.85rem 0.8rem;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
     background: color-mix(in srgb, var(--color-bg) 94%, transparent);
+  }
+
+  .notaDibujo {
+    grid-row: span 2;
+    margin: 0;
+  }
+
+  .notaTitulo {
+    font-size: 0.95rem;
+  }
+
+  .notaTexto {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    overflow: hidden;
+    font-size: 0.8rem;
+    line-height: 1.4;
   }
 
   .volver {
@@ -948,16 +973,17 @@
 
   .contenedor {
     --paso: 60svh;
-    /* en celular la marquesina no sobresale de su sección: no hace falta cola */
-    --cola: 0svh;
+    /* (con cola, como en escritorio: es el comienzo del puente a Proyectos) */
     --respiro: 16svh;
   }
 
+  /* detrás de la cinta, como en escritorio: el primer renglón asoma por encima de la portada y el
+     resto se ve a los costados y entre una y otra */
   .titular {
     align-content: start;
-    padding: calc(5.25rem + env(safe-area-inset-top)) 0 0;
-    /* "Todo empezó" tiene que entrar entero en el ancho del teléfono */
-    font-size: 15.4vw;
+    padding: calc(27svh + env(safe-area-inset-top)) 0 0;
+    /* el renglón más largo (--letras) tiene que entrar entero en el ancho del teléfono */
+    font-size: min(15.4vw, calc(200vw / var(--letras, 11)));
   }
 
   .ficha {

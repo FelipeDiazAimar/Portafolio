@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { recorridoMaximo } from '@/lib/trazos.js';
 import styles from './BarraScroll.module.css';
 
 // Pista corta y centrada: el thumb tiene altura fija y recorre la pista.
@@ -22,8 +23,9 @@ function medir() {
       scroll: panel.scrollTop,
     };
   }
+  // (medida guardada: leer scrollHeight en cada cuadro forzaba un layout de toda la página)
   return {
-    alturaDocumento: document.documentElement.scrollHeight,
+    alturaDocumento: recorridoMaximo(window.innerHeight) + window.innerHeight,
     alturaVentana: window.innerHeight,
     scroll: window.scrollY,
   };

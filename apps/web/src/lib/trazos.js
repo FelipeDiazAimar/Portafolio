@@ -244,8 +244,27 @@ export function unirTrazos(a, b) {
 
 // La regla de la punta en todo el sitio: a la altura del 56 % de la pantalla (px de página); al
 // llegar al final de la página se adelanta, así la línea termina de dibujarse con el último scroll.
+// Recorrido máximo de la página. Se lee en cada cuadro (las líneas lo usan): leer `scrollHeight`
+// directamente obligaba al navegador a recalcular el layout de toda la página cuando algo había
+// cambiado en ese cuadro (10–20 ms por cuadro al scrollear). Lenis ya tiene la medida guardada; sin
+// Lenis se guarda acá y se actualiza cuando cambia el alto del contenido.
+let altoGuardado = 0;
+let observando = false;
+export function recorridoMaximo(vh) {
+  const lenis = window.__lenis;
+  if (lenis && Number.isFinite(lenis.limit)) return lenis.limit;
+  if (!observando) {
+    observando = true;
+    altoGuardado = document.documentElement.scrollHeight;
+    new ResizeObserver(() => {
+      altoGuardado = document.documentElement.scrollHeight;
+    }).observe(document.body);
+  }
+  return altoGuardado - vh;
+}
+
 export function puntaDePagina(y, vh) {
-  const maximo = document.documentElement.scrollHeight - vh;
+  const maximo = recorridoMaximo(vh);
   return y + vh * 0.56 + Math.min(1, Math.max(0, (y - (maximo - vh)) / vh)) * vh * 0.7;
 }
 

@@ -1,5 +1,8 @@
 .contenedor {
   position: relative;
+  /* por encima del retrato: en el teléfono la foto se mete debajo del texto, y el revelado del
+     esqueleto (que pinta el color del fondo) tapaba la mitad derecha de la bio */
+  z-index: 1;
   display: flex;
   align-items: center;
   width: min(90vw, 42rem);

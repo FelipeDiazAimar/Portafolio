@@ -26,6 +26,19 @@
   pointer-events: none;
 }
 
+/* Costura con Habilidades (arriba): la luz de la sección arrancaba en seco contra el negro de
+   Habilidades y se leía como una línea divisoria. Se funde desde el mismo negro. Va encima de la luz
+   y debajo de la línea del sitio y del contenido (que vienen después, con z ≥ 1). */
+.seccion::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: 30vh;
+  background: linear-gradient(to bottom, var(--contacto-fondo) 8%, color-mix(in srgb, var(--contacto-fondo) 55%, transparent) 45%, transparent);
+  pointer-events: none;
+}
+
 .luz {
   position: absolute;
   inset: -6%;
@@ -348,8 +361,79 @@
 }
 
 @media (max-width: 560px) {
+  /* teléfono: la credencial queda de fondo (como la foto en el hero), colgando arriba detrás del
+     panel, y el panel ocupa la pantalla con su contenido abajo: todo entra en una pantalla */
+  .seccion {
+    display: block;
+    min-height: 100svh;
+  }
+
+  .columnaCredencial {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    transition: opacity 0.5s ease, visibility 0s linear 0s;
+  }
+
+  /* de fondo: un poco apagada para que el texto de adelante se lea (en el hijo: la columna tiene la
+     animación de aparición, que escribe su opacidad) */
+  .columnaCredencial > * {
+    /* oscurecida, no transparente: con opacidad la línea del sitio se veía a través de la tarjeta y
+       parecía pasar por encima */
+    filter: brightness(0.5);
+  }
+
+  /* en el tema claro, oscurecerla la volvía gris y opaca: ahí va tal cual */
+  :global([data-theme='light']) .columnaCredencial > * {
+    filter: none;
+  }
+
+  /* los chips, opacos: la tarjeta pasa por detrás */
+  .chip {
+    background: color-mix(in srgb, var(--contacto-fondo) 88%, var(--contacto-texto));
+  }
+
+  /* con el mensaje de gracias, la tarjeta se va */
+  .seccion[data-gracias='true'] .columnaCredencial {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.5s ease, visibility 0s linear 0.5s;
+  }
+
+  .panel {
+    z-index: 2;
+    min-height: 100svh;
+    justify-content: flex-end;
+    padding: 0 1.25rem calc(1.25rem + env(safe-area-inset-bottom, 0px));
+    /* lo vacío del panel deja tocar (y arrastrar) la credencial de atrás */
+    pointer-events: none;
+  }
+
+  .panel > * {
+    pointer-events: auto;
+  }
+
+  .titulo {
+    margin-bottom: 0.6rem;
+    font-size: clamp(3rem, 15vw, 4rem);
+  }
+
+  .estado {
+    margin-bottom: 0.9rem;
+  }
+
+  .chips {
+    gap: 0.4rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .pista {
+    margin-bottom: 1rem;
+  }
+
   .slides {
     grid-template-columns: 1fr;
+    gap: 0.6rem;
   }
 }
 

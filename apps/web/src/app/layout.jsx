@@ -14,6 +14,7 @@ import Precarga from '@/components/Precarga/Precarga.jsx';
 import LineasScroll from '@/components/LineasScroll/LineasScroll.jsx';
 import EditorLinea from '@/components/EditorLinea/EditorLinea.jsx';
 import Revelador from '@/components/Revelar/Revelador.jsx';
+import PausaFueraDeVista from '@/components/PausaFueraDeVista/PausaFueraDeVista.jsx';
 import { ProveedorPortfolio } from '@/contexto/ProveedorPortfolio.jsx';
 import { SCRIPT_BIENVENIDA } from '@/lib/bienvenida.js';
 import '../styles/globals.css';
@@ -111,6 +112,7 @@ export default async function RootLayout({ children }) {
           <LineasScroll />
           <EditorLinea />
           <Revelador />
+          <PausaFueraDeVista />
         </ProveedorPortfolio>
       </body>
     </html>

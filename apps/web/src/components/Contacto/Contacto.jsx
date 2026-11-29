@@ -245,8 +245,8 @@ export default function Contacto() {
     const huecos = medirHuecosTitulo(document.getElementById('titulo-contacto'));
     const ancho = window.innerWidth;
     const alto = window.innerHeight;
-    // en pantallas angostas el título es chico y los rizos serían círculos enormes: se vuela en una sola curva
-    const porLetras = huecos ? crearRutaPorLetras({ inicio, ancho, alto, letras: huecos, rizos: ancho >= 700 }) : null;
+    // (con rizos también en el teléfono, como en escritorio: el avión da la vuelta entre las letras)
+    const porLetras = huecos ? crearRutaPorLetras({ inicio, ancho, alto, letras: huecos, rizos: true }) : null;
     const vueltas = Math.abs(velocidad) > 1.6 ? 2 : 1;
     const ruta = porLetras ?? crearRutaAvion({ inicio, ancho, alto, vueltas });
     const duracion = porLetras ? limitar(ruta.total * 1.5 * ruta.duracionRelativa, 3800, 5600) : vueltas === 2 ? 3800 : 3000;
@@ -449,7 +449,7 @@ export default function Contacto() {
 
   let indiceLetra = 0;
   return (
-    <section id="contacto" ref={refSeccion} className={styles.seccion} aria-labelledby="titulo-contacto">
+    <section id="contacto" ref={refSeccion} className={styles.seccion} data-gracias={gracias ? 'true' : 'false'} aria-labelledby="titulo-contacto">
       <FondoLuz ref={refFondo} />
       {/* la línea del sitio pasa por acá: entre el fondo de luz y el contenido */}
       <LineaSeccion />

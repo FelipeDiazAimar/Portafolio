@@ -14,12 +14,16 @@ export default function DatosContacto({ nombre }) {
       <div className={styles.marca} data-revelar="subir">
         {nombre}
         <span>Desarrollador Full Stack · San Francisco, Córdoba, Argentina</span>
+        {/* borde de luz que gira + interior con brillo que lo barre (ver .cv en el CSS) */}
         <a className={styles.cv} href="/CV-Felipe-Diaz-Aimar.pdf" download="CV-Felipe-Diaz-Aimar.pdf">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M12 4v11M7 11l5 5 5-5M5 20h14" />
-          </svg>
-          Descargar CV
-          <small>PDF</small>
+          <span className={styles.cvInterior}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path className={styles.cvFlecha} d="M12 4v11M7 11l5 5 5-5" />
+              <path d="M5 20h14" />
+            </svg>
+            <span className={styles.cvTexto}>Descargar CV</span>
+            <small>PDF</small>
+          </span>
         </a>
       </div>
       <ul className={styles.lista} data-revelar="grupo">
@@ -35,7 +39,14 @@ export default function DatosContacto({ nombre }) {
               >
                 <Icono className={styles.icono} aria-hidden="true" />
                 <small>{dato.etiqueta}</small>
-                <span className={styles.valor}>{texto(dato.id, dato.valor)}</span>
+                {/* el valor real, invisible, reserva el lugar: mientras se borra y se reescribe
+                    ("copiado ✓") el renglón no cambia de alto y no se mueve lo de abajo */}
+                <span className={styles.valor}>
+                  <span className={styles.reserva} aria-hidden="true">
+                    {dato.valor}
+                  </span>
+                  <span>{texto(dato.id, dato.valor)}</span>
+                </span>
                 <span className={styles.accion} aria-hidden="true">copiar</span>
               </button>
             </li>

@@ -13,6 +13,27 @@
   z-index: 8;
 }
 
+/* Pie de la sección: un fundido al negro de la página. Sólo se ve cuando el escenario (sticky) ya se
+   está yendo: si la luz blanca del final todavía no terminó de apagarse (la apaga la escena cuadro a
+   cuadro y un scroll rápido le gana), su borde quedaba como una línea blanca contra Títulos. */
+.seccion::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 5;
+  height: 45svh;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent, var(--fondo-hondo, var(--color-bg)) 70%);
+}
+
+/* teléfono: la marquesina de Proyectos no sobresale de su sección, así que el hueco quedaba vacío
+   (más de media pantalla de negro). El pasillo llega enseguida y entra fundiéndose desde arriba. */
+@media (max-width: 768px) {
+  .seccion {
+    margin-top: 4svh;
+  }
+}
+
 .escenario {
   position: sticky;
   top: 0;
@@ -20,6 +41,9 @@
   height: 100svh;
   overflow: hidden;
   background: var(--fondo-hondo, var(--color-bg));
+  /* con el dedo: el arrastre vertical scrollea la página y el horizontal mira a los costados (ver
+     Experiencia.jsx); en el recorrido libre, todos los gestos son del pasillo */
+  touch-action: pan-y;
   color: #f4f5f7;
 }
 
@@ -166,6 +190,40 @@
   line-height: 1.45;
 }
 
+/* saltos entre etapas: la tarjeta no recibe puntero (cabecera), estos botones sí */
+.saltos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  pointer-events: auto;
+}
+
+.saltos button {
+  padding: 0.32rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklab, var(--acento) 55%, transparent);
+  background: color-mix(in oklab, var(--color-bg) 60%, transparent);
+  color: var(--color-fg);
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.saltos button:hover {
+  background: color-mix(in oklab, var(--acento) 24%, transparent);
+}
+
+.saltos button:active {
+  transform: scale(0.96);
+}
+
+.saltos button:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 2px;
+}
+
 /* mientras se mira un objeto de cerca, la tarjeta del trabajo se va */
 .cabecera[data-enfocado='true'] .tarjeta {
   opacity: 0;
@@ -296,7 +354,13 @@
   display: grid;
   align-content: start;
   gap: 0.7rem;
-  scrollbar-width: thin;
+  /* como el resto del sitio (globals.css, paneles de Proyectos): sin barra nativa, que en el
+     portafolio la lleva BarraScroll; el cuerpo igual se desplaza con rueda, táctil y teclado */
+  scrollbar-width: none;
+}
+
+.detalleCuerpo::-webkit-scrollbar {
+  display: none;
 }
 
 .detalleCuerpo > * {
@@ -1323,5 +1387,42 @@ button.avisoMira {
   from {
     opacity: 0;
     transform: translateY(16px);
+  }
+}
+
+.escenario[data-libre='true'] {
+  touch-action: none;
+}
+
+/* Recorrido libre en el teléfono: la tarjeta del trabajo se oculta (tapaba la vista) y el minimapa
+   sube arriba a la izquierda, donde no pisa el joystick ni el botón de salir. */
+@media (max-width: 768px) {
+  /* La tarjeta semitransparente de arriba se encimaba con el cartel 3D del pasillo, que ya dice lo
+     mismo (etapa, puesto, lugar): en el teléfono queda sólo para lectores de pantalla. */
+  .tarjeta {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .saltos {
+    display: none;
+  }
+
+  .escenario[data-libre='true'] .cabecera {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .escenario[data-libre='true'] .radar {
+    top: calc(4.6rem + env(safe-area-inset-top));
+    bottom: auto;
+    left: 0.8rem;
   }
 }

@@ -51,7 +51,9 @@ export function configurarMarquesina(ancho, alto, total, tactilBajo = false) {
   const filas = Math.ceil(total / columnas) + 2 * lado;
   // Celular: la grilla se dibuja ya al tamaño con que se ve (sin scale de por medio): todas las medidas
   // en px se multiplican por `f`. En PC f = 1 y nada cambia.
-  const f = chico ? (ancho < 640 ? 0.5 : ancho < 1024 ? 0.75 : 1) : 1;
+  // (en el teléfono, 0,6 y no 0,5: con las tarjetas más chicas entraban ~19 en pantalla para 15
+  // proyectos y siempre se veían 4 o 5 repetidas a la vez)
+  const f = chico ? (ancho < 640 ? 0.6 : ancho < 1024 ? 0.75 : 1) : 1;
   const anchoCaja = columnas * ANCHO_TARJETA + (columnas - 1) * SEPARACION_TARJETAS;
   const altoFilas = filas * (ALTO_TARJETA + SEPARACION_TARJETAS);
   return {
@@ -89,13 +91,13 @@ export default function Proyectos() {
   const reducido = Boolean(useReducedMotion());
   const cifras = resumenCifras();
   const refSeccion = useRef(null);
-  const refNulo = useRef(null);
   // null hasta saberlo en el cliente: el alto del puente ya lo da el CSS desde el servidor (así un
   // ancla o la restauración del scroll caen en su lugar), y sólo se quita si resulta que no va
   const [puenteOn, setPuenteOn] = useState(null);
   useEffect(() => {
     const mq = window.matchMedia(CONSULTA_MOVIL);
-    const evaluar = () => setPuenteOn(!reducido && !mq.matches && hayWebGL());
+    // (también en el teléfono: sin el puente quedaba un hueco vacío entre Sobre mí y Proyectos)
+    const evaluar = () => setPuenteOn(!reducido && hayWebGL());
     evaluar();
     mq.addEventListener('change', evaluar);
     return () => mq.removeEventListener('change', evaluar);
@@ -282,7 +284,16 @@ export default function Proyectos() {
   }, [elegir]);
 
   // Embudo: al pasar por la sección, si el scroll se detiene cerca, la centra sola en pantalla.
-  useEmbudo(puenteOn ? refNulo : refPanel);
+  // Con el puente la sección es alta y el panel queda pegado arriba mientras el scroll arma la
+  // marquesina: el imán no puede llevar el borde de la sección arriba (rompería el puente), así que
+  // asienta en el final del puente, donde la marquesina ya está completa y el panel llena la pantalla.
+  const finDelPuente = useCallback(() => {
+    const seccion = refSeccion.current;
+    const panel = refPanel.current;
+    if (!seccion || !panel) return null;
+    return seccion.getBoundingClientRect().top + window.scrollY + seccion.offsetHeight - panel.offsetHeight;
+  }, []);
+  useEmbudo(puenteOn ? refSeccion : refPanel, puenteOn ? { objetivoY: finDelPuente } : undefined);
 
   // Entrada de la sección: del otro lado de la puerta de "Sobre mí" (o la primera vez que la
   // sección entra en pantalla por otro camino) no están las tarjetas sino un montón de conectores
@@ -625,6 +636,55 @@ export default function Proyectos() {
     };
   }, [activo, navegar]);
   const ocultas = useMemo(() => [activo, ...saliendo].filter(Boolean), [activo, saliendo]);
+
+  // Deep-link a la card de un proyecto: `/?p=<slug>#proyectos` abre esa VistaProyecto al
+  // montar (el href real de los links externos funciona aun sin JS) y los links dentro de la
+  // página disparan 'portafolio:abrir-proyecto' para abrirla sin recargar. Se usa `?p=` y no
+  // un sub-hash porque UrlPorScroll conserva el search al actualizar el #hash con el scroll.
+  useEffect(() => {
+    const valido = (slug) => proyectos.some((p) => p.slug === slug);
+    const deUrl = () => {
+      try {
+        return new URLSearchParams(window.location.search).get('p');
+      } catch {
+        return null;
+      }
+    };
+    const pedido = deUrl();
+    if (valido(pedido)) {
+      elegir(pedido);
+      // Sin #hash el navegador no baja solo: se lleva la sección a la vista.
+      if (!window.location.hash) refSeccion.current?.scrollIntoView();
+    }
+    const alPedir = (e) => {
+      const slug = e.detail?.slug;
+      if (!valido(slug)) return;
+      elegir(slug);
+      const suave = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      refSeccion.current?.scrollIntoView({ behavior: suave ? 'smooth' : 'auto', block: 'start' });
+    };
+    window.addEventListener('portafolio:abrir-proyecto', alPedir);
+    return () => window.removeEventListener('portafolio:abrir-proyecto', alPedir);
+  }, [proyectos, elegir]);
+
+  // La URL acompaña a la card abierta (para compartir y para el Volver del detalle), con
+  // replaceState: no agrega entradas al historial ni provoca saltos de scroll.
+  useEffect(() => {
+    try {
+      const url = new URL(window.location.href);
+      if (activo) {
+        if (url.searchParams.get('p') !== activo) {
+          url.searchParams.set('p', activo);
+          window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
+        }
+      } else if (url.searchParams.has('p')) {
+        url.searchParams.delete('p');
+        window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
+      }
+    } catch {
+      // Sin URL válida (p. ej. SSR): nada que sincronizar.
+    }
+  }, [activo]);
 
   return (
     <section ref={refSeccion} id="proyectos" className={styles.contenedor} data-puente={puenteOn === null ? undefined : String(puenteOn)} data-salto-al-final={puenteOn === false ? 'false' : 'true'} aria-labelledby="titulo-proyectos">

@@ -4,6 +4,7 @@
 // Repo: https://github.com/exteestudio/venom-button
 // Si vendoreás copia local en public/venom/index.html, el iframe la usa automáticamente.
 import styles from './page.module.css';
+import PaginaHidratada from '@/components/PaginaHidratada/PaginaHidratada.jsx';
 
 const REMOTA = 'https://exteestudio.github.io/venom-button/';
 const LOCAL = '/venom/index.html';
@@ -34,6 +35,7 @@ export default function VenomPage() {
         </small>
       </div>
       <iframe className={styles.marco} src={src} title="Venom button original exteestudio" allow="autoplay; fullscreen" />
+      <PaginaHidratada />
     </div>
   );
 }

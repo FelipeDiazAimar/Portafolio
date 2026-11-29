@@ -3,6 +3,7 @@ const corsMiddleware = require('./middlewares/cors');
 const errorHandler = require('./middlewares/errorHandler');
 const proyectosRoutes = require('./routes/proyectos.routes');
 const contactoRoutes = require('./routes/contacto.routes');
+const resenasRoutes = require('./routes/resenas.routes');
 
 const app = express();
 
@@ -15,6 +16,7 @@ app.get('/api/health', (req, res) => {
 
 app.use('/api/proyectos', proyectosRoutes);
 app.use('/api/contacto', contactoRoutes);
+app.use('/api/resenas', resenasRoutes);
 
 app.use(errorHandler);
 

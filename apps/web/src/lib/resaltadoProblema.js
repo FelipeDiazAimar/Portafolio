@@ -6,7 +6,7 @@ export const FRASES_CLAVE = {
   'mbrf-control': ['planillas', 'datalake'],
   neifert: ['WhatsApp e Instagram', 'sin catálogo propio', 'los leads se perdían'],
   'dario-martinez': ['presencia web', 'control de stock', 'papel y planillas'],
-  justphones: ['sin catálogo por modelo', 'sin códigos de descuento', 'sin saber cuánto ganaba'],
+  justphones: ['sin catálogo propio', 'sin códigos de descuento', 'sin saber cuánto ganaba'],
   algobonito: ['sin tienda propia', 'cobro online', 'a mano'],
   'calida-escencia': ['vender online', 'WhatsApp'],
   asistente: ['un lugar único', 'material confiable'],
@@ -14,6 +14,7 @@ export const FRASES_CLAVE = {
   'gestor-proyectos-sap': ['planillas sueltas', 'vista única'],
   bibliotech: ['encuentren libros', 'reserven salas de estudio'],
   movii: ['planificar rutas', 'el cliente siga su envío'],
+  'simulacion-paty': ['cuellos de botella', 'probar cambios en la planta real es caro', 'medirlo en un modelo'],
   'crm-inmobiliaria': ['registros separados', 'vista común'],
   portafolio: ['CV en PDF', 'recorrer'],
 };

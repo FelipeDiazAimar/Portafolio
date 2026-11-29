@@ -435,3 +435,17 @@ test('ruta por letras: en escritorio sigue habiendo rizos y la versión sin rizo
   assert.ok(rango(conRizos) > 4 * Math.PI, 'con rizos hace al menos dos vueltas completas');
   assert.ok(rango(sinRizos) < 1.6 * Math.PI, 'sin rizos no da vueltas');
 });
+
+// Celular con rizos (medido en 390 × 844): la manija termina a la derecha, abajo, y la "b" queda a
+// ~110 px del borde. Con el giro de salida fijo de 110 px no entraba y caía al rizo genérico, lejos
+// de las letras.
+test('ruta por letras en celular con rizos: entra y pasa por el hueco de la "o" y de la "b"', () => {
+  const letras = [
+    { x: 235, y: 418.4, radio: 6.73 },
+    { x: 113, y: 418.4, radio: 6.73 },
+  ];
+  const ruta = crearRutaPorLetras({ inicio: { x: 337, y: 791 }, ancho: 390, alto: 844, letras, rizos: true });
+  assert.ok(ruta, 'tiene que existir');
+  for (const letra of letras) assert.ok(distanciaMinima(ruta, letra) < 3, `cruza el hueco en (${letra.x}, ${letra.y})`);
+  for (let s = 0; s <= ruta.total; s += 2) assert.ok(ruta.enRuta(s).x > 0, 'no se sale por el borde izquierdo');
+});

@@ -17,7 +17,7 @@
 // El cuerpo va en una capa fija DETRÁS de todo el contenido: sólo se ve sobre el fondo de la página.
 // La llegada al pasillo y la salida (A y B) van además por encima mientras la escena entra o se va.
 import { useEffect, useRef } from 'react';
-import { alCuadro, movimientoReducido, scroll, limitar } from '@/lib/movimiento.js';
+import { alCuadro, altoVista, movimientoReducido, scroll, limitar } from '@/lib/movimiento.js';
 import { ralear, suavizar, aRuta, COLOR_LINEA, ENTRADA_TITULOS, grosorLinea, largoHasta, puntaDePagina, BAJADA_TITULOS, spline, tablaAvance, trazar } from '@/lib/trazos.js';
 import { EVENTO_PISO, registrarLineaFinal } from '@/lib/puente.js';
 import { aPagina, arribasSecciones, EVENTO_LINEA_EDITADA, puntosLinea } from '@/lib/lineaEditable.js';
@@ -81,19 +81,31 @@ function tramos(vw, vh) {
   const aMano = (tramo) => (propios[tramo] ?? []).map((q) => aPagina(q, arribas, vw, vh));
   // a mano sólo hasta el borde del pasillo: la línea termina en el borde de arriba de la sección
   // (bajando al centro) y la escena del pasillo la tapa al subir
-  const manoA = aMano('a').filter(([, y]) => y < e.top - vh * 0.15);
-  const bordeA = [[X(0.5), e.top - vh * 0.1], [X(0.5), e.top + 2]];
+  // Teléfono: entre Proyectos y el pasillo hay un hueco chico y el pie de Proyectos se funde a negro
+  // por encima de la línea (que va detrás de todo): la línea se cortaba en seco en ese borde y
+  // asomaba en el hueco como una "U" suelta. Ahí termina adentro de Proyectos, bajo el fundido.
+  const angosta = vw <= 768;
+  const finA = angosta ? p.bottom - vh * 0.08 : e.top - vh * 0.15;
+  const manoA = aMano('a').filter(([, y]) => y < finA);
+  const bordeA = angosta ? [[X(0.5), p.bottom - vh * 0.06]] : [[X(0.5), e.top - vh * 0.1], [X(0.5), e.top + 2]];
   // (sin los puntos que caen antes de donde baja la hélice de Títulos, ni los muy pegados entre sí:
   // dejan esquinas cerradas)
-  const manoC = ralear(aMano('c').filter(([, y]) => y > t.bottom + vh * 0.25), vh * 0.2);
+  let manoC = ralear(aMano('c').filter(([, y]) => y > t.bottom + vh * 0.25), vh * 0.2);
+  // Teléfono: en una columna, la gelatina de la reseña (un lienzo) queda en medio del camino y la
+  // línea le pasaba por encima. En el footer se la desvía por el margen derecho, rodeando la caja.
+  const gel = vw <= 640 ? caja('[class*="GelatinaResena_caja"]', y0) : null;
+  const desvioFooter = gel ? [[X(0.955), gel.top - vh * 0.08], [X(0.955), gel.bottom + vh * 0.06]] : null;
+  if (desvioFooter) manoC = [...manoC.filter(([, y]) => y < f.top), ...desvioFooter];
   return [
     {
       // A. de Proyectos al borde de arriba del pasillo
       // (a mano: redondeado y entra por el borde izquierdo — si arrancara en medio de la pantalla
       // aparecería de la nada)
       puntos: manoA.length
-        ? suavizar(ralear([[X(-0.06), manoA[0][1] - vh * 0.3], ...manoA, ...bordeA], vh * 0.12), { fijosFin: 2, vueltas: 4 })
-        : [[X(1.06), p.bottom - vh * 0.5], [X(0.26), p.bottom - vh * 0.1], [X(0.16), p.bottom + vh * 0.04], ...bordeA],
+        ? suavizar(ralear([[X(-0.06), manoA[0][1] - vh * 0.3], ...manoA, ...bordeA], vh * 0.12), { fijosFin: bordeA.length, vueltas: 4 })
+        : angosta
+          ? [[X(1.06), p.bottom - vh * 0.5], [X(0.3), p.bottom - vh * 0.3], [X(0.24), p.bottom - vh * 0.14], ...bordeA]
+          : [[X(1.06), p.bottom - vh * 0.5], [X(0.26), p.bottom - vh * 0.1], [X(0.16), p.bottom + vh * 0.04], ...bordeA],
       lazos: [],
     },
     {
@@ -121,10 +133,13 @@ function tramos(vw, vh) {
             [X(0.4), c.top + vh * 0.3],
             [X(0.33), c.top + vh * 0.82],
             // footer: la reseña por el margen izquierdo (la gelatina es un lienzo opaco), cruza por
-            // detrás de los datos, baja por el margen derecho y de ahí al punto final
-            [X(0.03), f.top + vh * 0.3],
-            [X(0.04), f.top + vh * 0.62],
-            [X(0.95), f.top + vh * 0.95],
+            // detrás de los datos, baja por el margen derecho y de ahí al punto final (en el teléfono,
+            // por el margen derecho rodeando la gelatina)
+            ...(desvioFooter ?? [
+              [X(0.03), f.top + vh * 0.3],
+              [X(0.04), f.top + vh * 0.62],
+              [X(0.95), f.top + vh * 0.95],
+            ]),
           ]),
         ...(manoC.length ? [] : [[X(0.9), fin[1] - vh * 0.02]]),
         fin,
@@ -204,7 +219,8 @@ export default function LineasScroll() {
 
     const cuadro = (_dt, s) => {
       const y = s.y;
-      const vh = window.innerHeight;
+      // (alto guardado: leer innerHeight en cada cuadro podía forzar un recálculo de estilos)
+      const vh = altoVista();
       const t = `translate(0 ${(-y).toFixed(1)})`;
       grupo.setAttribute('transform', t);
       grupoPunta.setAttribute('transform', t);

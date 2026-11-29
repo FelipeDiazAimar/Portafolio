@@ -67,11 +67,13 @@ export default function MapaUbicacion() {
     let puntos = [];
     let visible = true;
     let cuadro = 0;
-    const colores = { punto: '#7b8aa3', acento: '#1f6bff', celeste: '#38c6ff' };
+    const colores = { punto: '#f4f5f7', acento: '#1f6bff', celeste: '#38c6ff' };
 
     function leerColores() {
       const css = getComputedStyle(lienzo);
-      colores.punto = css.getPropertyValue('--contacto-tenue').trim() || colores.punto;
+      // el mapa en el color del texto: blanco en el tema oscuro, negro en el claro (con el gris tenue
+      // y 30 % de opacidad casi no se veía)
+      colores.punto = css.getPropertyValue('--contacto-texto').trim() || colores.punto;
       colores.acento = css.getPropertyValue('--contacto-acento').trim() || colores.acento;
       colores.celeste = css.getPropertyValue('--contacto-celeste').trim() || colores.celeste;
     }
@@ -107,10 +109,10 @@ export default function MapaUbicacion() {
         const cerca = Math.hypot(q.x - p.x, q.y - p.y);
         const luz = Math.max(0, 1 - Math.abs(q.fila - banda) / 0.07);
         const brillo = Math.max(luz, Math.max(0, 1 - cerca / 34) * 0.9);
-        ctx.globalAlpha = 0.3 + brillo * 0.7;
+        ctx.globalAlpha = 0.62 + brillo * 0.38;
         ctx.fillStyle = brillo > 0.05 ? colores.celeste : colores.punto;
         ctx.beginPath();
-        ctx.arc(q.x, q.y, 1.25 + brillo * 0.9, 0, Math.PI * 2);
+        ctx.arc(q.x, q.y, 1.4 + brillo * 0.9, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.globalAlpha = 1;

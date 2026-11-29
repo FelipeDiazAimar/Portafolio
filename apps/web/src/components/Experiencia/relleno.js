@@ -21,7 +21,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { ALTO, ANCHO, ANTESALA } from '@/lib/pasillo.js';
 import { AMBIENTES } from '@/data/pasilloAssets.js';
 import indice from '../../../public/pasillo/indice.json';
-import { CELDAS, crearAtlas, rectCelda } from './atlas.js';
+import { CELDAS, correrTodo, crearAtlasPorPartes, rectCelda } from './atlas.js';
 
 const W2 = ANCHO / 2;
 const TECHO = ALTO - 0.04;
@@ -130,10 +130,16 @@ function crearTexturasBase() {
 }
 
 // Materiales de un pasillo. `alta`: equipos con margen (el vidrio es algo más transparente).
-export function crearMaterialesPasillo(id, recursos, { alta = true } = {}) {
+export function crearMaterialesPasillo(id, recursos, opciones) {
+  return correrTodo(crearMaterialesPasilloPorPartes(id, recursos, opciones));
+}
+
+// Por partes (generador): el atlas de etiquetas se dibuja de a una celda (ver EscenaPasillo).
+export function* crearMaterialesPasilloPorPartes(id, recursos, { alta = true } = {}) {
   texturasBase ??= crearTexturasBase();
+  yield;
   const tex = AMBIENTES[id]?.texturas ?? AMBIENTES.laboratorio.texturas;
-  const atlas = crearAtlas(id);
+  const atlas = yield* crearAtlasPorPartes(id);
   return {
     estructura: recursos.materialPBR(tex.estante, { vertexColors: true }),
     carton: new THREE.MeshStandardMaterial({ vertexColors: true, map: texturasBase.carton, roughness: 0.92 }),
@@ -245,6 +251,11 @@ class Lote {
   }
 
   construir(materiales) {
+    return correrTodo(this.construirPorPartes(materiales));
+  }
+
+  // cede después de unir cada material (unir miles de piezas cuesta)
+  *construirPorPartes(materiales) {
     const grupo = new THREE.Group();
     for (const [mat, lista] of this.grupos) {
       const unida = mergeGeometries(lista, false);
@@ -254,6 +265,7 @@ class Lote {
       malla.castShadow = mat !== 'brillo' && mat !== 'etiqueta' && mat !== 'vidrio';
       malla.receiveShadow = mat !== 'brillo';
       grupo.add(malla);
+      yield;
     }
     this.grupos.clear();
     return grupo;
@@ -469,8 +481,8 @@ const DOC = {
     for (let i = 0; i < n && 0.011 * (i + 1) < hmax - 0.02; i++) S.caja(u + 0.15, y + i * 0.011, p, 0.21, 0.009, 0.297, r.de(['#f7f6f1', '#efeadb', '#f3f0e6']), { mat: 'papel', ry: r.entre(-0.1, 0.1) });
     return 0.32;
   },
-  cajaArchivo(S, u, y, p, hmax, { celda }) {
-    const h = Math.min(hmax - 0.02, 0.26);
+  cajaArchivo(S, u, y, p, hmax, { celda }, altoFijo = null) {
+    const h = Math.min(altoFijo ?? 0.26, hmax - 0.02);
     if (h < 0.18) return 0;
     S.caja(u + 0.06, y, p, 0.12, h, 0.33, '#b98d5a', { mat: 'carton', redondeo: 0.003 });
     S.etiqueta(u + 0.06, y + h * 0.4, p + 0.166, 0.09, h * 0.45, celda((k) => k % 4 === 3));
@@ -537,9 +549,9 @@ const FREE = {
     S.etiqueta(u + 0.05, y + 0.03, p + 0.046, 0.06, 0.05, celda((k) => k % 3 !== 2));
     return 0.12;
   },
-  cajaEnvio(S, u, y, p, hmax, { r, celda }) {
+  cajaEnvio(S, u, y, p, hmax, { r, celda }, altoFijo = null) {
     const w = r.entre(0.22, 0.38);
-    const h = Math.min(hmax - 0.02, r.entre(0.12, 0.24));
+    const h = Math.min(altoFijo ?? r.entre(0.12, 0.24), hmax - 0.02);
     if (h < 0.08) return 0;
     S.caja(u + w / 2, y, p, w, h, 0.28, '#c19a6b', { mat: 'carton', redondeo: 0.004, ry: r.entre(-0.08, 0.08) });
     S.caja(u + w / 2, y + h - 0.001, p, 0.05, 0.002, 0.285, '#d8c29a', { mat: 'plastico' });
@@ -738,9 +750,9 @@ const MB = {
     S.caja(u + 0.2, y + 0.26, p, 0.39, 0.035, 0.31, '#2f6fd8', { redondeo: 0.012 });
     return 0.42;
   },
-  cajaEtiquetada(S, u, y, p, hmax, { r, celda }) {
+  cajaEtiquetada(S, u, y, p, hmax, { r, celda }, altoFijo = null) {
     const w = r.entre(0.3, 0.42);
-    const h = Math.min(hmax - 0.02, r.entre(0.18, 0.3));
+    const h = Math.min(altoFijo ?? r.entre(0.18, 0.3), hmax - 0.02);
     if (h < 0.12) return 0;
     S.caja(u + w / 2, y, p, w, h, 0.36, '#b9915f', { mat: 'carton', redondeo: 0.004, ry: r.entre(-0.05, 0.05) });
     S.caja(u + w / 2, y + h - 0.001, p, w + 0.002, 0.002, 0.05, '#d9d2c3', { mat: 'plastico' });
@@ -1212,13 +1224,15 @@ function unidad(S, u0, u1, ctx, id) {
   }
 }
 
-function llenarTramo(S, u0, u1, ctx, id) {
+function* llenarTramo(S, u0, u1, ctx, id) {
   let u = u0;
   while (u1 - u > 0.35) {
     let ancho = ctx.r.entre(0.8, 1.3);
     if (u1 - u - ancho < 0.5) ancho = u1 - u;
     unidad(S, u, u + ancho, ctx, id);
     u += ancho;
+    // (cede después de cada módulo: ver rellenarPasilloPorPartes)
+    yield;
   }
 }
 
@@ -1258,11 +1272,22 @@ function cosaDePiso(S, u, ctx, id, cabe) {
     }
     S.etiqueta(u - 0.11, 0.2, p + 0.224, 0.08, 0.05, celda(), { rz: 0.08 });
   } else if (id === 'docencia') {
-    // cajas de archivo apiladas
-    for (let i = 0; i < 2; i++) DOC.cajaArchivo(S, u - 0.07, i * 0.27, p, 0.3, ctx);
+    // cajas de archivo apiladas: cada una apoya sobre la anterior (paso = altura real 0.26)
+    let y = 0;
+    for (let i = 0; i < 2; i++) {
+      DOC.cajaArchivo(S, u - 0.07, y, p, 0.3, ctx, 0.26);
+      y += 0.26;
+    }
     return u + mitad;
   } else if (id === 'freelance') {
-    for (let i = 0; i < 3; i++) FREE.cajaEnvio(S, u - 0.2, i * 0.25, p, 0.3, ctx);
+    // cajas de envío apiladas: la altura se sortea una vez por caja y se apila en forma
+    // acumulativa, así no quedan huecos ni se intersectan
+    let y = 0;
+    for (let i = 0; i < 3; i++) {
+      const h = Math.min(0.28, r.entre(0.12, 0.24));
+      FREE.cajaEnvio(S, u - 0.2, y, p, 0.3, ctx, h);
+      y += h;
+    }
     return u + mitad;
   } else if (id === 'tecnico') {
     const variante = r() * 3;
@@ -1281,10 +1306,16 @@ function cosaDePiso(S, u, ctx, id, cabe) {
       S.caja(u, 0.25, p + 0.191, 0.3, 0.26, 0.004, '#101317', { mat: 'espejo' });
     }
   } else {
-    // pallet con cajas
+    // pallet con cajas: la primera fila apoya sobre la tapa (0.13) y cada fila sobre la
+    // anterior (misma altura por fila, apilado acumulativo: sin huecos ni intersecciones)
     S.caja(u, 0, p, 0.8, 0.13, 0.55, '#b48a57', { mat: 'estructura' });
     const filas = 1 + Math.floor(r() * 3);
-    for (let f = 0; f < filas; f++) for (let c = 0; c < 2; c++) MB.cajaEtiquetada(S, u - 0.4 + c * 0.4, 0.13 + f * 0.28, p, 0.3, ctx);
+    let y = 0.13;
+    for (let f = 0; f < filas; f++) {
+      const h = Math.min(0.28, r.entre(0.18, 0.3));
+      for (let c = 0; c < 2; c++) MB.cajaEtiquetada(S, u - 0.4 + c * 0.4, y, p, 0.3, ctx, h);
+      y += h;
+    }
     return u + mitad;
   }
   return u + mitad;
@@ -1379,7 +1410,23 @@ function huecoDe(o) {
 // Relleno de un pasillo (en el marco del grupo del pasillo). `objetos`: [{ a, lado, modelo }].
 // `excluidos`: modelos reales que ya usa algún objeto con tooltip (no se repiten).
 // Devuelve { grupo, plan } — plan.colocaciones son los modelos reales a cargar.
-export function rellenarPasillo({ id, largo, vestibulo = 0, objetos, semilla, ultimo, materiales, excluidos = new Set() }) {
+// Copia de un plan que se puede consumir sin tocar el original: poblar los muebles saca objetos de
+// sus listas (y suma usos y reservas), así que para volver a cargar un pasillo liberado se parte
+// de una copia del plan recién armado y sale exactamente lo mismo.
+export function copiaDePlan(plan) {
+  const copiar = (v) => (Array.isArray(v) ? v.slice() : v instanceof Map ? new Map([...v].map(([k, x]) => [k, Array.isArray(x) ? x.slice() : x])) : v);
+  return Object.fromEntries(Object.entries(plan).map(([k, v]) => [k, copiar(v)]));
+}
+
+export function rellenarPasillo(opciones) {
+  return correrTodo(rellenarPasilloPorPartes(opciones));
+}
+
+// Por partes (generador): cede después de cada módulo de estantería, de cada objeto del piso y de
+// cada material al unir las geometrías. Armar un pasillo de un tirón costaba 0,3–0,6 s (más de 2 s en
+// un celular) y trababa el scroll; así se arma de a pocos milisegundos por cuadro. El resultado es
+// el mismo que rellenarPasillo (mismo azar, mismo orden).
+export function* rellenarPasilloPorPartes({ id, largo, vestibulo = 0, objetos, semilla, ultimo, materiales, excluidos = new Set() }) {
   const r = azar(semilla);
   const plan = crearPlan(id, r, excluidos);
   plan.objetos = objetos;
@@ -1401,14 +1448,15 @@ export function rellenarPasillo({ id, largo, vestibulo = 0, objetos, semilla, ul
     let u = vestibulo + 0.18;
     const fin = ultimo ? largo - ANTESALA : largo - 0.02;
     for (const h of huecos) {
-      if (h.u0 > u) llenarTramo(S, u, h.u0, ctx, id);
+      if (h.u0 > u) yield* llenarTramo(S, u, h.u0, ctx, id);
       // detrás del objeto, un fondo (que no se vea la pared); debajo, mueble bajo; arriba, estantes
       S.caja((h.u0 + h.u1) / 2, 0, 0.008, h.u1 - h.u0, h.yMax + 0.12, 0.012, ctx.t.fondo, { mat: 'estructura' });
       if (h.yMin >= 0.7) muebleBajo(S, h.u0, h.u1, h.yMin - 0.1, ctx);
       if (TECHO - h.yMax > 0.4) estanteria(S, h.u0, h.u1, h.yMax + 0.1, TECHO, ctx, 0.32);
       u = Math.max(u, h.u1);
+      yield;
     }
-    if (fin > u) llenarTramo(S, u, fin, ctx, id);
+    if (fin > u) yield* llenarTramo(S, u, fin, ctx, id);
     // piso, delante de los estantes
     const limite = ultimo ? largo - ANTESALA - 0.3 : largo - 0.4;
     let libreDesde = vestibulo + 0.6;
@@ -1421,12 +1469,14 @@ export function rellenarPasillo({ id, largo, vestibulo = 0, objetos, semilla, ul
       if (fin !== null) {
         libreDesde = fin + r.entre(0.3, 0.8);
         pu = libreDesde - 0.35;
+        yield;
       }
     }
   }
   techo(lote, ultimo ? largo - ANTESALA : largo, 0, ctx, id);
+  yield;
   lamparas(plan, 0, ultimo ? largo - ANTESALA : largo, [-1, 1], r);
-  return { grupo: lote.construir(materiales), plan };
+  return { grupo: yield* lote.construirPorPartes(materiales), plan };
 }
 
 // Relleno del cruce (marco del grupo del cruce): la pared cerrada del costado y lo bajo de la de enfrente.

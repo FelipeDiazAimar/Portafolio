@@ -26,6 +26,7 @@ import { cuandoInactivo, esEscritorio } from '@/lib/precarga.js';
 import { registrarReel } from '@/lib/puente.js';
 import LineaReel from './LineaReel.jsx';
 import { COLOR_LINEA } from '@/lib/trazos.js';
+import { altoVista } from '@/lib/movimiento.js';
 import styles from './ReelHitos.module.css';
 
 import { EsqueletoEscena } from '@/components/Esqueleto/Esqueleto.jsx';
@@ -1304,15 +1305,17 @@ export default function ReelHitos({ hitos, alFallar }) {
       irA(hitoDestino(faseDeProgreso(-m.caja.top / m.largo, N), refAsentado.current, N));
     };
     const programar = () => {
+      // la posición que ya tiene Lenis (sin leer el DOM): leer window.scrollY en cada evento de
+      // scroll forzaba un recálculo de estilos de toda la página
+      const y = window.__lenis?.animatedScroll ?? window.scrollY;
       // con la puerta cerrada el scroll no pasa de "Hoy" (ni con un envión largo)
       if (refPuertaCerrada.current() && !refTransicion.current && !estaCongelado()) {
         const m = medir();
         const tope = m ? m.arriba + m.largo : null;
-        if (tope !== null && window.scrollY > tope + 1 && window.scrollY < m.fin + window.innerHeight) {
+        if (tope !== null && y > tope + 1 && y < m.fin + altoVista()) {
           window.scrollTo({ top: tope, behavior: 'instant' });
         }
       }
-      const y = window.scrollY;
       const previo = ultimoY;
       if (y !== ultimoY) sentido = y > ultimoY ? 1 : -1;
       ultimoY = y;

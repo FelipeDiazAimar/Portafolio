@@ -174,13 +174,16 @@ export default function Bienvenida({ locale = 'es' }) {
   // ahí, así ni Lenis ni el scroll nativo llegan a mover lo de abajo.
   useEffect(() => {
     if (!visible) return undefined;
+    // En el teléfono se entra SÓLO con el botón: un deslizamiento sin querer (o para ver la portada)
+    // la salteaba. El gesto se sigue frenando, así la página de abajo no se mueve.
+    const soloBoton = window.matchMedia('(max-width: 768px), (pointer: coarse)').matches;
     const frenar = (evento) => {
       if (evento.cancelable) evento.preventDefault();
       evento.stopPropagation();
     };
     const rueda = (evento) => {
       frenar(evento);
-      if (evento.deltaY > 8) salir();
+      if (!soloBoton && evento.deltaY > 8) salir();
     };
     let inicioY = null;
     const toqueInicio = (evento) => {
@@ -189,7 +192,7 @@ export default function Bienvenida({ locale = 'es' }) {
     const toqueMueve = (evento) => {
       frenar(evento);
       const y = evento.touches[0]?.clientY;
-      if (inicioY !== null && y !== undefined && inicioY - y > 40) salir();
+      if (!soloBoton && inicioY !== null && y !== undefined && inicioY - y > 40) salir();
     };
     const tecla = (evento) => {
       // espacio / Enter sobre el botón o el link: que actúen ellos

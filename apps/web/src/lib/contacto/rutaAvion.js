@@ -222,8 +222,9 @@ function construirRutaPorLetras({ inicio, ancho, alto, letras, rizos }) {
   const xDerecha = ordenadas[0].x;
   const xIzquierda = ordenadas.at(-1).x;
   const radioGiro = Math.min(GIRO_ENTRADA_MAXIMO_PX, inicio.x - xDerecha - carreraMinima);
-  // con rizos la salida usa siempre el radio de siempre; sin rizos se achica para entrar en el lugar que haya
-  const radioSalida = rizos ? RADIO_SALIDA_PX : Math.min(RADIO_SALIDA_PX, Math.max(28, xIzquierda - 12 - carreraMinima));
+  // el giro de salida se achica para entrar en el lugar que haya a la izquierda de la última letra
+  // (en escritorio sobra y queda el de siempre; en el celular la "b" está a ~110 px del borde)
+  const radioSalida = Math.min(RADIO_SALIDA_PX, Math.max(28, xIzquierda - 12 - carreraMinima));
   const carrera = Math.min(110, xIzquierda - radioSalida - 12);
   const margenLateral = rizos ? radio + 10 : 20;
   const valido =

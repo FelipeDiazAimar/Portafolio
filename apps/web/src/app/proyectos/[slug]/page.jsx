@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import PaginaHidratada from '@/components/PaginaHidratada/PaginaHidratada.jsx';
 import { notFound } from 'next/navigation';
 import { listarProyectos, obtenerProyecto, tecnologiasDe } from '@/lib/proyectos.js';
 import styles from './page.module.css';
@@ -23,7 +24,7 @@ export default async function ProyectoDetallePage({ params }) {
 
   return (
     <article className={styles.detalle}>
-      <Link className={styles.volver} href="/proyectos">
+      <Link className={styles.volver} href={`/?p=${slug}#proyectos`}>
         ← Volver a proyectos
       </Link>
       <h1>{proyecto.titulo}</h1>
@@ -59,6 +60,7 @@ export default async function ProyectoDetallePage({ params }) {
           )}
         </ul>
       )}
+      <PaginaHidratada />
     </article>
   );
 }

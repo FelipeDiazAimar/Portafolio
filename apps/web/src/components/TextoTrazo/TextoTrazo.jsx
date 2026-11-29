@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { motion, useInView, useReducedMotion } from 'framer-motion';
-import { alCuadro } from '@/lib/movimiento.js';
+import { alCuadro, altoVista, arribaEnPagina } from '@/lib/movimiento.js';
 
 // Texto que se dibuja: primero el contorno se traza de punta a punta (stroke-dashoffset) y,
 // cuando el trazo va por los dos tercios, se rellena. Es la animación "StrokeFill": el trazo
@@ -87,10 +87,11 @@ export default function TextoTrazo({
     if (!svg || !texto) return undefined;
     const disparador = svg.closest('section') ?? svg;
     let ultimo = -1;
-    return alCuadro(() => {
-      const r = disparador.getBoundingClientRect();
-      const vh = window.innerHeight;
-      const p = Math.max(0, Math.min(1, (vh * 0.88 - r.top) / (vh * 0.72)));
+    // (posición guardada: medir en cada cuadro forzaba un recálculo de estilos de toda la página)
+    return alCuadro((_dt, s) => {
+      const top = arribaEnPagina(disparador) - s.y;
+      const vh = altoVista();
+      const p = Math.max(0, Math.min(1, (vh * 0.88 - top) / (vh * 0.72)));
       const q = Math.round(p * 1000) / 1000;
       if (q === ultimo) return;
       ultimo = q;

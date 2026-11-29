@@ -5,9 +5,17 @@
 // forma de la tinta (dónde empieza el trazo, cuánto mide una "x") de las métricas del mismo
 // tipo de letra en un canvas.
 export function medirHuecosTitulo(titulo) {
-  const nodo = titulo?.firstChild;
-  if (!nodo || nodo.nodeType !== Node.TEXT_NODE) return null;
-  const texto = nodo.data;
+  if (!titulo) return null;
+  // Las letras pueden estar repartidas en varios nodos de texto (TextoPartido arma un span por
+  // letra para la aparición): se recorren todos y se arma el texto completo con su nodo de origen.
+  // (Antes sólo se miraba el primer hijo y, con las letras en spans, no se medía nada: el avión no
+  // pasaba por las letras.)
+  const caracteres = [];
+  const caminante = document.createTreeWalker(titulo, NodeFilter.SHOW_TEXT);
+  for (let n = caminante.nextNode(); n; n = caminante.nextNode()) {
+    for (let k = 0; k < n.data.length; k += 1) caracteres.push({ nodo: n, offset: k, letra: n.data[k] });
+  }
+  const texto = caracteres.map((c) => c.letra).join('');
   const indiceB = texto.indexOf('b');
   const indiceO = texto.lastIndexOf('o');
   if (indiceB < 0 || indiceO < 0) return null;
@@ -25,8 +33,9 @@ export function medirHuecosTitulo(titulo) {
 
   // fraccionX: dónde cae el centro del hueco dentro de la tinta de la letra (0 = borde izquierdo).
   function medir(indice, fraccionX) {
-    rango.setStart(nodo, indice);
-    rango.setEnd(nodo, indice + 1);
+    const { nodo, offset } = caracteres[indice];
+    rango.setStart(nodo, offset);
+    rango.setEnd(nodo, offset + 1);
     const caja = rango.getBoundingClientRect();
     const tinta = ctx.measureText(texto[indice]);
     const izquierda = caja.left - tinta.actualBoundingBoxLeft;

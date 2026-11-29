@@ -5,7 +5,7 @@
     "titulo": "Quien repara y mejora",
     "resumen": "Siempre me fascinó todo lo que hacía beep.",
     "acento": "#f2a23c",
-    "descripcion": "Mi sueño fue ser la persona que **soluciona**: la que dedica su tiempo a **reparar, mejorar y proyectar sistemas** para hacer las cosas más fáciles. Desde el principio me gustó la tecnología y tuve una pasión por **cada cosa que hacía beep**.",
+    "descripcion": "Mi sueño fue dar **Soluciones**: reparar, mejorar y proyectar sistemas. Desde chico me apasiona **Cada porción de la tecnología**.",
     "imagen": "/hito1.jpg"
   },
   {
@@ -14,7 +14,7 @@
     "titulo": "Escolta e ingeniería",
     "resumen": "Del ISFA a la UTN.",
     "acento": "#4fa8f0",
-    "descripcion": "Terminé el secundario como **escolta de la bandera** en el Instituto San Francisco de Asís (**ISFA**), en San Francisco, Córdoba. Ese mismo año empecé **Ingeniería en Sistemas de Información** en la **UTN San Francisco**.",
+    "descripcion": "Terminé el secundario como **escolta de la bandera** en el **ISFA** de San Francisco, Córdoba. Ese año empecé **Ingeniería en Sistemas** en la **UTN**.",
     "imagen": "/hito2.jpeg",
     "foco": "75% 50%"
   },
@@ -24,7 +24,7 @@
     "titulo": "Inglés y adelanto de materias",
     "resumen": "Más libertad para empezar todo lo demás.",
     "acento": "#e0566b",
-    "descripcion": "A mediados de 2023, después de cursar inglés en el **EPI**, obtuve la certificación **First de Cambridge**, que rendí en la **Academia Argüello** de Córdoba. También **adelanté materias**, lo que me dejó **más libre** para empezar todas las cosas que quería hacer.",
+    "descripcion": "A mediados de 2023, tras el inglés en el **EPI**, logré el **First de Cambridge** en la **Academia Argüello**. También **adelanté materias** y quedé **más libre** para empezar todo lo demás.",
     "imagen": "/hito3.jpeg"
   },
   {
@@ -33,7 +33,7 @@
     "titulo": "Primeras experiencias",
     "resumen": "Laboratorio, docencia y freelance.",
     "acento": "#2fb574",
-    "descripcion": "Sentí la necesidad de ganar experiencia. Fui **ayudante de laboratorio** en la UTN, donde participé en la **reparación, instalación y desarme de equipos**. Fui **profesor de ingreso** de Programación: Python, C, **diagramas de flujo** y **lógica de procesos**. Empecé a hacer **trabajo freelance**: **JustPhones**, **Calidad Esencia**, **AlgoBonitoSV** y **AsistenteInteligente**.",
+    "descripcion": "Para ganar experiencia fui **ayudante de laboratorio** en UTN (**equipos**) y **profesor de ingreso** (**Python** y **C**). Arranqué como **freelance** con cuatro proyectos.",
     "imagen": "/hito4.jpeg",
     "video": "/videohito4.mp4",
     "credito": {
@@ -47,7 +47,7 @@
     "titulo": "Técnico y docente",
     "resumen": "Más de 90 alumnos y un taller.",
     "acento": "#8f73f5",
-    "descripcion": "Volví a ser **profesor de ingreso**, ahora con **más de 90 alumnos**. Me convertí en **técnico informático** en **Darío Martínez Computación**: reparé PCs, notebooks, impresoras, teléfonos, **hardware y software**. Salió la **web de Darío Martínez Computación**, y los fines de semana trabajé de **bartender y mozo** en boliches y eventos.",
+    "descripcion": "Volví como **profesor de ingreso** con **más de 90 alumnos**. Fui **técnico informático** en **Darío Martínez** (**hardware y software**, su web) y **bartender y mozo** los findes.",
     "imagen": "/hito5.jpeg",
     "video": "/videohito5.mp4"
   },
@@ -57,7 +57,7 @@
     "titulo": "Fullstack en MBRF",
     "resumen": "Trazabilidad industrial a escala.",
     "acento": "#3b7bff",
-    "descripcion": "Empecé en **MBRF**, en San Jorge, donde sigo como **desarrollador fullstack** en **sistemas de trazabilidad industrial** para las plantas del frigorífico y los centros de distribución de Argentina. Trabajo con **SAP**, aprendí **Kubernetes** y a **coordinar equipos**. En paralelo sigo con **Neifert Automotores** y **Darío Martínez Computación** como freelance, sumando a **compañeros de la facultad** para que también ganen experiencia, y curso el **4.º año** de la carrera.",
+    "descripcion": "Soy **desarrollador fullstack** en **MBRF** (**trazabilidad industrial** con **SAP**). Aprendí **Kubernetes**, a **coordinar equipos** y curso **4.º año** con freelance en paralelo.",
     "video": "/videohito6.mp4"
   },
   {

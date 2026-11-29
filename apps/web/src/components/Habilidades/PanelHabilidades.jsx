@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { alCuadro } from '@/lib/movimiento.js';
+import { alCuadro, altoVista } from '@/lib/movimiento.js';
 import { TECNOLOGIAS } from '@/data/tecnologias.js';
 import TextoTrazo from '@/components/TextoTrazo/TextoTrazo.jsx';
 import Buscador from './Buscador.jsx';
@@ -18,16 +18,30 @@ function Contador({ hasta }) {
     if (!nodo || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
     const seccion = nodo.closest('section') ?? nodo;
     let ultimo = -1;
-    return alCuadro(() => {
-      const r = seccion.getBoundingClientRect();
-      const vh = window.innerHeight;
-      const p = Math.max(0, Math.min(1, (vh * 0.85 - r.top) / (vh * 0.6)));
+    // la posición de la sección se guarda (y se vuelve a medir si cambia el alto de la página):
+    // medirla con getBoundingClientRect en cada cuadro, aun fuera de pantalla, forzaba un recálculo
+    // de estilos y layout de toda la página en cada cuadro del sitio
+    let arriba = 0;
+    const medir = () => {
+      arriba = seccion.getBoundingClientRect().top + window.scrollY;
+    };
+    medir();
+    const ro = new ResizeObserver(medir);
+    ro.observe(document.body);
+    const quitar = alCuadro((_dt, s) => {
+      const vh = altoVista();
+      const top = arriba - s.y;
+      const p = Math.max(0, Math.min(1, (vh * 0.85 - top) / (vh * 0.6)));
       const v = Math.round(hasta * (1 - Math.pow(1 - p, 3)));
       if (v !== ultimo) {
         ultimo = v;
         nodo.textContent = String(v);
       }
     });
+    return () => {
+      quitar();
+      ro.disconnect();
+    };
   }, [hasta]);
   return <span ref={ref}>{hasta}</span>;
 }

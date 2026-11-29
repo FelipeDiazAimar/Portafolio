@@ -1,5 +1,7 @@
 'use client';
 
+import { altoVista } from '@/lib/movimiento.js';
+import { cuandoEsteQuieta } from '@/lib/hidratacion.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { TRABAJOS } from '@/data/experiencia.js';
 import { armarRecorrido } from '@/lib/pasillo.js';
@@ -133,11 +135,15 @@ function Pasillo({ trabajos, alFallar }) {
     [trabajos],
   );
 
-  // escena + scroll (three se carga aparte, cuando la sección se monta)
+  // escena + scroll (three se carga aparte). Crear la escena bloquea el hilo ~1–2 s (y después se
+  // arman y compilan los pasillos): ya no se hace al montar la página, mientras se está en la
+  // portada, sino cuando la sección queda a pocas pantallas o la página terminó de cargar hace un rato
+  // (lo que pase primero). Así sigue lista antes de llegar.
   useEffect(() => {
     let cancelado = false;
     let limpiar = () => {};
-    import('./EscenaPasillo.js').then(({ crearEscenaPasillo }) => {
+    let iniciado = false;
+    const cargarEscena = () => import('./EscenaPasillo.js').then(({ crearEscenaPasillo }) => {
       if (cancelado) return;
       const seccion = refSeccion.current;
       const escenario = refEscenario.current;
@@ -151,6 +157,8 @@ function Pasillo({ trabajos, alFallar }) {
           tema: document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark',
           alPerder: alFallar,
           alSoltar: () => setFoco(null),
+          // recorrido libre: al cruzar la puerta del final se sale y la página sigue desde ahí
+          alCruzarPuerta: () => refSalirLibre.current?.(),
           // al mirar un objeto la cámara va frente a él: la página acompaña (sin animación)
           alIrA: (s) => window.scrollTo(0, refPosicionDeScroll.current(s)),
           alCuadro: ({ proyecciones, s, pasillo, mezcla, foco: enFoco, camara, luz }) => {
@@ -224,14 +232,35 @@ function Pasillo({ trabajos, alFallar }) {
       }
       refEscena.current = escena;
       setEscenaLista(true);
+      // el primer cuadro (compila el postprocesado) se hace en otro momento quieto, no al llegar
+      // (si todavía se están preparando los pasillos, se reintenta en el próximo momento quieto)
+      let cancelarQuieta = () => {};
+      const intentarPrecalentar = () => {
+        cancelarQuieta = cuandoEsteQuieta(() => {
+          if (!escena.precalentar()) intentarPrecalentar();
+        }, { quietudMs: 1200 });
+      };
+      intentarPrecalentar();
+      const cancelarPrecalentar = () => cancelarQuieta();
       const alRendimiento = (e) => escena.fijarRendimiento(Boolean(e.detail));
       window.addEventListener('portafolio:rendimiento', alRendimiento);
 
-      const medir = () => escena.tamano(escenario.clientWidth, escenario.clientHeight);
-      const avance = () => {
+      // posición y alto de la sección guardados (se actualizan al cambiar el tamaño de la página):
+      // medirla con getBoundingClientRect en cada evento de scroll forzaba un recálculo de estilos
+      // y layout de toda la página
+      let caja = { arriba: 0, alto: 0 };
+      const medirSeccion = () => {
         const r = seccion.getBoundingClientRect();
-        const recorrible = r.height - window.innerHeight;
-        const u = recorrible > 0 ? Math.min(1, Math.max(0, -r.top / recorrible)) : 0;
+        caja = { arriba: r.top + window.scrollY, alto: r.height };
+      };
+      const medir = () => {
+        medirSeccion();
+        escena.tamano(escenario.clientWidth, escenario.clientHeight);
+      };
+      const avance = () => {
+        const y = window.__lenis?.animatedScroll ?? window.scrollY;
+        const recorrible = caja.alto - altoVista();
+        const u = recorrible > 0 ? Math.min(1, Math.max(0, (y - caja.arriba) / recorrible)) : 0;
         return u * recorrido.largo;
       };
       medir();
@@ -242,6 +271,8 @@ function Pasillo({ trabajos, alFallar }) {
         alScroll();
       });
       observadorTam.observe(escenario);
+      // si cambia el alto de la página (algo de arriba cargó), la sección se movió: se vuelve a medir
+      observadorTam.observe(document.body);
       window.addEventListener('scroll', alScroll, { passive: true });
 
       // sólo dibuja mientras la sección está a la vista
@@ -258,7 +289,20 @@ function Pasillo({ trabajos, alFallar }) {
       const sobreInterfaz = (e) => e.target.closest?.('button, a, [data-panel], [role="tooltip"]');
       let arrastre = null;
       let resaltado = -1;
+      // con el dedo (recorrido con scroll): un arrastre de costado mira hacia ese lado; al soltar,
+      // la vista vuelve al frente. El arrastre vertical sigue scrolleando la página (touch-action: pan-y)
+      let miradaDedo = null;
       const alMover = (e) => {
+        if (miradaDedo && miradaDedo.id === e.pointerId && !refLibre.current) {
+          const dx = e.clientX - miradaDedo.x;
+          const dy = e.clientY - miradaDedo.y;
+          if (!miradaDedo.activa && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.2) miradaDedo.activa = true;
+          if (miradaDedo.activa) {
+            const ancho = escenario.clientWidth || 1;
+            escena.mirar(Math.max(-1, Math.min(1, dx / (ancho * 0.42))), 0, 0.7);
+          }
+          return;
+        }
         if (refLibre.current && arrastre && arrastre.id === e.pointerId) {
           escena.girarMirada((e.clientX - arrastre.x) * 0.0042, (e.clientY - arrastre.y) * 0.0042);
           arrastre.x = e.clientX;
@@ -292,6 +336,7 @@ function Pasillo({ trabajos, alFallar }) {
           return;
         }
         inicioToque = sobreInterfaz(e) ? null : { x: e.clientX, y: e.clientY };
+        if (!refLibre.current && e.pointerType === 'touch' && inicioToque) miradaDedo = { id: e.pointerId, x: e.clientX, y: e.clientY, activa: false };
         if (refLibre.current && inicioToque && e.pointerType !== 'mouse' && !e.target.closest?.('[data-joystick]')) arrastre = { id: e.pointerId, x: e.clientX, y: e.clientY };
         // recorrido libre con mouse: un clic vuelve a tomar el puntero si se había soltado
         if (refLibre.current && e.pointerType === 'mouse' && e.button === 0 && !sobreInterfaz(e) && document.pointerLockElement !== escenario) escenario.requestPointerLock?.();
@@ -299,6 +344,10 @@ function Pasillo({ trabajos, alFallar }) {
       const alSoltarArrastre = (e) => {
         if (e.button === 2) escena.acercar(false);
         if (arrastre?.id === e.pointerId) arrastre = null;
+        if (miradaDedo?.id === e.pointerId) {
+          if (miradaDedo.activa) escena.mirar(0, 0);
+          miradaDedo = null;
+        }
       };
       const sinMenu = (e) => e.preventDefault();
       // rueda en modo libre: empuja hacia adelante / atrás
@@ -343,12 +392,26 @@ function Pasillo({ trabajos, alFallar }) {
         window.removeEventListener('pointercancel', alSoltarArrastre);
         escenario.removeEventListener('wheel', alRueda);
         escenario.removeEventListener('contextmenu', sinMenu);
+        cancelarPrecalentar();
         escena.destruir();
         refEscena.current = null;
       };
     });
+    const cerca = new IntersectionObserver(([e]) => e.isIntersecting && empezar(), { rootMargin: '400% 0px' });
+    const empezar = () => {
+      if (iniciado || cancelado) return;
+      iniciado = true;
+      cerca.disconnect();
+      cancelarQuieta();
+      cargarEscena();
+    };
+    // o en el primer momento en que la página ya cargó y está quieta (sin trabar a quien scrollea)
+    const cancelarQuieta = cuandoEsteQuieta(empezar);
+    if (refSeccion.current) cerca.observe(refSeccion.current);
     return () => {
       cancelado = true;
+      cerca.disconnect();
+      cancelarQuieta();
       limpiar();
     };
   }, [trabajos, recorrido, alFallar]);
@@ -463,6 +526,8 @@ function Pasillo({ trabajos, alFallar }) {
     window.__lenis?.start?.();
     setLibre(false);
   }, [posicionDeScroll]);
+  const refSalirLibre = useRef(salirLibre);
+  refSalirLibre.current = salirLibre;
 
   useEffect(() => {
     if (!libre) return undefined;
@@ -557,6 +622,44 @@ function Pasillo({ trabajos, alFallar }) {
     window.scrollTo({ top, behavior: 'smooth' });
   };
 
+  // Saltos entre etapas (botones de la tarjeta y teclas RePág/AvPág): reutilizan irATrabajo,
+  // así que no rompen el scroll-driven ni el modo reducido (la versión plana no los usa).
+  const irAEtapa = (paso) => {
+    irATrabajo((refActual.current + paso + trabajos.length) % trabajos.length);
+  };
+  // "Saltar recorrido": va directo al final del último pasillo, donde la luz llena la pantalla.
+  const irAlFinal = () => {
+    if (refLibre.current) salirLibre();
+    window.scrollTo({ top: posicionDeScroll(recorrido.largo), behavior: 'smooth' });
+  };
+  const refIrAEtapa = useRef(irAEtapa);
+  refIrAEtapa.current = irAEtapa;
+
+  // Mientras un DetalleObjeto está abierto, la barra propia del sitio se esconde (BarraScroll la
+  // oculta con este atributo) para que no haya doble barra. Se limpia al cerrar y al desmontar.
+  useEffect(() => {
+    const html = document.documentElement;
+    if (foco === null) html.removeAttribute('data-objeto-abierto');
+    else html.dataset.objetoAbierto = 'true';
+    return () => html.removeAttribute('data-objeto-abierto');
+  }, [foco]);
+
+  // RePág / AvPág saltan a la etapa anterior / siguiente. Sólo en el recorrido con scroll (sin
+  // objeto abierto ni modo libre), con la sección a la vista y fuera de campos de texto.
+  useEffect(() => {
+    if (libre || foco !== null) return undefined;
+    const alTecla = (e) => {
+      if (e.key !== 'PageUp' && e.key !== 'PageDown') return;
+      if (e.target.closest?.('input, textarea, select, [contenteditable]')) return;
+      const r = refSeccion.current?.getBoundingClientRect();
+      if (!r || r.bottom <= 0 || r.top >= window.innerHeight) return;
+      e.preventDefault();
+      refIrAEtapa.current(e.key === 'PageDown' ? 1 : -1);
+    };
+    document.addEventListener('keydown', alTecla);
+    return () => document.removeEventListener('keydown', alTecla);
+  }, [libre, foco]);
+
   const trabajo = trabajos[actual];
 
   return (
@@ -567,7 +670,7 @@ function Pasillo({ trabajos, alFallar }) {
       style={{ height: `calc(100svh + ${Math.round(recorrido.largo * SVH_POR_METRO)}svh)` }}
       aria-labelledby="titulo-experiencia"
     >
-      <div ref={refEscenario} className={styles.escenario}>
+      <div ref={refEscenario} className={styles.escenario} data-libre={libre ? 'true' : 'false'}>
         <canvas ref={refLienzo} className={styles.lienzo} aria-hidden="true" />
         <EsqueletoEscena visible={!escenaLista} etiqueta="Cargando la experiencia" />
         <div className={styles.vineta} aria-hidden="true" />
@@ -648,6 +751,17 @@ function Pasillo({ trabajos, alFallar }) {
             <h3 className={styles.puesto}>{trabajo.puesto}</h3>
             <p className={styles.lugar}>{trabajo.lugar}</p>
             <p className={styles.resumen}>{trabajo.resumen}</p>
+            <div className={styles.saltos} role="group" aria-label="Saltar entre etapas del recorrido">
+              <button type="button" onClick={() => irAEtapa(-1)} title="Etapa anterior (RePág)">
+                ← Anterior
+              </button>
+              <button type="button" onClick={() => irAEtapa(1)} title="Etapa siguiente (AvPág)">
+                Siguiente →
+              </button>
+              <button type="button" onClick={irAlFinal} title="Saltar al final del recorrido">
+                Final ⤓
+              </button>
+            </div>
           </div>
         </header>
 

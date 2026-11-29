@@ -145,14 +145,17 @@ export default function Credencial() {
       firmaPintada = null; // cambiar el tamaño del lienzo lo borra
       const rect = zona.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      alto = Math.max(rect.height, 600);
+      // teléfono: la credencial va de fondo, detrás del panel (ver Contacto.module.css)
+      const telefono = window.innerWidth <= 560;
+      alto = Math.max(rect.height, telefono ? 360 : 600);
       ancho = rect.width;
       origenX = rect.left;
       placaY = window.innerWidth >= ANCHO_PARA_HEADER ? PLACA_Y_ANCHO : PLACA_Y_ANGOSTO;
-      const largoCinta = Math.min(96, Math.max(70, alto * 0.1));
+      const largoCinta = Math.min(96, Math.max(telefono ? 46 : 70, alto * 0.1));
       // La credencial se achica en pantallas angostas o bajas para que entre colgando.
       const lugar = (alto - placaY - ARGOLLA_DY - largoCinta * 1.3 - 36) / (ALTO - HOYO);
-      escala = Math.max(0.55, Math.min(escalaPara(window.innerWidth), lugar));
+      // (en el teléfono va de fondo, colgando arriba: un poco más chica que en escritorio)
+      escala = telefono ? Math.min(0.62, Math.max(0.4, lugar)) : Math.max(0.55, Math.min(escalaPara(window.innerWidth), lugar));
       // El lienzo cubre TODA la sección (no sólo la columna): la cinta se puede estirar hasta
       // donde llegue el puntero.
       const anchoLienzo = window.innerWidth;
@@ -380,7 +383,10 @@ export default function Credencial() {
             </div>
             <div className={styles.foto}>
               {/* eslint-disable-next-line @next/next/no-img-element -- PNG sin fondo recortado a mano */}
-              <ImagenCarga src="/retrato.png" alt="Felipe Díaz Aimar" draggable={false} />
+              {/* versión de 900 px (se ve a ~290 px; alcanza para pantallas 3×): el PNG original pesa 4 MB.
+                  Sin loading="lazy": dentro de la tarjeta 3D la imagen sin cargar mide 1 px y el
+                  navegador nunca la daba por visible (no se cargaba). Ancho y alto reservan su lugar. */}
+              <ImagenCarga src="/retrato-credencial.webp" alt="Felipe Díaz Aimar" draggable={false} decoding="async" width={900} height={1200} />
             </div>
             <div className={styles.nombre}>
               Felipe Díaz

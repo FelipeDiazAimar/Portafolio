@@ -11,7 +11,7 @@ const BASE = '/pasillo';
 
 // `medidaDe(id)`: medidas reales [ancho, alto, fondo] (m) según Poly Haven, para corregir modelos
 // que vienen exportados en otra escala (p. ej. steel_frame_shelves_01 viene ×10).
-export function crearRecursos(renderer, medidaDe = () => null) {
+export function crearRecursos(renderer, medidaDe = () => null, { antesDeTexturas = null } = {}) {
   const cargador = new GLTFLoader();
   cargador.setMeshoptDecoder(MeshoptDecoder);
   const texturas = new THREE.TextureLoader();
@@ -81,20 +81,37 @@ export function crearRecursos(renderer, medidaDe = () => null) {
     return copia;
   }
 
+  // Las texturas de pisos, paredes y estantes se decodifican fuera del hilo principal
+  // (createImageBitmap): con <img>, el navegador las decodificaba al subirlas a la GPU, en el hilo
+  // principal, y varias juntas trababan la página ~0,7 s. Misma orientación que TextureLoader
+  // (volteada en el bitmap, sin flipY) y sin premultiplicar ni convertir colores (normales y ARM son
+  // datos, no color).
+  const bitmaps = typeof createImageBitmap === 'function' ? new THREE.ImageBitmapLoader() : null;
+  bitmaps?.setOptions({ imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
   function cargarTextura(url, color) {
     return new Promise((resolver) => {
-      texturas.load(
-        url,
-        (t) => {
-          t.wrapS = THREE.RepeatWrapping;
-          t.wrapT = THREE.RepeatWrapping;
-          t.anisotropy = anisotropia;
-          if (color) t.colorSpace = THREE.SRGBColorSpace;
-          resolver(t);
-        },
-        undefined,
-        () => resolver(null),
-      );
+      const listo = (t) => {
+        t.wrapS = THREE.RepeatWrapping;
+        t.wrapT = THREE.RepeatWrapping;
+        t.anisotropy = anisotropia;
+        if (color) t.colorSpace = THREE.SRGBColorSpace;
+        resolver(t);
+      };
+      if (bitmaps) {
+        bitmaps.load(
+          url,
+          (imagen) => {
+            const t = new THREE.Texture(imagen);
+            t.flipY = false;
+            t.needsUpdate = true;
+            listo(t);
+          },
+          undefined,
+          () => resolver(null),
+        );
+        return;
+      }
+      texturas.load(url, listo, undefined, () => resolver(null));
     });
   }
 
@@ -109,33 +126,74 @@ export function crearRecursos(renderer, medidaDe = () => null) {
   }
 
   // Material PBR que se completa cuando llegan las texturas (mientras, color liso).
+  // Con las texturas el material pasa a otra variante de shader. `antesDeTexturas(prueba, material)`
+  // (opcional) compila esa variante con una copia antes de aplicarlas: si no, el primer cuadro que
+  // lo dibuja la compila de forma sincrónica y traba la página.
   function materialPBR(id, { color = '#9a9a9a', vertexColors = false, escalaNormal = 1, rugosidad = 1, metal = 1 } = {}) {
     const material = new THREE.MeshStandardMaterial({ color, vertexColors, roughness: 0.8, metalness: 0 });
-    juego(id).then(({ map, normalMap, arm }) => {
+    juego(id).then(async ({ map, normalMap, arm }) => {
       if (destruido) return;
-      if (map) {
-        material.map = map;
-        material.color.set(vertexColors ? '#ffffff' : '#ffffff');
+      const aplicar = (m) => {
+        if (map) {
+          m.map = map;
+          m.color.set('#ffffff');
+        }
+        if (normalMap) {
+          m.normalMap = normalMap;
+          m.normalScale.set(escalaNormal, escalaNormal);
+        }
+        if (arm) {
+          m.aoMap = arm;
+          m.roughnessMap = arm;
+          m.metalnessMap = arm;
+          m.roughness = rugosidad;
+          m.metalness = metal;
+        }
+        m.needsUpdate = true;
+      };
+      if (antesDeTexturas) {
+        // la copia lleva el mismo shader inyectado (construcción) y no se libera: así su programa
+        // queda en la caché para el material real
+        const prueba = material.clone();
+        prueba.onBeforeCompile = material.onBeforeCompile;
+        prueba.customProgramCacheKey = material.customProgramCacheKey;
+        aplicar(prueba);
+        await Promise.resolve(antesDeTexturas(prueba, material)).catch(() => {});
+        if (destruido) return;
       }
-      if (normalMap) {
-        material.normalMap = normalMap;
-        material.normalScale.set(escalaNormal, escalaNormal);
-      }
-      if (arm) {
-        material.aoMap = arm;
-        material.roughnessMap = arm;
-        material.metalnessMap = arm;
-        material.roughness = rugosidad;
-        material.metalness = metal;
-      }
-      material.needsUpdate = true;
+      aplicar(material);
     });
     return material;
+  }
+
+  // Libera un modelo de la memoria (GPU y caché): la próxima vez se vuelve a pedir (sale de la caché
+  // HTTP). Las imágenes de GLTFLoader son ImageBitmap, que el recolector no libera solo.
+  function liberarModelo(raiz) {
+    raiz.traverse((o) => {
+      if (!o.isMesh) return;
+      o.geometry.dispose();
+      for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+        for (const clave in m) {
+          const t = m[clave];
+          if (!t?.isTexture) continue;
+          t.dispose();
+          if (typeof ImageBitmap !== 'undefined' && t.image instanceof ImageBitmap) t.image.close();
+        }
+        m.dispose();
+      }
+    });
+  }
+  function olvidar(id) {
+    const pendiente = modelos.get(id);
+    if (!pendiente) return;
+    modelos.delete(id);
+    pendiente.then(liberarModelo).catch(() => {});
   }
 
   return {
     instancia,
     plantilla: modelo,
+    olvidar,
     precargar: (ids) => Promise.all(ids.map((id) => modelo(id).catch(() => null))),
     materialPBR,
     destruir() {

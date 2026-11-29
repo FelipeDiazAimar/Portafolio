@@ -11,7 +11,7 @@
 // Dos capas con el mismo camino: la de atrás (debajo del lienzo de las tarjetas) y la de adelante
 // (encima), recortada a los tramos en que la hélice pasa por delante.
 import { useEffect, useRef } from 'react';
-import { alCuadro, movimientoReducido } from '@/lib/movimiento.js';
+import { alCuadro, movimientoReducido, altoVista, arribaPegado, scroll } from '@/lib/movimiento.js';
 import { aRuta, bezier, COLOR_LINEA, ENTRADA_TITULOS, grosorLinea, largoHasta, SALIDA_TITULOS, BAJADA_TITULOS, tablaAvance, trazar, unirTrazos } from '@/lib/trazos.js';
 import styles from './Titulos.module.css';
 
@@ -98,8 +98,10 @@ export default function LineaTitulos({ refEscena, total }) {
       const estado = refEscena.current?.estado?.();
       const posicion = Math.max(0, Math.min(total - 1, estado?.posicion ?? 0));
       const corrimiento = posicion * lambda;
-      const arriba = escenario.getBoundingClientRect().top;
-      const objetivoY = window.innerHeight * PUNTA_Y - arriba;
+      // el escenario es sticky: su borde en la pantalla sale de medidas guardadas y del scroll del
+      // cuadro (medirlo en cada cuadro forzaba un recálculo de estilos de toda la página)
+      const arriba = arribaPegado(escenario, escenario.parentElement, scroll.y);
+      const objetivoY = altoVista() * PUNTA_Y - arriba;
       const lE = largoHasta(entrada, tablaE, objetivoY);
       let largo = lE;
       if (lE >= entrada.largo - 0.5) {
@@ -127,12 +129,11 @@ export default function LineaTitulos({ refEscena, total }) {
       pintar();
     });
     ro.observe(escenario);
+    // (corre en cada cuadro del ticker: escuchar también el scroll sólo la repetía)
     const quitar = alCuadro(pintar);
-    window.addEventListener('scroll', pintar, { passive: true });
     return () => {
       ro.disconnect();
       quitar();
-      window.removeEventListener('scroll', pintar);
     };
   }, [refEscena, total]);
 

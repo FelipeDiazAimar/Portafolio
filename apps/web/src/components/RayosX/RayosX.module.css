@@ -110,12 +110,16 @@
   color: #10204a;
 }
 
-/* En celular la cruz va abajo a la derecha (el pulgar llega, y no tapa el menú). */
+/* En celular la cruz va abajo a la izquierda (el pulgar llega, no tapa el menú ni la barra de scroll,
+   y a la derecha la tapaba el indicador de Next en desarrollo). Un poco más grande para el dedo. */
 @media (max-width: 768px) {
   .volver {
     top: auto;
     bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
-    right: 1rem;
+    left: 1rem;
+    right: auto;
+    width: 46px;
+    height: 46px;
   }
 }
 

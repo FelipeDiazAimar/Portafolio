@@ -1,7 +1,7 @@
 // Categorías de las tecnologías (para filtrar el xilófono de Habilidades). Cada tecnología del
 // catálogo (data/tecnologias.js) va en exactamente una categoría.
 export const CATEGORIAS = [
-  { id: 'lenguajes', nombre: 'Lenguajes', tecnologias: ['typescript', 'javascript', 'python', 'go', 'php', 'css'] },
+  { id: 'lenguajes', nombre: 'Lenguajes', tecnologias: ['typescript', 'javascript', 'python', 'c', 'go', 'php', 'css'] },
   {
     id: 'frontend',
     nombre: 'Frontend',

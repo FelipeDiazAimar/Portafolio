@@ -38,6 +38,13 @@
   pointer-events: none;
 }
 
+/* Con un objeto del pasillo abierto (Experiencia pone data-objeto-abierto en <html>): la tarjeta
+   ya tiene su propio desplazamiento y la barra de la página queda tapada por ella. */
+:global(html[data-objeto-abierto='true']) .pista {
+  opacity: 0;
+  pointer-events: none;
+}
+
 .thumb {
   width: 100%;
   background: var(--color-fg);

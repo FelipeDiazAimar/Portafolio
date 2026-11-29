@@ -37,6 +37,9 @@ import { AyudaFBO } from './fbo.js';
 import { Fluido } from './fluido.js';
 import { armarGeometria, crearBarra, crearGeometriaEsferas, escribirHelice } from './helice.js';
 import { PasadaEscarcha } from './pasadas.js';
+
+// cuánto más cerca arranca la hélice en una pantalla vertical (teléfono)
+const ZOOM_EXTRA_VERTICAL = 1.4;
 import { barraBajoRayo, centroDeBarra, crearEspacio, frenteDeBarra } from './picking.js';
 import { barraFrag, barraVert, fondoAuroraFrag, fondoFrag, fondoVert } from './shaders.js';
 import { densidadPixeles } from '@/lib/rendimiento.js';
@@ -471,7 +474,7 @@ export class Xilofono {
     const g = XILOFONO.grupo;
     const p = this.posicionGrupo;
     const lerp = (a, b) => a + (b - a) * e;
-    this.grupo.rotation.set(lerp((g.rotXGrados * Math.PI) / 180, 1.0), 0, lerp((g.rotZGrados * Math.PI) / 180, 0));
+    this.grupo.rotation.set(lerp((g.rotXGrados * Math.PI) / 180, 1.0), 0, lerp((this.rotZGrados ?? g.rotZGrados) * (Math.PI / 180), 0));
     this.grupo.scale.setScalar(lerp(g.escala, p.escalaArbol));
     this.grupo.position.x = lerp(p.helice.x, p.arbol.x);
     this.grupo.position.y = lerp(p.helice.y, p.arbol.y);
@@ -746,8 +749,11 @@ export class Xilofono {
 
   // el zoom de partida: la hélice arranca un poco más cerca; el árbol (un disco que entra justo
   // en el alto), con el encuadre entero
+  // En el teléfono vertical la hélice se veía chica y lejos: arranca más cerca (el árbol no, que ya
+  // ocupa todo el ancho).
   zoomBase() {
-    return this.modoArbol ? 1 : XILOFONO.zoomInicial;
+    if (this.modoArbol) return 1;
+    return XILOFONO.zoomInicial * (this.camara?.aspect < 1 ? ZOOM_EXTRA_VERTICAL : 1);
   }
 
   zoomRelativo(factor, x, y) {
@@ -841,14 +847,18 @@ export class Xilofono {
   /* ------------------------------- ciclo ------------------------------- */
   redimensionar(ancho, alto) {
     if (ancho === this.tamano.ancho && alto === this.tamano.alto) return;
+    // si la vista estaba en el zoom de partida, lo sigue (cambia al pasar a vertical u horizontal)
+    const enBase = Math.abs(this.vista.zoomObjetivo - this.zoomBase()) < 0.001;
     this.tamano = { ancho, alto };
     this.renderer.setSize(ancho, alto, false);
     this.compositor.setSize(ancho, alto, false);
     this.renderer.getDrawingBufferSize(this.uniforms.u_resolucion.value);
     this.camara.aspect = ancho / alto;
+    if (enBase) this.vista.zoom = this.vista.zoomObjetivo = this.zoomBase();
     this.uniformsFondo.u_aspecto.value = this.camara.aspect;
     // en pantallas angostas la hélice no entra a lo ancho: se aleja la cámara
-    this.distanciaBase = this.camara.aspect < 1 ? 5 / Math.max(0.55, this.camara.aspect) : 5;
+    // (en un teléfono vertical, ~0,46, el tope en 0,55 dejaba la hélice cortada a los costados)
+    this.distanciaBase = this.camara.aspect < 1 ? 5 / Math.max(0.4, this.camara.aspect) : 5;
     this.camara.position.z = this.distanciaBase / this.vista.zoom;
     // en pantallas anchas la hélice va a la derecha, para dejar el título libre
     const ancha = this.camara.aspect > 1.2;
@@ -857,7 +867,14 @@ export class Xilofono {
     // el árbol es un disco: entra en el alto, así que se achica en pantallas bajas o angostas
     this.posicionGrupo.arbol.x = ancha ? Math.min(1.2, (this.camara.aspect - 1.2) * 3) : 0;
     this.posicionGrupo.arbol.y = ancha ? -0.1 : this.camara.aspect < 1 ? -0.9 : -0.3;
-    this.posicionGrupo.escalaArbol = ancha ? 0.28 : this.camara.aspect < 1 ? 0.22 : 0.26;
+    this.posicionGrupo.escalaArbol = ancha ? 0.28 : this.camara.aspect < 1 ? 0.3 : 0.26;
+    // pantalla vertical (teléfono): la hélice casi vertical y centrada; inclinada 30° cruzaba la
+    // pantalla en diagonal y se salía por los costados
+    this.rotZGrados = this.camara.aspect < 1 ? 10 : XILOFONO.grupo.rotZGrados;
+    if (this.camara.aspect < 1) {
+      this.posicionGrupo.helice.y = -0.6;
+      this.posicionGrupo.arbol.y = -0.75;
+    }
     this.camara.updateProjectionMatrix();
     this.lugarFoco = null;
   }

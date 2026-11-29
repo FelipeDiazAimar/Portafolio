@@ -7,6 +7,16 @@ import styles from './Experiencia.module.css';
 
 import { ImagenCarga } from '@/components/Esqueleto/Esqueleto.jsx';
 const proyectoPorSlug = (slug) => (slug ? (proyectos.find((p) => p.slug === slug) ?? null) : null);
+// Link a la card del proyecto en la principal: abre su VistaProyecto (`?p=<slug>` la abre
+// al montar; ver Proyectos.jsx). El href es real para lectores y sin JS; en la página, el
+// clic la abre sin recargar mediante el evento 'portafolio:abrir-proyecto'.
+const hrefProyecto = (slug) => `/?p=${slug}#proyectos`;
+const abrirEnPrincipal = (evento, slug) => {
+  if (typeof document !== 'undefined' && document.getElementById('proyectos')) {
+    evento.preventDefault();
+    window.dispatchEvent(new CustomEvent('portafolio:abrir-proyecto', { detail: { slug } }));
+  }
+};
 
 const ESTADOS = { produccion: 'En producción', demo: 'Demo', desarrollo: 'En desarrollo' };
 const TIPOS = { laboral: 'Laboral', cliente: 'Cliente', personal: 'Propio', academico: 'Académico' };
@@ -174,7 +184,7 @@ export default function DetalleObjeto({ objeto, trabajo, etapa, etapas, hermanos
             <ul className={styles.detalleOtros}>
               {otrosProyectos.map((p) => (
                 <li key={p.slug}>
-                  <a href={`/proyectos/${p.slug}`}>
+                  <a href={hrefProyecto(p.slug)} onClick={(e) => abrirEnPrincipal(e, p.slug)}>
                     {p.imagenes?.logo ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <ImagenCarga src={p.imagenes.logo} alt="" />
@@ -210,7 +220,7 @@ export default function DetalleObjeto({ objeto, trabajo, etapa, etapas, hermanos
       <footer className={styles.detallePie}>
         <div className={styles.detalleAcciones}>
           {proyecto ? (
-            <a className={styles.detalleCta} href={`/proyectos/${proyecto.slug}`}>
+            <a className={styles.detalleCta} href={hrefProyecto(proyecto.slug)} onClick={(e) => abrirEnPrincipal(e, proyecto.slug)}>
               Ver el caso completo
               <Flecha d="M5 12h14M13 6l6 6-6 6" />
             </a>

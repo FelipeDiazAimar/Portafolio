@@ -16,6 +16,8 @@ const ANCHO_RETRATO = 1792;
 const ALTO_RETRATO = 2390;
 // Mismo valor que en NombreAscii: la foto aparece al irse la portada de Bienvenida (src/lib/bienvenida.js).
 const DEMORA_INICIO_MS = 350;
+// Lo que tarda la foto en apagarse al pasar al fondo de esqueletos (.apagado: 0,35 s + 1,2 s).
+const APAGADO_MS = 1600;
 // Cuántas alturas de pantalla de scroll tarda el retrato en apagarse del todo.
 const ALTURAS_PARA_DESVANECER = 0.85;
 
@@ -29,6 +31,18 @@ export default function RetratoAscii({ rayosX = false, alDispararRayosX }) {
   const [visible, setVisible] = useState(false);
   const [tactil, setTactil] = useState(false);
   useEffect(() => setTactil(esTactil()), []);
+  // El revelado sigue montado mientras la foto se apaga: si se desmontaba enseguida, lo revelado
+  // desaparecía y la foto volvía a verse ENTERA durante el fundido. Va dentro del marco, así que se
+  // apaga junto con la foto; recién después se suelta (libera su memoria de video).
+  const [revelarVivo, setRevelarVivo] = useState(!rayosX);
+  useEffect(() => {
+    if (!rayosX) {
+      setRevelarVivo(true);
+      return undefined;
+    }
+    const t = setTimeout(() => setRevelarVivo(false), APAGADO_MS);
+    return () => clearTimeout(t);
+  }, [rayosX]);
 
   useEffect(() => {
     const demora = prefiereMovimientoReducido() ? 0 : DEMORA_INICIO_MS;
@@ -70,7 +84,7 @@ export default function RetratoAscii({ rayosX = false, alDispararRayosX }) {
       {/* Hover: debajo del cursor aparece el esqueleto (rayos X). */}
       {/* Táctil: capa que deja pintar con el dedo (la foto) y mover el fondo de esqueletos */}
       {tactil && visible && seccionActiva === 'inicio' && !prefiereMovimientoReducido() && <ZonaTactil modo={rayosX ? 'fondo' : 'foto'} refMarco={refMarco} />}
-      {visible && <RevelarEsqueleto refMarco={refMarco} activo={!rayosX && seccionActiva === 'inicio'} alDisparar={alDispararRayosX} />}
+      {visible && <RevelarEsqueleto refMarco={refMarco} activo={revelarVivo && seccionActiva === 'inicio'} alDisparar={alDispararRayosX} />}
     </div>
   );
 }

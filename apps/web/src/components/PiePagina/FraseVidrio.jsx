@@ -4,8 +4,9 @@
 // luce: mouse o trackpad, pantalla ancha, sin reducir movimiento (tema claro u oscuro). En cualquier
 // otro caso no hace nada y queda el texto CSS de siempre. Three se baja recién cuando la frase
 // está cerca de entrar en pantalla.
+import { altoVista, cajaEnPagina, scroll } from '@/lib/movimiento.js';
 import { useEffect, useRef } from 'react';
-import { prefiereMovimientoReducido, tieneHoverFino } from '@/lib/entrada.js';
+import { prefiereMovimientoReducido } from '@/lib/entrada.js';
 import styles from './CierreFooter.module.css';
 
 const MARGEN_EM = 0.32; // aire alrededor de la tinta para la inclinación, el bisel y la lente
@@ -15,9 +16,12 @@ const APARICION = { masa: 1, tension: 280, friccion: 28 };
 // termina con la frase entera a la vista (al final de la página). Lo comparten el texto CSS y el 3D.
 export function avanceCierre(el) {
   if (!el) return 1;
-  const r = el.getBoundingClientRect();
-  const vh = window.innerHeight;
-  return Math.max(0, Math.min(1, ((vh - r.top) / Math.max(1, r.height)) * 0.92));
+  // medidas guardadas y el scroll del cuadro (se llama en cada cuadro: medir con
+  // getBoundingClientRect forzaba un recálculo de estilos y layout de toda la página)
+  const caja = cajaEnPagina(el);
+  const top = caja.y - scroll.y;
+  const vh = altoVista();
+  return Math.max(0, Math.min(1, ((vh - top) / Math.max(1, caja.alto)) * 0.92));
 }
 
 // Resorte amortiguado de un valor; integración semi-implícita con paso acotado.
@@ -48,8 +52,9 @@ export default function FraseVidrio({ hostRef, fraseRef, onEstado }) {
     const frase = fraseRef.current;
     const contenedor = lienzoRef.current;
     if (!host || !frase || !contenedor) return undefined;
-    if (prefiereMovimientoReducido() || !tieneHoverFino()) return undefined;
-    if (!window.matchMedia('(min-width: 1024px)').matches) return undefined;
+    // también en teléfonos (antes sólo con mouse y pantalla ancha, y en el celular quedaba el texto
+    // plano): la inclinación con el puntero simplemente no se usa con el dedo
+    if (prefiereMovimientoReducido()) return undefined;
 
     let vivo = true;
     let escena = null;
@@ -121,8 +126,7 @@ export default function FraseVidrio({ hostRef, fraseRef, onEstado }) {
 
       const rect = () => (rectLienzo ??= contenedor.getBoundingClientRect());
 
-      const alMover = (e) => {
-        if (e.pointerType === 'touch') return;
+      const aplicar = (e) => {
         const r = rect();
         const dentro = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
         if (!dentro) {
@@ -141,20 +145,38 @@ export default function FraseVidrio({ hostRef, fraseRef, onEstado }) {
         objetivoMascara = { x: e.clientX - r.left, y: e.clientY - r.top };
         mascara ??= { ...objetivoMascara };
       };
+      const alMover = (e) => {
+        if (e.pointerType !== 'touch') aplicar(e);
+      };
+      // En el teléfono no hay hover: tocar la frase hace el mismo efecto y se suelta solo al rato
+      let soltarToque = 0;
+      const alTocar = (e) => {
+        if (e.pointerType !== 'touch') return;
+        aplicar(e);
+        clearTimeout(soltarToque);
+        soltarToque = setTimeout(alSalir, 1800);
+      };
       const alSalir = () => {
         hover.meta = 0;
         inclX.meta = 0;
         inclY.meta = 0;
       };
+      // al levantar el dedo el navegador dispara pointerleave: con el toque se suelta por temporizador
+      const alSalirPuntero = (e) => {
+        if (e.pointerType !== 'touch') alSalir();
+      };
       const invalidarRect = () => {
         rectLienzo = null;
       };
       window.addEventListener('pointermove', alMover, { passive: true });
-      document.documentElement.addEventListener('pointerleave', alSalir);
+      window.addEventListener('pointerdown', alTocar, { passive: true });
+      document.documentElement.addEventListener('pointerleave', alSalirPuntero);
       window.addEventListener('scroll', invalidarRect, { passive: true });
       limpiezas.push(() => {
         window.removeEventListener('pointermove', alMover);
-        document.documentElement.removeEventListener('pointerleave', alSalir);
+        window.removeEventListener('pointerdown', alTocar);
+        clearTimeout(soltarToque);
+        document.documentElement.removeEventListener('pointerleave', alSalirPuntero);
         window.removeEventListener('scroll', invalidarRect);
       });
 

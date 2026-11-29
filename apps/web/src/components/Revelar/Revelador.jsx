@@ -23,6 +23,7 @@ import { useEffect } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { alCuadro, movimientoReducido } from '@/lib/movimiento.js';
+import { alHidratarPagina } from '@/lib/hidratacion.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -139,66 +140,104 @@ function armar(el) {
 
 export default function Revelador() {
   useEffect(() => {
-    if (movimientoReducido()) {
-      document.documentElement.classList.add('rv-quieto');
-      return () => document.documentElement.classList.remove('rv-quieto');
-    }
-    const vivos = new Map(); // elemento → animaciones
-    let olas = []; // los [data-ola] (los arma escanear)
-    let espera = 0;
-
-    const escanear = () => {
-      espera = 0;
-      let cambios = false;
-      vivos.forEach((anims, el) => {
-        if (!el.isConnected) {
-          anims.forEach((a) => {
-            a.scrollTrigger?.kill();
-            a.kill();
-          });
-          vivos.delete(el);
-          cambios = true;
-        }
-      });
-      document.querySelectorAll('[data-revelar], [data-parallax]').forEach((el) => {
-        if (vivos.has(el)) return;
-        vivos.set(el, armar(el));
-        cambios = true;
-      });
-      olas = [...document.querySelectorAll('[data-ola]')];
-      if (cambios) ScrollTrigger.refresh();
-    };
-    const pedir = () => {
-      if (!espera) espera = window.setTimeout(escanear, 120);
-    };
-    escanear();
-    const mo = new MutationObserver(pedir);
-    mo.observe(document.body, { childList: true, subtree: true });
-
-    // "wave" por velocidad: se escribe sólo en los [data-ola] (en <html> recalcularía los
-    // estilos de toda la página en cada cuadro)
-    let ultimo = 0;
-    const quitar = alCuadro((_dt, s) => {
-      const ola = Math.max(-1, Math.min(1, s.vel / 60));
-      const redondeado = Math.round(ola * 200) / 200;
-      if (redondeado !== ultimo) {
-        ultimo = redondeado;
-        for (const el of olas) el.style.setProperty('--ola', String(redondeado));
-      }
+    // espera a que la página termine de hidratarse: si marcaba los elementos antes (clase rv,
+    // estilos iniciales), React encontraba atributos que el servidor no mandó (ver lib/hidratacion.js)
+    let limpiar = () => {};
+    const cancelar = alHidratarPagina(() => {
+      limpiar = iniciarRevelador();
     });
-
     return () => {
-      clearTimeout(espera);
-      mo.disconnect();
-      quitar();
-      vivos.forEach((anims) =>
-        anims.forEach((a) => {
-          a.scrollTrigger?.kill();
-          a.kill();
-        })
-      );
-      olas.forEach((el) => el.style.removeProperty('--ola'));
+      cancelar();
+      limpiar();
     };
   }, []);
   return null;
+}
+
+// ¿React ya hidrató este nodo? (al hidratar le agrega su fibra como propiedad propia)
+function hidratado(el) {
+  return Object.keys(el).some((k) => k.startsWith('__reactFiber$'));
+}
+
+function iniciarRevelador() {
+  if (movimientoReducido()) {
+    document.documentElement.classList.add('rv-quieto');
+    return () => document.documentElement.classList.remove('rv-quieto');
+  }
+  const vivos = new Map(); // elemento → animaciones
+  const vistos = new Map(); // elemento todavía sin hidratar → cuándo se lo vio por primera vez
+  let olas = []; // los [data-ola] (los arma escanear)
+  let espera = 0;
+
+  const escanear = () => {
+    espera = 0;
+    let cambios = false;
+    vivos.forEach((anims, el) => {
+      if (!el.isConnected) {
+        anims.forEach((a) => {
+          a.scrollTrigger?.kill();
+          a.kill();
+        });
+        vivos.delete(el);
+        cambios = true;
+      }
+    });
+    let faltan = false;
+    const ahora = performance.now();
+    document.querySelectorAll('[data-revelar], [data-parallax]').forEach((el) => {
+      if (vivos.has(el)) return;
+      // sólo lo que React ya hidrató: las secciones de carga diferida se hidratan más tarde, y
+      // marcarlas antes (clase rv, estilos iniciales) hacía que React avisara de una diferencia con
+      // el HTML del servidor. Todo lo marcado es de React: se espera lo que haga falta (en desarrollo,
+      // entrando directo a /#habilidades, la hidratación tardaba más de 5 s y el respaldo de 5 s la
+      // pisaba). Sólo un nodo huérfano de verdad se arma igual, al minuto.
+      if (!hidratado(el)) {
+        if (!vistos.has(el)) vistos.set(el, ahora);
+        if (ahora - vistos.get(el) < 60000) {
+          faltan = true;
+          return;
+        }
+      }
+      vistos.delete(el);
+      vivos.set(el, armar(el));
+      cambios = true;
+    });
+    // (también sólo los hidratados: el estilo --ola en uno sin hidratar era otra diferencia)
+    olas = [...document.querySelectorAll('[data-ola]')].filter(hidratado);
+    if (olas.length < document.querySelectorAll('[data-ola]').length) faltan = true;
+    if (cambios) ScrollTrigger.refresh();
+    // hidratar no cambia el DOM (no avisa el MutationObserver): se vuelve a mirar en un rato
+    if (faltan) pedir();
+  };
+  const pedir = () => {
+    if (!espera) espera = window.setTimeout(escanear, 120);
+  };
+  escanear();
+  const mo = new MutationObserver(pedir);
+  mo.observe(document.body, { childList: true, subtree: true });
+
+  // "wave" por velocidad: se escribe sólo en los [data-ola] (en <html> recalcularía los
+  // estilos de toda la página en cada cuadro)
+  let ultimo = 0;
+  const quitar = alCuadro((_dt, s) => {
+    const ola = Math.max(-1, Math.min(1, s.vel / 60));
+    const redondeado = Math.round(ola * 200) / 200;
+    if (redondeado !== ultimo) {
+      ultimo = redondeado;
+      for (const el of olas) el.style.setProperty('--ola', String(redondeado));
+    }
+  });
+
+  return () => {
+    clearTimeout(espera);
+    mo.disconnect();
+    quitar();
+    vivos.forEach((anims) =>
+      anims.forEach((a) => {
+        a.scrollTrigger?.kill();
+        a.kill();
+      })
+    );
+    olas.forEach((el) => el.style.removeProperty('--ola'));
+  };
 }

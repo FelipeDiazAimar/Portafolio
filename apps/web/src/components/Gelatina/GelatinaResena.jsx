@@ -2,8 +2,11 @@
 
 // Reseña del footer: "¿Qué tal estuvo el portafolio?" con un Jelly Slider.
 // La física corre en JS (fisicaGelatina.js) y el render es un shader WebGL2
-// (shaderGelatina.js). No guarda nada: es solo para jugar.
+// (shaderGelatina.js). La nota se guarda anónima y, al ponerla, aparece el promedio de todos
+// (GraficoNotas, con lib/resenas.js).
 import { useEffect, useRef, useState } from 'react';
+import { enviarNota } from '@/lib/resenas.js';
+import GraficoNotas from './GraficoNotas.jsx';
 import { Gelatina, subdividirCurva } from './fisicaGelatina.js';
 import { DOMINIO_SDF, FRAGMENT, FRAGMENT_SDF, PUNTOS_CURVA, TEXELES_SDF, VERTEX } from './shaderGelatina.js';
 import LineaSeccion from '@/components/LineasScroll/LineaSeccion.jsx';
@@ -57,10 +60,55 @@ export default function GelatinaResena() {
   const [activa, setActiva] = useState(false);
   // arranca en 100 %, con su frase
   const [frase, setFrase] = useState({ texto: fraseDe(100), clave: 0 });
+  // la nota propia y el promedio de todos: { estado: 'cargando' | 'listo' | 'error', resumen }
+  const [miNota, setMiNota] = useState(null);
+  const [promedio, setPromedio] = useState(null);
+  const refEnvio = useRef({ temporizador: 0, pedido: 0 });
+
+  // Se manda la última nota (si se sigue arrastrando, sólo la final) y se muestra el resumen.
+  function registrarNota(nota) {
+    setMiNota(nota);
+    const envio = refEnvio.current;
+    clearTimeout(envio.temporizador);
+    setPromedio((p) => ({ estado: 'cargando', resumen: p?.resumen ?? null }));
+    envio.temporizador = setTimeout(() => {
+      const pedido = ++envio.pedido;
+      enviarNota(nota)
+        .then((resumen) => pedido === envio.pedido && setPromedio({ estado: 'listo', resumen }))
+        .catch((error) => {
+          if (pedido !== envio.pedido) return;
+          console.warn('[reseña] sin promedio:', error.message);
+          setPromedio({ estado: 'error', resumen: null });
+        });
+    }, 600);
+  }
+  const refRegistrar = useRef(registrarNota);
+  refRegistrar.current = registrarNota;
+  useEffect(() => () => clearTimeout(refEnvio.current.temporizador), []);
 
   useEffect(() => {
+    // La gelatina está al final de la página: su WebGL (contexto y dos programas que se compilan de
+    // forma sincrónica, ~0,8 s) se arma recién cuando el footer se acerca, no al cargar la página.
     const lienzo = refLienzo.current;
-    const gl = lienzo?.getContext('webgl2', { antialias: false, alpha: false });
+    if (!lienzo) return undefined;
+    let limpiar = () => {};
+    const cerca = new IntersectionObserver(
+      ([entrada]) => {
+        if (!entrada.isIntersecting) return;
+        cerca.disconnect();
+        limpiar = iniciar(lienzo) ?? (() => {});
+      },
+      { rootMargin: '150% 0px' },
+    );
+    cerca.observe(lienzo);
+    return () => {
+      cerca.disconnect();
+      limpiar();
+    };
+  }, []);
+
+  function iniciar(lienzo) {
+    const gl = lienzo.getContext('webgl2', { antialias: false, alpha: false });
     if (!gl) {
       setSinWebGL(true);
       return undefined;
@@ -174,7 +222,8 @@ export default function GelatinaResena() {
       // En el celular el lienzo es angosto y la gelatina se veía muy chica: se acerca la cámara.
       const angosto = rect.width < 640;
       const corrimiento = angosto ? CORRIMIENTO_X_ANGOSTO : CORRIMIENTO_X;
-      const distancia = Math.max((angosto ? 2.7 : 3.4) / (0.83 * aspecto), 1.7);
+      // (2,35 en el celular: antes 2,7 y quedaba corta para el ancho de la pantalla)
+      const distancia = Math.max((angosto ? 2.35 : 3.4) / (0.83 * aspecto), angosto ? 1.5 : 1.7);
       camara.pos = dir.map((c) => c * distancia);
       camara.pos[0] += corrimiento;
       const objetivo = [corrimiento, 0.06, 0.02];
@@ -207,7 +256,11 @@ export default function GelatinaResena() {
       const s = (0.05 - camara.pos[1]) / rayo[1];
       return Math.min(Gelatina.MAX_X, Math.max(Gelatina.MIN_X, camara.pos[0] + rayo[0] * s));
     }
-    const agradecer = () => setFrase((f) => ({ texto: fraseDe(porcentajeDe(objetivoX)), clave: f.clave + 1 }));
+    const agradecer = () => {
+      const nota = porcentajeDe(objetivoX);
+      setFrase((f) => ({ texto: fraseDe(nota), clave: f.clave + 1 }));
+      refRegistrar.current(nota);
+    };
     function alBajar(evento) {
       abajo = true;
       lienzo.setPointerCapture(evento.pointerId);
@@ -264,6 +317,11 @@ export default function GelatinaResena() {
     function dibujar(ahora) {
       const dt = Math.min(0.1, (ahora - anterior) / 1000);
       anterior = ahora;
+      // fuera de pantalla no hace falta simular ni dibujar (se retoma donde quedó)
+      if (!visible) {
+        cuadro = requestAnimationFrame(dibujar);
+        return;
+      }
       punteroX += (objetivoX - punteroX) * SUAVIZADO_PUNTERO;
       gel.setDragX(punteroX);
       const movimiento = gel.update(dt);
@@ -331,17 +389,22 @@ export default function GelatinaResena() {
       gl.deleteTexture(textura);
       gl.deleteTexture(texturaSdf);
     };
-  }, []);
+  }
 
   return (
     <section className={styles.resena} aria-labelledby="titulo-resena">
       <div className={styles.texto}>
         <span className={styles.kicker}>Reseña</span>
         <h3 id="titulo-resena" className={styles.titulo}>¿Qué tal estuvo el portafolio?</h3>
-        <p className={styles.bajada}>Arrastrá la gelatina para ponerle nota. No se guarda en ningún lado: es solo para que juegues.</p>
+        <p className={styles.bajada}>Arrastrá la gelatina para ponerle nota. Se suma, anónima, al promedio de todos los que pasaron.</p>
         <div className={styles.nota}>
           <b ref={refNota}>100%</b>
           <span key={frase.clave} className={frase.texto ? styles.frase : undefined}>{frase.texto}</span>
+        </div>
+        <div aria-live="polite">
+          {promedio?.resumen && <GraficoNotas resumen={promedio.resumen} miNota={miNota} />}
+          {promedio?.estado === 'cargando' && !promedio.resumen && <p className={styles.estadoPromedio}>Sumando tu nota…</p>}
+          {promedio?.estado === 'error' && <p className={styles.estadoPromedio}>No pude traer el promedio ahora. Tu nota quedó acá igual.</p>}
         </div>
       </div>
       <div className={`${styles.caja} ${activa ? styles.activa : ''}`}>

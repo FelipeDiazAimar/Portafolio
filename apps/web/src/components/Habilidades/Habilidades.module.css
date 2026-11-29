@@ -6,7 +6,8 @@
   height: 100svh;
   min-height: 620px;
   overflow: hidden;
-  background: var(--color-bg);
+  /* el negro hondo de la página (como Hablemos), no el gris del tema */
+  background: var(--fondo-hondo, var(--color-bg));
   scroll-margin-top: 0;
 }
 
@@ -28,7 +29,7 @@
     height: 42%;
     z-index: 1;
     pointer-events: none;
-    background: linear-gradient(var(--color-bg) 45%, transparent);
+    background: linear-gradient(var(--fondo-hondo, var(--color-bg)) 45%, transparent);
   }
 }
 

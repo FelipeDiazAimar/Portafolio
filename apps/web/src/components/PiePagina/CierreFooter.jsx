@@ -15,7 +15,7 @@ export default function CierreFooter() {
   const refCierre = useRef(null);
   const refVidrio = useRef(null);
   const refFrase = useRef(null);
-  // 'css' = texto de siempre; '3d' = metal pulido en WebGL (sólo con mouse y pantalla ancha).
+  // 'css' = texto de siempre; '3d' = metal pulido en WebGL (en todas las pantallas, salvo movimiento reducido).
   const [modo, setModo] = useState('css');
 
   // --avance (0..1) en el cierre: cada letra calcula su parte en CSS

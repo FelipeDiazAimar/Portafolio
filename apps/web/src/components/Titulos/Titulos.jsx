@@ -9,8 +9,11 @@ import VistaTitulo from "./VistaTitulo.jsx";
 import styles from "./Titulos.module.css";
 import TextoPartido from "@/components/Revelar/TextoPartido.jsx";
 import LineaTitulos from "./LineaTitulos.jsx";
+import useUnionSeccion from "@/hooks/useUnionSeccion.js";
 
 import { EsqueletoEscena } from '@/components/Esqueleto/Esqueleto.jsx';
+import { altoVista, cajaEnPagina } from '@/lib/movimiento.js';
+import { cuandoEsteQuieta } from '@/lib/hidratacion.js';
 // título escrito y foto (si tiene), intercalados. Los datos están en src/data/titulos.js.
 const TARJETAS = TITULOS.flatMap((t, i) => {
   const comun = { ...t, indiceTitulo: i };
@@ -75,6 +78,8 @@ function Carrusel({ titulos, tarjetas, alFallar }) {
   }, []);
   const horizontal = modo === "horizontal";
   const refSeccion = useRef(null);
+  // teléfono (columna vertical): el borde de abajo se funde con la página al pasar a Habilidades
+  useUnionSeccion(refSeccion, { arriba: false, abajo: true, fraccion: 0.35, activo: modo === "vertical" });
   const refEscenario = useRef(null);
   const refLienzo = useRef(null);
   const refEscena = useRef(null);
@@ -106,12 +111,14 @@ function Carrusel({ titulos, tarjetas, alFallar }) {
     if (!modo) return undefined;
     let cancelado = false;
     let limpiar = () => {};
-    // PC: la cinta (EscenaCinta.js); celulares: la columna con vidrio (EscenaCarrusel.js)
-    const cargar =
+    // PC: la cinta (EscenaCinta.js); celulares: la columna con vidrio (EscenaCarrusel.js).
+    // La escena (~0,3 s de bloqueo al crearse) no se arma al cargar la página: cuando la sección
+    // queda a pocas pantallas o un rato después de que la página terminó de cargar.
+    const cargar = () =>
       modo === "horizontal"
         ? import("./EscenaCinta.js").then((m) => m.crearEscenaCinta)
         : import("./EscenaCarrusel.js").then((m) => m.crearEscenaCarrusel);
-    cargar.then((crearEscena) => {
+    const armarEscena = () => cargar().then((crearEscena) => {
       if (cancelado) return;
       const seccion = refSeccion.current;
       const escenario = refEscenario.current;
@@ -133,11 +140,15 @@ function Carrusel({ titulos, tarjetas, alFallar }) {
       refEscena.current = escena;
       setEscenaLista(true);
 
+      // posición guardada y scroll de Lenis: medir la sección en cada evento de scroll forzaba un
+      // recálculo de estilos y layout de toda la página
+      const posY = () => window.__lenis?.animatedScroll ?? window.scrollY;
       const avance = () => {
-        const r = seccion.getBoundingClientRect();
-        const recorrible = r.height - window.innerHeight;
+        const caja = cajaEnPagina(seccion);
+        const top = caja.y - posY();
+        const recorrible = caja.alto - altoVista();
         const u =
-          recorrible > 0 ? Math.min(1, Math.max(0, -r.top / recorrible)) : 0;
+          recorrible > 0 ? Math.min(1, Math.max(0, -top / recorrible)) : 0;
         return u * (total - 1);
       };
       const medir = () =>
@@ -152,9 +163,9 @@ function Carrusel({ titulos, tarjetas, alFallar }) {
       // la intro 'rise' de la cinta (PC) sigue al scroll: sube mientras la sección entra
       const introPorScroll = () => {
         if (!escena.ponerIntro) return;
-        const r = seccion.getBoundingClientRect();
-        const vh = window.innerHeight;
-        escena.ponerIntro((vh * 0.95 - r.top) / (vh * 0.85));
+        const top = cajaEnPagina(seccion).y - posY();
+        const vh = altoVista();
+        escena.ponerIntro((vh * 0.95 - top) / (vh * 0.85));
       };
       introPorScroll();
       const alScroll = () => {
@@ -274,8 +285,23 @@ function Carrusel({ titulos, tarjetas, alFallar }) {
         refEscena.current = null;
       };
     });
+    let iniciado = false;
+    const empezar = () => {
+      if (iniciado || cancelado) return;
+      iniciado = true;
+      cerca.disconnect();
+      cancelarQuieta();
+      armarEscena();
+    };
+    const cerca = new IntersectionObserver(([e]) => e.isIntersecting && empezar(), { rootMargin: "300% 0px" });
+    // o en el primer momento en que la página ya cargó y está quieta (sin trabar a quien scrollea)
+    // (más quietud que el pasillo: así no se crean los dos en el mismo momento)
+    const cancelarQuieta = cuandoEsteQuieta(empezar, { quietudMs: 2500 });
+    if (refSeccion.current) cerca.observe(refSeccion.current);
     return () => {
       cancelado = true;
+      cerca.disconnect();
+      cancelarQuieta();
       limpiar();
     };
   }, [tarjetas, total, alFallar, scrollDeTarjeta, modo]);
@@ -377,7 +403,8 @@ function Carrusel({ titulos, tarjetas, alFallar }) {
       >
         <canvas ref={refLienzo} className={styles.lienzo} aria-hidden="true" />
         <EsqueletoEscena visible={!escenaLista} etiqueta="Cargando títulos" />
-        {/* la línea del sitio, como una hélice alrededor de la cinta (sólo en PC) */}
+        {/* la línea del sitio, como una hélice alrededor de la cinta (en el teléfono, de la columna) */}
+        {/* en el teléfono (carrusel vertical) sin la línea en espiral: se veía mal */}
         {modo === "horizontal" ? <LineaTitulos refEscena={refEscena} total={total} /> : null}
 
         <div className={styles.izquierda}>

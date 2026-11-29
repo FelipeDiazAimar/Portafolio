@@ -6,10 +6,32 @@
   color: var(--contacto-texto);
 }
 
+/* Teléfono: en una columna, el último tramo de la línea (que va por encima de las secciones, z 790)
+   cruzaba los textos del footer. El footer se pone por encima de esa capa y por debajo del header
+   (z 900): como es transparente, la línea se sigue viendo entera, pero pasa por detrás del texto. */
+@media (max-width: 640px) {
+  .envoltorio {
+    z-index: 795;
+  }
+}
+
 .superior {
   display: grid;
   gap: 4rem;
   padding: 4.5rem clamp(1.25rem, 8vw, 6rem) 3rem;
+}
+
+/* Celular: la reseña (con la gelatina) va después del nombre y su botón de CV, y antes de los datos
+   (el orden de los demás lo pone DatosContacto.module.css) */
+@media (max-width: 640px) {
+  .superior > :first-child {
+    order: 2;
+  }
+
+  /* al lado del botón del CV, "Felipe Diaz" no se parte en dos renglones */
+  .nombre > span {
+    white-space: nowrap;
+  }
 }
 
 /* Franja de abajo: sólo el ©. El stickman del colapso camina por el borde

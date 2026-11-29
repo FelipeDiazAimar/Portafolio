@@ -123,7 +123,7 @@
     "destacado": true,
     "privado": false,
     "color": "#e5484d",
-    "problema": "Una concesionaria premium vendía por WhatsApp e Instagram sin catálogo propio ni registro de interesados: los leads se perdían entre chats.",
+    "problema": "Una concesionaria vendía por WhatsApp e Instagram sin catálogo propio ni registro de interesados: los leads se perdían entre chats.",
     "resumen": "Web de catálogo y marca con un CRM interno de leads, una bandeja de WhatsApp compartida y estadísticas comerciales.",
     "contexto": null,
     "features": [
@@ -131,7 +131,10 @@
       "CRM de leads en tiempo real",
       "Bandeja de WhatsApp compartida y autoalojada",
       "Sincronización de la galería de Instagram",
-      "Estadísticas comerciales"
+      "Estadísticas comerciales",
+      "Bot de WhatsApp para atención y seguimiento",
+      "Creación de presupuestos",
+      "Servidor dedicado"
     ],
     "metricas": [],
     "stack": [
@@ -194,7 +197,7 @@
     "features": [
       "Sitio con productos, servicios, Posberry y controladores fiscales",
       "Panel de artículos, precios, ventas y kardex de stock",
-      "Editor de todas las páginas públicas desde el panel",
+      "Promoción de la empresa personalizada",
       "Estadísticas de ventas",
       "Formulario de contacto que llega al panel"
     ],
@@ -244,13 +247,13 @@
     "destacado": true,
     "privado": false,
     "color": "#a78bfa",
-    "problema": "Un vendedor de fundas para iPhone tomaba pedidos por mensaje, sin catálogo por modelo, sin códigos de descuento y sin saber cuánto ganaba.",
-    "resumen": "Tienda online con catálogo por modelo, carrito que cierra el pedido por WhatsApp y un panel con finanzas y cierres de período.",
+    "problema": "Una empresa de tecnología tomaba pedidos por mensaje, sin catálogo propio, sin códigos de descuento y sin saber cuánto ganaba.",
+    "resumen": "Tienda online con catálogo propio personalizado, compra y pedido por WhatsApp y un panel con finanzas y cierres de período.",
     "contexto": null,
     "features": [
-      "Catálogo por modelo de iPhone y categoría",
-      "Carrito que cierra el pedido por WhatsApp",
-      "Códigos de descuento validados al escribir",
+      "Catálogo propio personalizado y publicitado",
+      "Compra y pedido vía WhatsApp",
+      "ABM de códigos de descuento canjeables",
       "Finanzas: rentabilidad, cierres de período e historial de stock",
       "Panel de productos, pedidos, modelos y carrusel"
     ],
@@ -298,11 +301,11 @@
     "destacado": false,
     "privado": false,
     "color": "#d4a373",
-    "problema": "Una marca de joyería artesanal vendía solo por redes, sin tienda propia ni cobro online, y llevaba stock y pedidos a mano.",
+    "problema": "Una joyería vendía solo por redes, sin tienda propia ni cobro online, y llevaba stock y pedidos a mano.",
     "resumen": "E-commerce con catálogo, pago con Mercado Pago y un panel para productos, pedidos, finanzas y contenido del sitio.",
     "contexto": null,
     "features": [
-      "Catálogo por categoría con búsqueda",
+      "Catálogo personalizado propio con búsqueda",
       "Checkout con Mercado Pago y confirmación por webhook",
       "Panel de productos, pedidos, finanzas y materiales",
       "Imágenes en Cloudflare R2",
@@ -364,7 +367,7 @@
       "Catálogo, carrito y búsqueda",
       "Pago con Mercado Pago o pedido por WhatsApp",
       "Modo demo completo con datos simulados",
-      "Panel de productos, atributos, pedidos y finanzas"
+      "Panel de productos, pedidos, finanzas y materiales"
     ],
     "metricas": [],
     "stack": [
@@ -415,12 +418,12 @@
     "privado": false,
     "color": "#22d3ee",
     "problema": "Estudiantes y agentes de atención primaria de la salud no tenían un lugar único para consultar dudas y estudiar con material confiable.",
-    "resumen": "Asistente con IA que responde usando el apunte como contexto, más biblioteca de recursos, autoevaluaciones y panel de administración.",
+    "resumen": "Asistente con IA que responde usando tus archivos como contexto, con biblioteca de apuntes, documentos y videos, autoevaluaciones calificadas y panel de administración.",
     "contexto": null,
     "features": [
-      "Chat con IA que usa el apunte en PDF como contexto",
-      "Biblioteca de PDFs, videos, imágenes y artículos",
-      "Autoevaluaciones",
+      "Chat con IA que utiliza tus archivos como contexto únicamente",
+      "Biblioteca de archivos, apuntes, documentos, videos y clases",
+      "Autoevaluaciones calificadas y cuestionarios",
       "Panel de administración con login JWT"
     ],
     "metricas": [],
@@ -468,7 +471,7 @@
     "titulo": "Control de salidas de personal",
     "cliente": "MBRF (Marfrig) · Recursos Humanos",
     "tipo": "laboral",
-    "periodo": "2024–2026",
+    "periodo": "2026",
     "estado": "produccion",
     "destacado": false,
     "privado": true,
@@ -625,11 +628,11 @@
     "destacado": false,
     "privado": false,
     "color": "#fb923c",
-    "problema": "Un operador logístico necesitaba planificar rutas diarias, asignar repartidores y que el cliente siga su envío sin tener que llamar.",
+    "problema": "Una empresa de logística necesitaba planificar rutas diarias, asignar repartidores y que el cliente siga su envío sin tener que llamar.",
     "resumen": "API en Go, panel web para envíos y rutas, app móvil para el repartidor y seguimiento público por código.",
     "contexto": null,
     "features": [
-      "API REST en Go con pruebas por tabla",
+      "API REST en Go personalizada",
       "Panel web para registrar envíos y armar rutas",
       "App móvil del repartidor: entregado, no entregado o reprogramado",
       "Seguimiento público por código de guía"
@@ -676,15 +679,14 @@
     "destacado": false,
     "privado": false,
     "color": "#ff2040",
-    "problema": "La formadora parecía el cuello de botella de las líneas L7 y L8, pero probar cambios en la planta real es caro: había que medirlo en un modelo antes de invertir.",
+    "problema": "La planta de San Jorge de hamburguesas poseía cuellos de botella en 2 de sus 8 líneas pero probar cambios en la planta real es caro: había que medirlo en un modelo antes de invertir.",
     "resumen": "Simulación de eventos discretos en FlexSim de dos líneas de hamburguesas, con datos reales de la planta (paradas, pesajes, camiones), planta 3D en Blender y una web en tiempo real. Trabajo final en grupo de tres.",
     "contexto": "Caso real de la materia Simulación (Ingeniería en Sistemas, UTN San Francisco, docente Sergio Revilla). Datos de la planta de uno de los integrantes; ajustes con Kolmogorov-Smirnov y remuestreo en lugar de forzar distribuciones.",
     "features": [
       "Modelo en FlexSim de recepción, desencajado, picado, mezclado, formado, túnel, envasado y estibado",
-      "Datos reales: 1.267 paradas, 11.882 pallets, 306 camiones y 246 corridas de formado",
-      "Cuatro escenarios con 10 réplicas de 24 h, números aleatorios comunes y diferencias pareadas",
-      "Servidor MCP propio con 73 herramientas para que un asistente corra el modelo",
-      "Web en tiempo real (Next.js, Three.js, ECharts) alimentada por la telemetría de FlexSim"
+      "Planta 3D en Blender con servidor MCP propio (73 herramientas) para consultar y correr el modelo",
+      "Web personalizada con estadísticas en tiempo real (Next.js, Three.js, ECharts) alimentada por la telemetría de FlexSim",
+      "Servidor MCP propio con 73 herramientas para que un asistente corra el modelo"
     ],
     "metricas": [
       "Cuello real: mezcladoras por el lavado de 30 min, no la formadora",
@@ -704,7 +706,7 @@
       "github"
     ],
     "enlaces": {
-      "sitio": null,
+      "sitio": "https://paty-flexsim.vercel.app/",
       "repo": "https://github.com/FelipeDiazAimar/3DModelingPaty",
       "repoFrontend": null,
       "repoBackend": null
@@ -783,11 +785,12 @@
     "resumen": "Este mismo sitio: escenas 3D en tiempo real, un pasillo que se construye mientras lo recorrés, un xilófono de tecnologías y una marquesina de proyectos.",
     "contexto": null,
     "features": [
-      "Experiencia como pasillo 3D que se construye en tiempo real",
-      "Xilófono 3D con una barra por tecnología, filtrable por categoría",
-      "Marquesina de proyectos con vista de detalle y casos",
-      "Carrusel de vidrio de títulos y scroll suave con barra propia",
-      "Modo rendimiento para equipos modestos y respeto de reduced-motion"
+      "Cinemáticas personalizadas",
+      "Modo de presentación",
+      "UI/UX profesional",
+      "Modo rendimiento",
+      "Objetos 3D",
+      "Scroll animations"
     ],
     "metricas": [],
     "stack": [

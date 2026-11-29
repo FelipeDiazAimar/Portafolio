@@ -20,9 +20,11 @@ export const DT_MAX = 0.05;
 // Fracción del ancho de pantalla que ocupa la portada del centro.
 // (La referencia pedía 37 % en escritorio; se bajó a 34 % y se separaron las tarjetas para que el
 // titular de fondo se lea entre una y otra.)
-export const FRACCION_CENTRAL = { escritorio: 0.34, movil: 0.77 };
+// (En celular era 77 % con las vecinas casi pegadas: el titular de fondo no se veía. Ahora, como en
+// escritorio, la portada deja ver el titular a los costados y entre una y otra.)
+export const FRACCION_CENTRAL = { escritorio: 0.34, movil: 0.64 };
 // A cuántas portadas de distancia, en horizontal, queda la vecina.
-export const SEPARACION = { escritorio: 1.34, movil: 0.98 };
+export const SEPARACION = { escritorio: 1.34, movil: 1.12 };
 
 export const limitar = (x, min, max) => Math.min(max, Math.max(min, x));
 

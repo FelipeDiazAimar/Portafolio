@@ -260,14 +260,16 @@ const TEXTOS = {
 };
 
 // Textura del atlas de una temática (se crea una vez por pasillo).
-export function crearAtlas(id, semilla = 7) {
+// Por partes (generador): cede después de cada celda, así se puede dibujar de a poco sin trabar
+// la página (ver EscenaPasillo). crearAtlas lo corre de un tirón: el resultado es el mismo.
+export function* crearAtlasPorPartes(id, semilla = 7) {
   const r = azar(semilla + id.length * 131);
   const lienzo = document.createElement('canvas');
   lienzo.width = TAM;
   lienzo.height = TAM;
   const ctx = lienzo.getContext('2d');
   const dibujos = (TEXTOS[id] ?? TEXTOS.laboratorio)(r);
-  dibujos.forEach((dibujar, i) => {
+  for (let i = 0; i < dibujos.length; i++) {
     const x = (i % CELDAS) * C;
     const y = Math.floor(i / CELDAS) * C;
     ctx.save();
@@ -275,13 +277,25 @@ export function crearAtlas(id, semilla = 7) {
     ctx.rect(x, y, C, C);
     ctx.clip();
     ctx.translate(x, y);
-    dibujar(ctx);
+    dibujos[i](ctx);
     ctx.restore();
-  });
+    yield;
+  }
   const t = new THREE.CanvasTexture(lienzo);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 8;
   return t;
+}
+
+// Corre un generador hasta el final y devuelve su resultado.
+export function correrTodo(proceso) {
+  let paso = proceso.next();
+  while (!paso.done) paso = proceso.next();
+  return paso.value;
+}
+
+export function crearAtlas(id, semilla = 7) {
+  return correrTodo(crearAtlasPorPartes(id, semilla));
 }
 
 // Rectángulo UV de una celda (v crece hacia arriba en three).
