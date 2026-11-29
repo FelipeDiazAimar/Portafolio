@@ -78,6 +78,33 @@ node apps/web/scripts/cv.mjs borrar <id>                   # confirmar con Felip
 ```
 El CLI usa `apps/api/.env` (Supabase). Estados: `borrador`, `particular` (trabajo particular), `rubro`, `descartado`, `otro`.
 
+## CVs para filtros ATS (los dos CV base actuales)
+
+Los CV base para postular son `apps/web/src/data/cvs/cv-ats-es.html` y `cv-ats-en.html` (también cargados en Mis CVs). El diseño anterior, de dos columnas y con foto (`cv-base.html`, réplica del original de Canva), queda como versión visual para mandar a mano.
+
+**Qué cumplen** (reglas de [Toptal](https://www.toptal.com/resume/career-center/ats-friendly-resumes-formatting-examples-and-common-mistakes), [techinterview](https://www.techinterview.org/post/3233474603/ats-friendly-resume-formatting-engineers/?format=md) y los skills `resume-ats-optimizer` y `resume-formatter`, de ParamChoudhary/ResumeSkills, MIT, instalados en `~/.claude/skills`):
+- Una sola columna, sin foto, íconos, tablas, cajas de texto ni encabezado o pie con datos.
+- Títulos de sección estándar: Resumen profesional, Habilidades técnicas, Experiencia profesional, Proyectos, Educación, Idiomas.
+- Contacto en el cuerpo, con ciudad (sin dirección). Sin fecha de nacimiento ni CUIL.
+- Texto real y seleccionable en el PDF, en orden de lectura; tipografía Arimo (equivalente libre de Arial), cuerpo de ~10 pt; viñetas estándar; años en vez de meses.
+- **Una sola hoja** (la hoja no crece). El editor de Mis CVs avisa en rojo si el texto se sale.
+- Los porcentajes de "éxito" que dan los blogs de ATS son de empresas que venden plantillas: no se toman como cifras.
+
+**Receta para adaptar uno a una oferta** (hacerlo con la IA, cambiando solo texto):
+1. Leer la oferta y sacar las palabras clave: herramientas y lenguajes (duras), competencias (blandas) y términos del rubro. Anotar con qué palabras exactas las nombra la oferta.
+2. Compararlas con el CV: ¿están con esas mismas palabras? ("React.js" y "React" no siempre cuentan igual.) El skill `resume-ats-optimizer` calcula un puntaje de coincidencia (objetivo: 80 % o más).
+3. **Solo si es verdad**, usar esas palabras: en el titular, en el resumen (5 a 8 claves), al principio de la línea de habilidades que corresponda y dentro de las viñetas. Las claves críticas deben aparecer 2 a 4 veces en total, sin repetirlas de más.
+4. Reordenar las viñetas para que las más relevantes para ese puesto vayan primero, y sacar las que no aportan. Mantener cada viñeta en 1 o 2 líneas, empezando con un verbo.
+5. Verificar que sigue entrando en una hoja y guardar con `cv.mjs crear` (o "Copiar" en Mis CVs) con puesto, empresa, contexto de la oferta y notas de lo que se cambió.
+
+**Hechos verdaderos que se pueden usar** (no inventar nada más; si falta un dato, preguntarle a Felipe):
+- Más de 2 años desarrollando (freelance desde 2024); MBRF desde 2026; 4 plantas con tableros contra SAP HANA; más de 90 alumnos en el ingreso 2025.
+- Stack real: React, Next.js, Node.js, Express, TypeScript, Python, Go, PostgreSQL, SQL Server, Supabase, Docker, Kubernetes, SAP.
+- Cargos y fechas: Desarrollador Full Stack en MBRF (2026 – actualidad); Desarrollador Full Stack freelance (2024 – actualidad); Técnico informático en Darío Martínez Computación (2025 – 2026); Profesor de ingreso de Programación (2024 – 2025) y Ayudante de laboratorio (2024) en la UTN.
+- Estudios: Ingeniería en Sistemas de Información (UTN, en curso); Cambridge English B2 (Grade C); Python nivel Federal (Aprendé Programando).
+
+**Qué no hacer:** inventar cifras, cargos o tecnologías; meter palabras en blanco o invisibles para engañar al filtro (los ATS y los reclutadores lo descartan); repetir una palabra clave una y otra vez.
+
 ## Puesta en marcha (una sola vez)
 
 1. Supabase → SQL Editor → pegar y correr `apps/api/supabase/003_cvs.sql` y, después, `apps/api/supabase/004_cvs_estados.sql` (deja los estados vigentes).

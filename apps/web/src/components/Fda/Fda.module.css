@@ -1639,3 +1639,15 @@
   margin-left: auto;
   font-variant-numeric: tabular-nums;
 }
+
+
+/* ───────── aviso: el texto se sale de la hoja ───────── */
+.excede {
+  margin: 0 0 0.6rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--mal) 14%, transparent);
+  color: var(--tinta);
+  font-size: 0.84rem;
+  line-height: 1.4;
+}

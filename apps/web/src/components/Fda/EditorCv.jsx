@@ -31,6 +31,7 @@ const EditorCv = forwardRef(function EditorCv({ cv, alActualizar, alDuplicar, al
   const [base, setBase] = useState(cv); // última versión guardada
   const [borrador, setBorrador] = useState(() => aBorrador(cv));
   const [ocupado, setOcupado] = useState('');
+  const [excede, setExcede] = useState(false); // el texto se sale de la hoja
   const [confirma, setConfirma] = useState(null); // 'borrar' | 'oficial' | null
   const [puedeCompartirArchivo, setPuedeCompartirArchivo] = useState(false);
 
@@ -220,7 +221,12 @@ const EditorCv = forwardRef(function EditorCv({ cv, alActualizar, alDuplicar, al
           <p className={styles.pista}>
             <Ico nombre="lapiz" tam={14} /> Hacé clic en cualquier texto de la hoja para editarlo. Ctrl + S guarda.
           </p>
-          <HojaEditable inicial={cv.html} alCambiar={ponerValor('html')} alGuardar={guardarSinError} />
+          {excede && (
+            <p className={styles.excede} role="alert">
+              El texto no entra en la hoja: lo que se sale queda recortado en el PDF. Acortá alguna viñeta o sacá lo menos importante para este trabajo.
+            </p>
+          )}
+          <HojaEditable inicial={cv.html} alCambiar={ponerValor('html')} alGuardar={guardarSinError} alExceder={setExcede} />
         </div>
 
         <aside className={styles.datos} aria-label="Datos del trabajo">

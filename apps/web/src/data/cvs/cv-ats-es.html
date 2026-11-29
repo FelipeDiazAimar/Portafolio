@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Felipe Diaz Aimar — Desarrollador Full Stack — CV</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--
+  CV ATS de Felipe Diaz Aimar (español). Una columna, sin fotos, tablas, íconos ni cajas de texto: el PDF sale con texto
+  seleccionable en orden de lectura (encabezado, resumen, habilidades, experiencia, proyectos, educación, idiomas).
+  Cómo se adapta a cada oferta (ver docs/CVS-FDA.md, sección "CVs para filtros ATS"):
+  - Cambiá SOLO el texto: titular, resumen, orden y redacción de las viñetas, y el orden de las habilidades, usando las
+    palabras exactas de la oferta (siempre que sean ciertas). No inventes experiencia, cargos, fechas ni cifras.
+  - Mantené los títulos de sección estándar (Resumen, Habilidades, Experiencia, Proyectos, Educación, Idiomas).
+  - Tiene que entrar en UNA hoja (la hoja no crece): si no entra, acortá viñetas o sacá las menos relevantes.
+  - Tipografía Arimo (equivalente libre de Arial); cuerpo de ~10 pt. No usar color para información importante.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Arimo:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  @page { size: 595.5pt 842.25pt; margin: 0; }
+  :root { --tinta: #111111; --acento: #14365d; --base: 9.7pt; --linea: 12.3pt; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #e9edf1; }
+  body {
+    font-family: 'Arimo', Arial, Helvetica, sans-serif; font-size: var(--base); line-height: var(--linea);
+    color: var(--tinta); -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .hoja { position: relative; width: 595.5pt; height: 842.25pt; margin: 0 auto; padding: 26pt 34pt 18pt; background: #fff; overflow: hidden; }
+  @media screen { .hoja { box-shadow: 0 6px 30px rgba(0, 0, 0, 0.18); } }
+  @media print { html, body { background: none; } }
+  a { color: inherit; text-decoration: none; }
+
+  /* encabezado: nombre, titular y contacto en el cuerpo (no en header/footer) */
+  h1 { font-size: 20pt; line-height: 23pt; font-weight: 700; color: var(--acento); letter-spacing: 0.01em; text-transform: uppercase; }
+  .titular { font-size: 10.8pt; line-height: 14pt; font-weight: 700; }
+  .contacto { margin-top: 1.5pt; font-size: 9.2pt; line-height: 12.4pt; }
+
+  /* secciones con títulos estándar */
+  h2 { margin: 7pt 0 2.5pt; padding-bottom: 1.2pt; border-bottom: 0.75pt solid var(--acento); font-size: 10.4pt; line-height: 12.5pt; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--acento); }
+  p + p { margin-top: 0.6pt; }
+  b { font-weight: 700; }
+
+  .puesto { display: flex; justify-content: space-between; align-items: baseline; gap: 10pt; margin-top: 4pt; }
+  .puesto h3 { font-size: var(--base); line-height: var(--linea); font-weight: 700; }
+  .fechas { flex: none; font-weight: 700; white-space: nowrap; }
+  ul { margin: 0.8pt 0 0 12pt; list-style: disc; }
+  li { margin-top: 0.6pt; padding-left: 1pt; }
+</style>
+</head>
+<body>
+<div class="hoja">
+
+  <h1>Felipe Diaz Aimar</h1>
+  <p class="titular">Desarrollador Full Stack | Estudiante de Ingeniería en Sistemas de Información (UTN)</p>
+  <p class="contacto">San Francisco, Córdoba, Argentina | +54 9 3564 690844 | felipediazaimar@gmail.com | linkedin.com/in/felipe-aimar | github.com/FelipeDiazAimar | aimarfelipe.vercel.app</p>
+
+  <h2>Resumen profesional</h2>
+  <p>Desarrollador Full Stack con más de 2 años de experiencia en aplicaciones web para industria y comercio con React, Next.js, Node.js, TypeScript y PostgreSQL. Integración con SAP HANA y sistemas legacy, despliegue con Docker y análisis de requerimientos con usuarios. Estudiante de Ingeniería en Sistemas (UTN) con base en soporte IT y docencia.</p>
+
+  <h2>Habilidades técnicas</h2>
+  <p><b>Lenguajes:</b> JavaScript, TypeScript, Python, SQL, Java, C#, C++, C, Go, PHP, Kotlin, HTML, CSS</p><p><b>Frontend:</b> React, Next.js, Vite, Tailwind CSS, Material UI, Zustand, TanStack Query, Expo (React Native), Three.js</p><p><b>Backend:</b> Node.js, Express, Flask, .NET Core, APIs REST, WebSockets (Socket.IO), JWT, Active Directory</p><p><b>Bases de datos:</b> PostgreSQL, SQL Server, MySQL, MariaDB, MongoDB, SQLite, Supabase, Firebase</p><p><b>DevOps y herramientas:</b> Docker, Kubernetes, Git, GitHub, Vercel, Cloudflare, ESLint, Vitest</p><p><b>Integraciones y plataformas:</b> SAP, SAP HANA, Mercado Pago, WhatsApp, IA generativa (Gemini, OpenRouter)</p><p><b>Análisis y soporte IT:</b> análisis de requerimientos, BPMN, UML, Figma; soporte de hardware y software, AnyDesk, SSH</p>
+
+  <h2>Experiencia profesional</h2>
+  <div class="puesto"><h3>Desarrollador Full Stack — MBRF, San Jorge</h3><span class="fechas">2026 – Actualidad</span></div><ul><li>Sistemas de trazabilidad industrial para las plantas del frigorífico y los centros de distribución (React, Node.js, Express, PostgreSQL, Socket.IO): data collector en estación con balanzas, escaneo y etiquetas, integrado con SAP en tiempo real y en convivencia con el sistema legacy.</li><li>Tableros de planeamiento, calidad y stock de 4 plantas sincronizados con SAP HANA, con monitoreo de los servidores de cada planta.</li><li>Herramientas internas para los equipos de SAP y RR. HH.: gestor de proyectos con tickets de incidencias (Python, Flask) y control de salidas de personal (React, Active Directory).</li><li>Análisis de requerimientos con usuarios de planta; Docker y Kubernetes; automatización de procesos y KPIs.</li></ul><div class="puesto"><h3>Desarrollador Full Stack Freelance — Clientes propios</h3><span class="fechas">2024 – Actualidad</span></div><ul><li>Tiendas online y sistemas a medida para comercios con Next.js, React, TypeScript, Tailwind CSS y Supabase: catálogos, cobro con Mercado Pago, pedidos por WhatsApp y paneles de productos, pedidos y finanzas.</li><li>Neifert Automotores: catálogo web con CRM de leads, bandeja de WhatsApp compartida con bot de atención, presupuestos y estadísticas comerciales.</li></ul><div class="puesto"><h3>Técnico Informático — Darío Martínez Computación</h3><span class="fechas">2025 – 2026</span></div><ul><li>Diagnóstico y reparación de hardware y software (PCs, notebooks, impresoras, teléfonos), instalación de equipos y soporte técnico a usuarios.</li><li>Sitio comercial y panel privado (Next.js, Supabase) para artículos, precios, ventas y stock en tiempo real; automatización con Excel y macros.</li></ul><div class="puesto"><h3>Profesor de ingreso de Programación — UTN Facultad Regional San Francisco</h3><span class="fechas">2024 – 2025</span></div><ul><li>Curso de ingreso de Programación en Python y C, con diagramas de flujo y lógica; más de 90 alumnos en 2025.</li></ul><div class="puesto"><h3>Ayudante de laboratorio — UTN Facultad Regional San Francisco</h3><span class="fechas">2024</span></div><ul><li>Reparación, instalación y desarme de equipos; mantenimiento de software de seguridad y antivirus.</li></ul>
+
+  <h2>Proyectos</h2>
+  <ul><li><b>Neifert Automotores</b> — catálogo web con CRM de leads y bandeja de WhatsApp. neifertautomotores.com</li><li><b>Movii</b> — plataforma de última milla: API en Go, panel web (React), app móvil (Expo). github.com/FelipeDiazAimar/Movii</li><li><b>Asistente con IA para Atención Primaria</b> — chat con IA (Next.js, Gemini, PostgreSQL) sobre los archivos del usuario.</li></ul>
+
+  <h2>Educación</h2>
+  <p>Ingeniería en Sistemas de Información — Universidad Tecnológica Nacional (UTN), Facultad Regional San Francisco | 2022 – Actualidad (en curso)</p><p>Certificación Cambridge English, nivel B2 (Grade C) — English Private Institute</p><p>Desarrollo con Python (Nivel Federal), Aprendé Programando | Cursos: Desarrollo Web, Arduino, Informática</p><p>Secundario completo con Diploma de Abanderado — Instituto San Francisco de Asís</p>
+
+  <h2>Idiomas y disponibilidad</h2>
+  <p>Español: nativo | Inglés: avanzado (B2, Cambridge English)</p><p>Disponibilidad: jornada completa | Trabajo remoto | Dispuesto a mudarme</p>
+
+</div>
+</body>
+</html>

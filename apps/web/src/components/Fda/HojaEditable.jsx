@@ -33,6 +33,17 @@ function elementosDeTexto(doc) {
   return elegidos;
 }
 
+// ¿Algún elemento del CV se sale por abajo de la hoja? La hoja no crece: lo que sobra se recorta y no entra en el PDF.
+function seSale(doc) {
+  const hoja = doc.querySelector('.hoja');
+  if (!hoja) return false;
+  const limite = hoja.getBoundingClientRect().bottom + 0.5;
+  for (const el of hoja.querySelectorAll('*')) {
+    if (el.getBoundingClientRect().bottom > limite) return true;
+  }
+  return false;
+}
+
 // Devuelve el documento tal como se guarda: sin las marcas de edición.
 function serializar(doc) {
   const clon = doc.documentElement.cloneNode(true);
@@ -48,13 +59,13 @@ function serializar(doc) {
 // El CV a tamaño de hoja, escalado al ancho disponible, y editable directamente: se hace clic en un texto
 // y se escribe. El HTML no se ve ni se toca: cada cambio de texto vuelve a `alCambiar` ya serializado.
 // El iframe es `allow-same-origin` SIN `allow-scripts`: el CV no puede ejecutar código, sólo se lo lee.
-export default function HojaEditable({ inicial, alCambiar, alGuardar }) {
+export default function HojaEditable({ inicial, alCambiar, alGuardar, alExceder }) {
   const caja = useRef(null);
   const marco = useRef(null);
   const [escala, setEscala] = useState(0.6);
   const [html] = useState(inicial); // el documento del iframe no se recarga mientras se edita
-  const callbacks = useRef({ alCambiar, alGuardar });
-  callbacks.current = { alCambiar, alGuardar };
+  const callbacks = useRef({ alCambiar, alGuardar, alExceder });
+  callbacks.current = { alCambiar, alGuardar, alExceder };
 
   useEffect(() => {
     const el = caja.current;
@@ -81,10 +92,17 @@ export default function HojaEditable({ inicial, alCambiar, alGuardar }) {
       el.setAttribute('spellcheck', 'true');
     }
 
+    // las fuentes web cambian el alto del texto: se mide cuando terminan de cargar y en cada cambio
+    const medir = () => callbacks.current.alExceder?.(seSale(doc));
+    medir();
+    doc.fonts?.ready.then(medir);
     let cuadro = 0;
     doc.addEventListener('input', () => {
       cancelAnimationFrame(cuadro);
-      cuadro = requestAnimationFrame(() => callbacks.current.alCambiar(serializar(doc)));
+      cuadro = requestAnimationFrame(() => {
+        callbacks.current.alCambiar(serializar(doc));
+        medir();
+      });
     });
     doc.addEventListener('keydown', (e) => {
       // el CV es texto plano: nada de saltos de línea ni de estructura nueva
