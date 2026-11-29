@@ -5,5 +5,35 @@
       "maxFindings": 5,
       "maxChars": 8000
     }
+  },
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "design-system-font",
+        "value": "inter",
+        "createdAt": "2026-11-29T03:50:42.583Z",
+        "reason": "CV impreso A4 (replica del PDF original): fuera del alcance de DESIGN.md, que describe solo el ABM; fuentes elegidas por Claude como reemplazo de las del PDF, no confirmadas por el usuario"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "fraunces",
+        "createdAt": "2026-11-29T03:50:42.879Z",
+        "reason": "CV impreso A4 (replica del PDF original): fuera del alcance de DESIGN.md, que describe solo el ABM; fuentes elegidas por Claude como reemplazo de las del PDF, no confirmadas por el usuario"
+      },
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-11-29T03:50:43.238Z",
+        "reason": "CV impreso A4 (replica del PDF original): fuera del alcance de DESIGN.md, que describe solo el ABM; fuentes elegidas por Claude como reemplazo de las del PDF, no confirmadas por el usuario"
+      },
+      {
+        "rule": "overused-font",
+        "value": "fraunces",
+        "createdAt": "2026-11-29T03:50:43.409Z",
+        "reason": "CV impreso A4 (replica del PDF original): fuera del alcance de DESIGN.md, que describe solo el ABM; fuentes elegidas por Claude como reemplazo de las del PDF, no confirmadas por el usuario"
+      }
+    ]
   }
 }

@@ -1,5 +1,5 @@
 ---
-name: FDA — ABM de CVs
+name: Mis CVs (ABM de CVs, ruta /fda)
 description: Mesa de trabajo oscura donde la hoja A4 del CV es lo único que brilla.
 colors:
   mesa: "#14181d"
@@ -91,7 +91,7 @@ components:
     padding: "0.7rem 0.75rem"
 ---
 
-# Design System: FDA — ABM de CVs
+# Design System: Mis CVs (ABM de CVs, ruta /fda)
 
 Alcance: la ruta privada `/fda` (modo Operate). El portafolio público (`/`) es otra superficie con su propio mundo visual y sus tokens en `packages/config/tokens/tokens.css`; este documento no lo describe. El lenguaje descriptivo se infirió de lo implementado en `apps/web/src/components/Fda/Fda.module.css`, no de una entrevista.
 

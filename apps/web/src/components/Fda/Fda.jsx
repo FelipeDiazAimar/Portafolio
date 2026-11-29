@@ -314,8 +314,8 @@ export default function Fda() {
           <Ico nombre="atras" />
         </button>
         <button type="button" className={styles.marcaBoton} onClick={irASeguimiento} title="Ir a “Qué sigue” (H)">
-          <span className={styles.logo} aria-hidden="true">F</span>
-          <strong className={styles.marca}>FDA <small>CVs</small></strong>
+          <span className={styles.logo} aria-hidden="true">C</span>
+          <strong className={styles.marca}>Mis CVs</strong>
         </button>
         <span className={styles.espacio} />
         {oficial && (

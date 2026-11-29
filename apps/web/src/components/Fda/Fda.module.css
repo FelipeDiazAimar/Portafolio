@@ -995,57 +995,126 @@
 
 /* ───────── entrada ───────── */
 .login {
+  position: relative;
   min-height: 100dvh;
   display: grid;
   place-items: center;
   padding: 1rem;
+  overflow: hidden;
   background: var(--mesa);
 }
 
+/* la hoja A4 asoma detrás de la tarjeta, inclinada, como papel sobre la mesa */
+.loginHoja {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 24rem;
+  height: 34rem;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #2978ab 0 36%, #fff 36% 100%);
+  box-shadow: var(--papel-sombra);
+  transform: translate(-82%, -46%) rotate(-7deg);
+  filter: brightness(0.88);
+}
+
 .loginCaja {
-  width: min(100%, 23rem);
+  position: relative;
+  width: min(100%, 24rem);
   display: flex;
   flex-direction: column;
-  gap: 0.8rem;
-  padding: 1.8rem;
-  border: 1px solid var(--linea);
-  border-radius: 1rem;
+  gap: 1.1rem;
+  padding: 1.8rem 1.6rem 1.6rem;
+  border: 1px solid var(--linea-fuerte);
+  border-radius: 1.5rem;
   background: var(--panel);
-  box-shadow: var(--papel-sombra);
+  box-shadow: 0 28px 60px -20px rgba(0, 0, 0, 0.6), 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.loginLogo {
+  width: 2.8rem;
+  height: 2.8rem;
+  font-size: 1.3rem;
 }
 
 .loginCaja h1 {
-  margin: 0;
+  margin: 0 0 0.25rem;
   font-family: var(--t-titulos);
-  font-size: 2.2rem;
+  font-size: 2rem;
   font-weight: 800;
   letter-spacing: -0.03em;
-  line-height: 1;
+  line-height: 1.05;
 }
 
 .loginCaja p {
   margin: 0;
 }
 
-.loginCaja input {
-  padding: 0.7rem 0.85rem;
+.loginCampo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  color: var(--tenue);
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+.loginClave {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.15rem 0.25rem 0.15rem 1rem;
   border: 1px solid var(--linea-fuerte);
-  border-radius: 0.65rem;
+  border-radius: 999px;
   background: var(--mesa);
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
 
-.loginCaja input:focus {
+.loginClave:focus-within {
   border-color: var(--acento);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--acento) 22%, transparent);
 }
 
-.login .primario {
-  min-height: 2.6rem;
+.loginClave input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.55rem 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-size: 1rem;
+}
+
+.login .loginClave input:focus-visible {
+  outline: none;
+}
+
+.login .loginClave .circular {
+  width: 2.3rem;
+  height: 2.3rem;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--tenue);
+}
+
+.login .loginEntrar {
+  width: 100%;
+  min-height: 2.9rem;
+  font-size: 0.95rem;
 }
 
 .error {
   color: var(--mal);
   font-size: 0.86rem;
   overflow-wrap: anywhere;
+}
+
+@media (max-width: 700px) {
+  .loginHoja {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

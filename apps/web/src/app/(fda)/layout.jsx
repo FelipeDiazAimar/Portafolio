@@ -7,8 +7,8 @@ const codigo = JetBrains_Mono({ subsets: ['latin'], variable: '--fda-codigo', di
 
 // Layout aparte del portafolio: /fda es una herramienta privada, sin portada, header ni escenas 3D.
 export const metadata = {
-  title: 'FDA — CVs',
-  description: 'Administración privada de CVs.',
+  title: 'Mis CVs',
+  description: 'Mis currículums, uno por cada trabajo.',
   robots: { index: false, follow: false },
 };
 
