@@ -332,7 +332,7 @@ export default function Fda() {
         <button type="button" onClick={nuevoCv} disabled={ocupadoGlobal} className={styles.primario}>
           <Ico nombre="mas" /> <span className={styles.ocultoChico}>Nuevo CV</span>
         </button>
-        <Atajos abierto={ayuda} setAbierto={setAyuda} />
+        <span className={styles.soloEscritorio}><Atajos abierto={ayuda} setAbierto={setAyuda} /></span>
         <button type="button" className={styles.circular} onClick={alternarTema} aria-label="Cambiar tema" title="Cambiar tema"><Ico nombre="luna" /></button>
         <button type="button" className={styles.circular} onClick={cerrarSesion} aria-label="Cerrar sesión" title="Cerrar sesión"><Ico nombre="salir" /></button>
       </header>

@@ -1265,5 +1265,53 @@
       "reto": "",
       "metrica": ""
     }
+  },
+  {
+    "slug": "control-calidad-etiquetas",
+    "orden": 25,
+    "titulo": "Control de calidad de etiquetas",
+    "cliente": "MBRF (Marfrig) · Planta San Jorge",
+    "tipo": "laboral",
+    "periodo": "2026",
+    "estado": "demo",
+    "destacado": false,
+    "privado": true,
+    "color": "#e879f9",
+    "problema": "Una etiqueta mal impresa (línea blanca, tinta de más, letras recortadas) se descubre recién cuando la caja ya está pegada y en camino al cliente.",
+    "resumen": "Estación con cámara que revisa cada etiqueta impresa y dice OK, REVISAR o NO OK antes de pegarla en la caja, comparándola con la etiqueta ideal del editor.",
+    "contexto": "Probado con etiquetas y fotos simuladas; el ajuste con fotos reales de planta es el siguiente paso.",
+    "features": [
+      "Endereza la foto y la superpone sobre la etiqueta ideal para marcar diferencias con su tamaño en milímetros",
+      "Detecta sola qué etiqueta es y saca la foto cuando queda quieta, con aviso en verde o rojo, sonido y vibración",
+      "Lee el texto en vivo con OCR y los códigos de barras, y verifica cada campo",
+      "Mide una barra de control para encontrar elementos muertos del cabezal de la impresora",
+      "Historial con búsqueda por caja, filtros y descarga en CSV, y aprendizaje a partir de las capturas buenas",
+      "Pensada para el celular y desplegada con Docker en el servidor de planta"
+    ],
+    "metricas": [],
+    "stack": [
+      "python",
+      "flask",
+      "opencv",
+      "docker"
+    ],
+    "enlaces": {
+      "sitio": null,
+      "repo": null,
+      "repoFrontend": null,
+      "repoBackend": null
+    },
+    "imagenes": {
+      "portada": "/proyectos/control-calidad-etiquetas/portada.webp",
+      "logo": "/proyectos/control-calidad-etiquetas/logo.webp",
+      "movil": null,
+      "completa": null
+    },
+    "caso": {
+      "problema": "",
+      "solucion": "",
+      "reto": "",
+      "metrica": ""
+    }
   }
 ]

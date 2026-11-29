@@ -23,15 +23,15 @@ const ESTADOS_VALIDOS = ['produccion', 'demo'];
 const KEBAB_CASE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 // (1) 14 proyectos, slug único en kebab-case y orden 1–15 sin huecos.
-test('proyectos: 24 proyectos con slug único kebab-case y orden 1-24 sin huecos', () => {
-  assert.equal(proyectos.length, 24);
+test('proyectos: 25 proyectos con slug único kebab-case y orden 1-25 sin huecos', () => {
+  assert.equal(proyectos.length, 25);
   const slugs = proyectos.map((proyecto) => proyecto.slug);
   assert.equal(new Set(slugs).size, slugs.length);
   for (const slug of slugs) {
     assert.match(slug, KEBAB_CASE, `slug no kebab-case: ${slug}`);
   }
   const ordenes = proyectos.map((proyecto) => proyecto.orden).sort((a, b) => a - b);
-  assert.deepEqual(ordenes, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]);
+  assert.deepEqual(ordenes, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25]);
 });
 
 // (2) tipo y estado dentro de los valores permitidos.
@@ -107,18 +107,18 @@ test('tecnologias: ids únicos e iconos importados', () => {
   }
 });
 
-// (8) resumenCifras() da { total: 24, clientes: 5, laborales: 9 }.
-test('resumenCifras: da { total: 24, clientes: 5, laborales: 9 }', () => {
-  assert.deepEqual(resumenCifras(), { total: 24, clientes: 5, laborales: 9 });
+// (8) resumenCifras() da { total: 25, clientes: 5, laborales: 10 }.
+test('resumenCifras: da { total: 25, clientes: 5, laborales: 10 }', () => {
+  assert.deepEqual(resumenCifras(), { total: 25, clientes: 5, laborales: 10 });
 });
 
 // La librería expone el catálogo ordenado por `orden`.
 test('listarProyectos: ordenados por orden y con acceso por slug', () => {
   const lista = listarProyectos();
-  assert.equal(lista.length, 24);
+  assert.equal(lista.length, 25);
   assert.deepEqual(
     lista.map((proyecto) => proyecto.orden),
-    [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24],
+    [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25],
   );
   assert.equal(obtenerProyecto('neifert').titulo, 'Neifert Automotores');
   assert.equal(obtenerProyecto('no-existe'), null);

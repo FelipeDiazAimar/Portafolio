@@ -67,6 +67,7 @@ export const TECNOLOGIAS = [
   { id: 'nestjs', color: '#E0234E', nombre: 'NestJS', icono: 'SiNestjs', sigla: 'Ne', href: 'https://nestjs.com' },
   { id: 'dotnet', color: '#512BD4', nombre: '.NET', icono: 'SiDotnet', sigla: '.N', href: 'https://dotnet.microsoft.com' },
   { id: 'angular', color: '#DD0031', nombre: 'Angular', icono: 'SiAngular', sigla: 'Ng', href: 'https://angular.dev' },
+  { id: 'opencv', color: '#5C3EE8', nombre: 'OpenCV', icono: 'SiOpencv', sigla: 'CV', href: 'https://opencv.org' },
   { id: 'claude', color: '#D97757', nombre: 'Claude', icono: 'SiClaude', sigla: 'Cl', href: 'https://claude.com' },
 ];
 

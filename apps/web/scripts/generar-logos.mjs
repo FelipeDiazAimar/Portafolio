@@ -46,6 +46,7 @@ const MAPA = {
   'openage-lan': { sigla: 'OA', brand: 'OpenAge-LAN' },
   'campus-utn': { sigla: 'CU', brand: 'Campus UTN' },
   ares: { sigla: 'AR', brand: 'ARES' },
+  'control-calidad-etiquetas': { sigla: 'CCE', brand: 'Control de Etiquetas' },
   'mini-resolver-hud': { sigla: 'HUD', brand: 'MiniResolverHUD' },
 };
 

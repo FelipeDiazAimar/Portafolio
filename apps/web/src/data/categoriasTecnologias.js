@@ -13,7 +13,7 @@ export const CATEGORIAS = [
   { id: 'animacion', nombre: '3D y animación', tecnologias: ['framer', 'gsap', 'threejs', 'webgl', 'lenis', 'godot'] },
   { id: 'backend', nombre: 'Backend', tecnologias: ['node', 'express', 'socketio', 'flask', 'jwt', 'sequelize', 'nestjs', 'dotnet'] },
   { id: 'datos', nombre: 'Datos', tecnologias: ['supabase', 'postgresql', 'mysql', 'sqlite', 'sqlserver', 'firebase', 'awss3'] },
-  { id: 'ia', nombre: 'IA', tecnologias: ['gemini', 'openrouter', 'genkit', 'mcp', 'claude'] },
+  { id: 'ia', nombre: 'IA', tecnologias: ['gemini', 'openrouter', 'genkit', 'mcp', 'claude', 'opencv'] },
   { id: 'integraciones', nombre: 'Integraciones', tecnologias: ['sap', 'mercadopago', 'whatsapp', 'activedirectory'] },
   { id: 'infra', nombre: 'Infra y DevOps', tecnologias: ['docker', 'vercel', 'render', 'cloudflare', 'kubernetes', 'git', 'github'] },
   { id: 'calidad', nombre: 'Calidad', tecnologias: ['vitest', 'testinglibrary', 'prettier', 'eslint'] },

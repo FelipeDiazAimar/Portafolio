@@ -33,6 +33,7 @@ import {
   SiDocker,
   SiKubernetes,
   SiNestjs,
+  SiOpencv,
   SiDotnet,
   SiAngular,
   SiVercel,

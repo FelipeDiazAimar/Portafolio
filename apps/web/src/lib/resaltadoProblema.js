@@ -12,6 +12,7 @@ export const FRASES_CLAVE = {
   'campus-utn': ['incómodo desde el celular', 'llevan muchos pasos'],
   ares: ['repartidas en carpetas', 'imposibles de volver a consultar'],
   'mini-resolver-hud': ['cambiar de ventana', 'se pierde el hilo'],
+  'control-calidad-etiquetas': ['mal impresa', 'la caja ya está pegada'],
   'mbrf-control': ['planillas', 'datalake'],
   neifert: ['WhatsApp e Instagram', 'sin catálogo propio', 'los leads se perdían'],
   'dario-martinez': ['presencia web', 'control de stock', 'papel y planillas'],

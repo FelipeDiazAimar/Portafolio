@@ -219,7 +219,7 @@ const EditorCv = forwardRef(function EditorCv({ cv, alActualizar, alDuplicar, al
       <div className={styles.cuerpo}>
         <div className={styles.colHoja}>
           <p className={styles.pista}>
-            <Ico nombre="lapiz" tam={14} /> Hacé clic en cualquier texto de la hoja para editarlo. Ctrl + S guarda.
+            <Ico nombre="lapiz" tam={14} /> Tocá cualquier texto de la hoja para editarlo.<span className={styles.soloEscritorio}> Ctrl + S guarda.</span>
           </p>
           {excede && (
             <p className={styles.excede} role="alert">

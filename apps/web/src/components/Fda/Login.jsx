@@ -27,14 +27,30 @@ export default function Login({ habilitado, alEntrar }) {
 
   return (
     <div className={`${styles.tema} ${styles.login}`}>
-      {/* una hoja A4 asomando detrás: el papel sobre la mesa, igual que dentro del ABM */}
-      <div className={styles.loginHoja} aria-hidden="true" />
+      <div className={styles.loginEscena}>
+      {/* tres hojas A4 sobre la mesa, en abanico: el mismo papel que se edita adentro */}
+      <div className={styles.loginMesa} aria-hidden="true">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className={`${styles.hojita} ${styles[`hojita${i}`]}`}>
+            <span className={styles.hojitaLado}>
+              <i className={styles.hojitaFoto} />
+              <i /><i /><i /><i />
+            </span>
+            <span className={styles.hojitaCuerpo}>
+              <b /><i /><i /><i /><b /><i /><i /><i /><i /><b /><i /><i />
+            </span>
+          </div>
+        ))}
+      </div>
 
       <form className={styles.loginCaja} onSubmit={enviar}>
-        <span className={`${styles.logo} ${styles.loginLogo}`} aria-hidden="true">C</span>
+        <div className={styles.loginMarca}>
+          <span className={`${styles.logo} ${styles.loginLogo}`} aria-hidden="true">C</span>
+          <span className={styles.loginPrivado}><Ico nombre="candado" tam={13} /> Acceso privado</span>
+        </div>
         <div>
           <h1>Mis CVs</h1>
-          <p className={styles.tenue}>Un currículum para cada trabajo, siempre a mano.</p>
+          <p className={styles.loginLema}>Un currículum para cada trabajo, siempre a mano.</p>
         </div>
 
         {habilitado ? (
@@ -57,7 +73,7 @@ export default function Login({ habilitado, alEntrar }) {
             </label>
             {error && <p className={styles.error} role="alert">{error}</p>}
             <button type="submit" className={`${styles.primario} ${styles.loginEntrar}`} disabled={enviando || !password}>
-              {enviando ? 'Entrando…' : 'Entrar'}
+              {enviando ? 'Entrando…' : <>Entrar <Ico nombre="adelante" tam={16} /></>}
             </button>
           </>
         ) : (
@@ -66,6 +82,7 @@ export default function Login({ habilitado, alEntrar }) {
           </p>
         )}
       </form>
+      </div>
     </div>
   );
 }
