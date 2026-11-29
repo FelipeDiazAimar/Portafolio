@@ -11,7 +11,10 @@ const nextConfig = {
   async rewrites() {
     return {
       // El link histórico del CV sigue vivo: ahora entrega el CV oficial (el que se marca en /fda).
-      beforeFiles: [{ source: '/CV-Felipe-Diaz-Aimar.pdf', destination: '/cv/oficial/pdf' }],
+      beforeFiles: [
+        { source: '/CV-Felipe-Diaz-Aimar.pdf', destination: '/cv/oficial/pdf' },
+        { source: '/CV-Felipe-Diaz-Aimar-EN.pdf', destination: '/cv/oficial-en/pdf' },
+      ],
     };
   },
   // La sección Contacto vive en la página principal (#contacto); la ruta vieja, con un formulario
@@ -23,6 +26,7 @@ const nextConfig = {
       { source: '/sobre-mi', destination: '/#sobre-mi', permanent: false },
       // /cv a secas = el CV oficial, en HTML
       { source: '/cv', destination: '/cv/oficial', permanent: false },
+      { source: '/cv/en', destination: '/cv/oficial-en', permanent: false },
     ];
   },
 };

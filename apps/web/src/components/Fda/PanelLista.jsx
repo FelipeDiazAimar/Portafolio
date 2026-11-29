@@ -34,7 +34,7 @@ function ordenar(lista, orden) {
 function agrupar(lista, orden) {
   const oficial = lista.filter((cv) => cv.oficial);
   const resto = ordenar(lista.filter((cv) => !cv.oficial), orden);
-  const grupos = oficial.length ? [{ clave: 'oficial', titulo: 'Oficial del portafolio', cvs: oficial }] : [];
+  const grupos = oficial.length ? [{ clave: 'oficial', titulo: oficial.length > 1 ? 'Oficiales del portafolio' : 'Oficial del portafolio', cvs: oficial }] : [];
   if (orden === 'recientes' || orden === 'antiguos') {
     for (const cv of resto) {
       const clave = cv.fecha.slice(0, 7);
@@ -59,6 +59,7 @@ function Tarjeta({ cv, activa, alElegir }) {
         <span className={styles.tarjetaTitulo}>
           {cv.oficial && <Ico nombre="estrella" tam={13} className={styles.estrella} />}
           <span>{cv.titulo}</span>
+          {cv.idioma === 'en' && <small title="CV en inglés">EN</small>}
         </span>
         <span className={styles.tarjetaPuesto}>{[cv.puesto, cv.empresa].filter(Boolean).join(' · ') || 'Sin puesto ni empresa'}</span>
         <span className={styles.tarjetaPie}>

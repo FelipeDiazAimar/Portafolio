@@ -3,6 +3,15 @@
 // las páginas de cada proyecto). Cada frase tiene que aparecer tal cual en `problema`.
 export const FRASES_CLAVE = {
   'mbrf-captura': ['terminales legacy de los 90', 'sin peso automático', 'SAP desfasado'],
+  'trazabilidad-elaborados': ['sistemas viejos y planillas', 'sin trazabilidad de lotes', 'un paso atrás'],
+  'sage-gastos-exportacion': ['se cargaban a mano', 'línea por línea', 'errores y retrasos'],
+  'paubot-formulacion': ['se hacía en Excel', 'sin cruzar lo que hay en SAP'],
+  'traza-sf-migracion': ['panel viejo', 'difícil de mantener'],
+  spraychilling: ['sin documentación', 'nadie podía cambiarlo ni auditarlo'],
+  'openage-lan': ['tiene que dar lo mismo en todas las máquinas', 'sin servidor central'],
+  'campus-utn': ['incómodo desde el celular', 'llevan muchos pasos'],
+  ares: ['repartidas en carpetas', 'imposibles de volver a consultar'],
+  'mini-resolver-hud': ['cambiar de ventana', 'se pierde el hilo'],
   'mbrf-control': ['planillas', 'datalake'],
   neifert: ['WhatsApp e Instagram', 'sin catálogo propio', 'los leads se perdían'],
   'dario-martinez': ['presencia web', 'control de stock', 'papel y planillas'],

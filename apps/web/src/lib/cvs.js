@@ -32,7 +32,7 @@ export function slug(texto) {
 
 // CV-Felipe-Diaz-Aimar-<empresa o título>.<extensión>; el oficial va sin sufijo.
 export function nombreArchivo(cv, extension = 'pdf') {
-  const sufijo = cv?.oficial ? '' : slug(cv?.empresa || cv?.puesto || cv?.titulo);
+  const sufijo = cv?.oficial ? (cv.idioma === 'en' ? 'EN' : '') : slug(cv?.empresa || cv?.puesto || cv?.titulo);
   return `CV-Felipe-Diaz-Aimar${sufijo ? `-${sufijo}` : ''}.${extension}`;
 }
 

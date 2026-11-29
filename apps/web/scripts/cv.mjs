@@ -11,7 +11,7 @@ const cvs = require('../../api/src/services/cvs.service.js');
 const AYUDA = `CVs del ABM /fda
 
   listar                              lista todos (id corto, fecha, estado, oficial, título)
-  ver <id|oficial> [--html salida]    muestra los datos; con --html guarda el HTML en ese archivo
+  ver <id|oficial|oficial-en> [--html salida]    muestra los datos; con --html guarda el HTML en ese archivo
   crear --html <archivo> --titulo "…" [opciones]
   actualizar <id> [--html <archivo>] [opciones]
   oficial <id>                        lo marca como el CV del portafolio
@@ -25,7 +25,8 @@ Opciones (crear / actualizar):
   --url "https://…"                   enlace a la oferta
   --contexto <archivo|texto>          contexto del trabajo (si es una ruta existente, se lee el archivo)
   --notas <archivo|texto>             notas (qué se cambió y por qué)
-  --oficial                           (sólo crear) dejarlo como oficial
+  --oficial                           (sólo crear) dejarlo como oficial de su idioma
+  --idioma es|en                      idioma del CV (por defecto el de <html lang>); hay un oficial por idioma
 
 <id> acepta el uuid completo o los primeros caracteres que muestra "listar".`;
 
@@ -73,11 +74,11 @@ async function datosDe(opciones) {
 }
 
 const corto = (id) => id.replace(/-/g, '').slice(0, 8);
-const resumen = (cv) => `${corto(cv.id)}  ${cv.fecha}  ${cv.estado.padEnd(10)} ${cv.oficial ? '★ OFICIAL ' : '          '}${cv.titulo}${cv.puesto || cv.empresa ? `  [${[cv.puesto, cv.empresa].filter(Boolean).join(' · ')}]` : ''}`;
+const resumen = (cv) => `${corto(cv.id)}  ${cv.fecha}  ${cv.estado.padEnd(10)} ${cv.oficial ? `★ OFICIAL ${(cv.idioma ?? 'es').toUpperCase()} ` : `${(cv.idioma ?? 'es').padEnd(3)}       `}${cv.titulo}${cv.puesto || cv.empresa ? `  [${[cv.puesto, cv.empresa].filter(Boolean).join(' · ')}]` : ''}`;
 
 async function obtenerPorId(id) {
-  if (id === 'oficial') {
-    const oficial = await cvs.obtenerOficial();
+  if (id === 'oficial' || id === 'oficial-en' || id === 'oficial-es') {
+    const oficial = await cvs.obtenerOficial(id === 'oficial-en' ? 'en' : 'es');
     if (!oficial) throw new Error('Todavía no hay un CV oficial');
     return oficial;
   }

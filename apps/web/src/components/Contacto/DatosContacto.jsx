@@ -39,6 +39,9 @@ export default function DatosContacto({ nombre }) {
             <small>PDF</small>
           </span>
         </a>
+        <a className={styles.cvIngles} href="/CV-Felipe-Diaz-Aimar-EN.pdf" download="CV-Felipe-Diaz-Aimar-EN.pdf" lang="en">
+          Resume in English (PDF)
+        </a>
       </div>
       <ul className={styles.lista} data-revelar="grupo">
         {DATOS_CONTACTO.map((dato) => {

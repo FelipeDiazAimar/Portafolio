@@ -215,7 +215,7 @@ export default function Fda() {
     if (cv) {
       await cargarLista();
       setCvActual((actual) => (actual?.id === id ? { ...actual, ...cv } : actual));
-      avisar('Ahora es el CV oficial del portafolio');
+      avisar(`Ahora es el CV oficial del portafolio en ${cv.idioma === 'en' ? 'inglés' : 'español'}`);
     }
   }
 
@@ -258,7 +258,9 @@ export default function Fda() {
     setFase('login');
   }
 
-  const oficial = lista.find((cv) => cv.oficial);
+  const oficiales = lista.filter((cv) => cv.oficial); // uno por idioma
+  const oficial = oficiales.find((cv) => cv.idioma !== 'en');
+  const oficialDe = (cv) => oficiales.find((o) => (o.idioma ?? 'es') === (cv?.idioma ?? 'es'));
 
   // Atajos de una tecla. Siempre ven las acciones más recientes (la ref se actualiza en cada render).
   const atajos = useRef({});
@@ -318,12 +320,12 @@ export default function Fda() {
           <strong className={styles.marca}>Mis CVs</strong>
         </button>
         <span className={styles.espacio} />
-        {oficial && (
-          <button type="button" className={styles.chipOficial} onClick={() => elegir(oficial.id)} title="Abrir el CV oficial del portafolio">
+        {oficiales.map((o) => (
+          <button key={o.id} type="button" className={styles.chipOficial} onClick={() => elegir(o.id)} title={`Abrir el CV oficial del portafolio en ${o.idioma === 'en' ? 'inglés' : 'español'}`}>
             <Ico nombre="estrella" tam={14} />
-            <span>{oficial.titulo}</span>
+            <span>{(o.idioma ?? 'es').toUpperCase()} · {o.titulo}</span>
           </button>
-        )}
+        ))}
         <a className={`${styles.enlacePildora} ${styles.ocultoChico}`} href="/" target="_blank" rel="noopener noreferrer">
           <Ico nombre="externo" tam={14} /> Portafolio
         </a>
@@ -367,7 +369,7 @@ export default function Fda() {
             alBorrar={borrar}
             alCambiarSucio={setSucio}
             avisar={avisar}
-            oficialActual={oficial && oficial.id !== cvActual.id ? oficial.titulo : null}
+            oficialActual={oficialDe(cvActual) && oficialDe(cvActual).id !== cvActual.id ? oficialDe(cvActual).titulo : null}
           />
         )}
         {!cargandoCv && !cvActual && <Seguimiento lista={lista} alElegir={elegir} alCargarBase={cargarBaseComoOficial} ocupado={ocupadoGlobal} />}

@@ -38,6 +38,15 @@ const MAPA = {
   movii: { sigla: 'M', brand: 'Movii' },
   'crm-inmobiliaria': { sigla: 'CRM', brand: 'CRM' },
   portafolio: { sigla: 'FD', brand: 'Portafolio' },
+  'trazabilidad-elaborados': { sigla: 'TE', brand: 'Trazabilidad Elaborados' },
+  'sage-gastos-exportacion': { sigla: 'SAGE', brand: 'SAGE' },
+  'paubot-formulacion': { sigla: 'PB', brand: 'PAUBOT' },
+  'traza-sf-migracion': { sigla: 'TSF', brand: 'Migración Traza SF' },
+  spraychilling: { sigla: 'SC', brand: 'SprayChilling' },
+  'openage-lan': { sigla: 'OA', brand: 'OpenAge-LAN' },
+  'campus-utn': { sigla: 'CU', brand: 'Campus UTN' },
+  ares: { sigla: 'AR', brand: 'ARES' },
+  'mini-resolver-hud': { sigla: 'HUD', brand: 'MiniResolverHUD' },
 };
 
 const dormir = (ms) => new Promise((res) => setTimeout(res, ms));

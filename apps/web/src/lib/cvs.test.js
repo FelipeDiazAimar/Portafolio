@@ -12,6 +12,7 @@ test('slug saca acentos y símbolos', () => {
 
 test('nombreArchivo: el oficial va sin sufijo, el resto con empresa', () => {
   assert.equal(nombreArchivo({ oficial: true, empresa: 'Acme' }), 'CV-Felipe-Diaz-Aimar.pdf');
+  assert.equal(nombreArchivo({ oficial: true, idioma: 'en' }), 'CV-Felipe-Diaz-Aimar-EN.pdf');
   assert.equal(nombreArchivo({ empresa: 'Acme SA' }, 'html'), 'CV-Felipe-Diaz-Aimar-acme-sa.html');
   assert.equal(nombreArchivo({ titulo: 'Para Globant' }), 'CV-Felipe-Diaz-Aimar-para-globant.pdf');
 });

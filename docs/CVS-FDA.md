@@ -6,7 +6,7 @@ Guía para armar, guardar y publicar CVs. **Si sos la IA y Felipe te pide "armam
 
 - `/fda` (https://aimarfelipe.vercel.app/fda): ABM privado (con contraseña) de CVs. Lista de CVs con fecha, puesto, empresa, estado y el contexto de la oferta; editor de HTML con vista previa A4; descargar PDF/HTML, copiar, hacer oficial, compartir (WhatsApp, correo, enlace, archivo) y borrar.
 - Cada CV es **un documento HTML completo** (HTML + CSS, sin scripts) guardado en Supabase, tabla `cvs`. El PDF se genera del mismo HTML con Chromium.
-- **CV oficial** = el que usa el portafolio. El botón "Descargar CV" del footer apunta a `/CV-Felipe-Diaz-Aimar.pdf`, que ahora entrega el PDF del oficial (`/cv/oficial/pdf`). Hay como máximo uno.
+- **CV oficial** = el que usa el portafolio. El botón "Descargar CV" del footer apunta a `/CV-Felipe-Diaz-Aimar.pdf`, que ahora entrega el PDF del oficial (`/cv/oficial/pdf`). Hay **uno por idioma**: español (`/cv/oficial`, `/CV-Felipe-Diaz-Aimar.pdf`) e inglés (`/cv/oficial-en`, `/CV-Felipe-Diaz-Aimar-EN.pdf`, link "Resume in English" en el footer). El idioma se toma de `<html lang>` o de `--idioma es|en`. Requiere correr una vez `apps/api/supabase/004_cvs_idioma.sql` en Supabase; hasta entonces todo cuenta como español y hay un solo oficial.
 - El dominio vigente del portafolio es **https://aimarfelipe.vercel.app** (va en la franja inferior de cada CV).
 
 ## Qué hay en la pantalla

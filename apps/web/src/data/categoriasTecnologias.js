@@ -7,11 +7,11 @@ export const CATEGORIAS = [
     nombre: 'Frontend',
     tecnologias: [
       'nextjs', 'react', 'vite', 'tailwind', 'shadcn', 'mui', 'zustand', 'tanstack', 'radix',
-      'reacthookform', 'zod', 'reactrouter', 'axios', 'recharts', 'expo', 'electron',
+      'reacthookform', 'zod', 'reactrouter', 'axios', 'recharts', 'expo', 'electron', 'angular',
     ],
   },
   { id: 'animacion', nombre: '3D y animación', tecnologias: ['framer', 'gsap', 'threejs', 'webgl', 'lenis', 'godot'] },
-  { id: 'backend', nombre: 'Backend', tecnologias: ['node', 'express', 'socketio', 'flask', 'jwt', 'sequelize'] },
+  { id: 'backend', nombre: 'Backend', tecnologias: ['node', 'express', 'socketio', 'flask', 'jwt', 'sequelize', 'nestjs', 'dotnet'] },
   { id: 'datos', nombre: 'Datos', tecnologias: ['supabase', 'postgresql', 'mysql', 'sqlite', 'sqlserver', 'firebase', 'awss3'] },
   { id: 'ia', nombre: 'IA', tecnologias: ['gemini', 'openrouter', 'genkit', 'mcp', 'claude'] },
   { id: 'integraciones', nombre: 'Integraciones', tecnologias: ['sap', 'mercadopago', 'whatsapp', 'activedirectory'] },

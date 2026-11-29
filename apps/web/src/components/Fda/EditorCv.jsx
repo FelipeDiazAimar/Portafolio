@@ -144,7 +144,7 @@ const EditorCv = forwardRef(function EditorCv({ cv, alActualizar, alDuplicar, al
             {base.actualizado && base.actualizado !== base.creado && <span title="Último guardado">editado {fechaHora(base.actualizado)}</span>}
             {base.oficial && (
               <span className={`${styles.insignia} ${styles.insigniaOficial}`}>
-                <Ico nombre="estrella" tam={12} /> Oficial del portafolio
+                <Ico nombre="estrella" tam={12} /> Oficial del portafolio · {base.idioma === 'en' ? 'inglés' : 'español'}
               </span>
             )}
             {sucio && <span className={`${styles.insignia} ${styles.insigniaSucio}`}>Sin guardar</span>}
@@ -189,7 +189,7 @@ const EditorCv = forwardRef(function EditorCv({ cv, alActualizar, alDuplicar, al
                       else setConfirma('oficial');
                     }}
                   >
-                    Hacer oficial del portafolio
+                    Hacer oficial del portafolio ({base.idioma === 'en' ? 'inglés' : 'español'})
                   </OpcionMenu>
                 )}
                 <OpcionMenu icono="papelera" onClick={() => { cerrar(); setConfirma('borrar'); }}>Borrar este CV</OpcionMenu>
@@ -209,7 +209,7 @@ const EditorCv = forwardRef(function EditorCv({ cv, alActualizar, alDuplicar, al
       {confirma === 'oficial' && (
         <div className={styles.confirmacion} role="alertdialog" aria-label="Confirmar CV oficial">
           <span>
-            {oficialActual ? `«${oficialActual}» deja de ser el oficial y este lo reemplaza` : 'Este pasa a ser el CV que se descarga desde el portafolio'}.
+            {oficialActual ? `«${oficialActual}» deja de ser el oficial en ${base.idioma === 'en' ? 'inglés' : 'español'} y este lo reemplaza` : `Este pasa a ser el CV en ${base.idioma === 'en' ? 'inglés' : 'español'} que se descarga desde el portafolio (el oficial del otro idioma no cambia)`}.
           </span>
           <button type="button" className={styles.primario} onClick={() => { setConfirma(null); alOficial(cv.id); }}>Hacer oficial</button>
           <button type="button" onClick={() => setConfirma(null)}>Cancelar</button>

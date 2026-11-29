@@ -826,5 +826,444 @@
       "reto": "",
       "metrica": ""
     }
+  },
+  {
+    "slug": "trazabilidad-elaborados",
+    "orden": 16,
+    "titulo": "Sistema de trazabilidad de elaborados",
+    "cliente": "MBRF (Marfrig) · 4 plantas",
+    "tipo": "laboral",
+    "periodo": "2026",
+    "estado": "produccion",
+    "destacado": true,
+    "privado": true,
+    "color": "#f59e0b",
+    "problema": "La producción de elaborados se registraba en sistemas viejos y planillas, sin trazabilidad de lotes y con un SAP que siempre iba un paso atrás de la planta.",
+    "resumen": "Plataforma web que sigue cada lote desde la materia prima hasta el pallet terminado en cuatro plantas, integrada con SAP y pensada para las tablets y balanzas de planta.",
+    "contexto": "Un solo producto con una base y un servidor por planta, más un agente que mantiene cada servidor actualizado. Desarrollo propio de punta a punta, con usuarios de planta como interlocutores.",
+    "features": [
+      "Recepción y consumo de materia prima, pallets, etiquetado, lotes y traslados",
+      "Integración con SAP por OData y lectura de SAP HANA",
+      "Planeamiento semanal por planta, con Excel y mails de planificación",
+      "Planificador de vencimientos (primero vence, primero sale) y stock proyectado",
+      "Calidad, tableros de gestión y monitor de planta",
+      "Maestro de materiales con copia diaria desde el datalake",
+      "Login con Active Directory, roles por planta y teclado en pantalla",
+      "Agente de despliegue por servidor de planta"
+    ],
+    "metricas": [],
+    "stack": [
+      "react",
+      "vite",
+      "node",
+      "express",
+      "postgresql",
+      "sqlserver",
+      "socketio",
+      "sap",
+      "mui",
+      "activedirectory",
+      "docker"
+    ],
+    "enlaces": {
+      "sitio": null,
+      "repo": null,
+      "repoFrontend": null,
+      "repoBackend": null
+    },
+    "imagenes": {
+      "portada": "/proyectos/trazabilidad-elaborados/portada.webp",
+      "logo": "/proyectos/trazabilidad-elaborados/logo.webp",
+      "movil": null,
+      "completa": null
+    },
+    "caso": {
+      "problema": "",
+      "solucion": "",
+      "reto": "",
+      "metrica": ""
+    }
+  },
+  {
+    "slug": "sage-gastos-exportacion",
+    "orden": 17,
+    "titulo": "Automatización de gastos de exportación",
+    "cliente": "MBRF (Marfrig) · Comercio exterior",
+    "tipo": "laboral",
+    "periodo": "2026",
+    "estado": "produccion",
+    "destacado": false,
+    "privado": true,
+    "color": "#22d3ee",
+    "problema": "Los gastos de exportación llegaban en facturas de distintos proveedores y se cargaban a mano en SAP, línea por línea, con errores y retrasos.",
+    "resumen": "Lee las facturas con OCR, las valida contra los contratos marco de SAP y arma las solicitudes de pedido, con revisión humana antes de enviar.",
+    "contexto": "Los lectores de cada proveedor se generan con IA a partir de facturas reales, y un modo de prueba permite ensayar contra SAP sin escribir en producción.",
+    "features": [
+      "Lectura de facturas en PDF con OCR y un motor de extracción genérico",
+      "Lectores por proveedor creados con IA",
+      "Validación contra contratos marco de SAP y armado de solicitudes de pedido",
+      "Ingesta de facturas por correo y por API",
+      "Cliente de SAP con modo apagado, de prueba y real",
+      "Login con Active Directory y administración de usuarios"
+    ],
+    "metricas": [],
+    "stack": [
+      "python",
+      "flask",
+      "sap",
+      "activedirectory",
+      "docker",
+      "gemini"
+    ],
+    "enlaces": {
+      "sitio": null,
+      "repo": null,
+      "repoFrontend": null,
+      "repoBackend": null
+    },
+    "imagenes": {
+      "portada": "/proyectos/sage-gastos-exportacion/portada.webp",
+      "logo": "/proyectos/sage-gastos-exportacion/logo.webp",
+      "movil": null,
+      "completa": null
+    },
+    "caso": {
+      "problema": "",
+      "solucion": "",
+      "reto": "",
+      "metrica": ""
+    }
+  },
+  {
+    "slug": "paubot-formulacion",
+    "orden": 18,
+    "titulo": "PAUBOT · Planificación de formulación",
+    "cliente": "MBRF (Marfrig) · Hamburguesas",
+    "tipo": "laboral",
+    "periodo": "2026",
+    "estado": "produccion",
+    "destacado": false,
+    "privado": true,
+    "color": "#fb7185",
+    "problema": "Decidir qué fórmulas producir con el stock disponible se hacía en Excel, sin cruzar lo que hay en SAP con los costos ni con las reglas de cada planta.",
+    "resumen": "Motor que cruza el stock de SAP con fórmulas y precios para proponer qué y cuánto formular en cada planta, calibrado con los Excel reales de dos plantas.",
+    "contexto": "El stock de SAP se consolida por lote contra un catálogo de materiales homologados antes de entrar al cálculo.",
+    "features": [
+      "Stock de SAP consolidado por lote y homologado contra un catálogo propio",
+      "Motor de formulación con fórmulas, precios y restricciones por planta",
+      "Contrastado con los Excel que usaba cada planta",
+      "Esquema propio en PostgreSQL con historial de cálculos",
+      "Despliegue con Docker en el repositorio corporativo"
+    ],
+    "metricas": [],
+    "stack": [
+      "react",
+      "typescript",
+      "node",
+      "express",
+      "postgresql",
+      "sap",
+      "docker"
+    ],
+    "enlaces": {
+      "sitio": null,
+      "repo": null,
+      "repoFrontend": null,
+      "repoBackend": null
+    },
+    "imagenes": {
+      "portada": "/proyectos/paubot-formulacion/portada.webp",
+      "logo": "/proyectos/paubot-formulacion/logo.webp",
+      "movil": null,
+      "completa": null
+    },
+    "caso": {
+      "problema": "",
+      "solucion": "",
+      "reto": "",
+      "metrica": ""
+    }
+  },
+  {
+    "slug": "traza-sf-migracion",
+    "orden": 19,
+    "titulo": "Traza SF · Migración de vistas",
+    "cliente": "MBRF (Marfrig) · Faena",
+    "tipo": "laboral",
+    "periodo": "2026",
+    "estado": "produccion",
+    "destacado": false,
+    "privado": true,
+    "color": "#34d399",
+    "problema": "Las vistas operativas de faena vivían en un panel viejo, difícil de mantener y con datos en copias distintas de las que usaba el resto de la planta.",
+    "resumen": "Migración de las pantallas del panel anterior a la plataforma Traza SF, con lectura directa de SAP, permisos por usuario y el editor de etiquetas integrado.",
+    "contexto": "Trabajo en equipo sobre un producto compartido: las vistas se migraron una a una, comparándolas con el panel original antes de darlo de baja.",
+    "features": [
+      "Stock y asignación de cámaras, abasto y pedidos, traslados y balance",
+      "Monitor de despostada y palco en vivo",
+      "Editor de etiquetas y puntos críticos de control integrados",
+      "Lectura directa de SAP en lugar de copias intermedias",
+      "Permisos por usuario y por sección"
+    ],
+    "metricas": [],
+    "stack": [
+      "react",
+      "vite",
+      "node",
+      "express",
+      "postgresql",
+      "sap",
+      "tailwind",
+      "shadcn"
+    ],
+    "enlaces": {
+      "sitio": null,
+      "repo": null,
+      "repoFrontend": null,
+      "repoBackend": null
+    },
+    "imagenes": {
+      "portada": "/proyectos/traza-sf-migracion/portada.webp",
+      "logo": "/proyectos/traza-sf-migracion/logo.webp",
+      "movil": null,
+      "completa": null
+    },
+    "caso": {
+      "problema": "",
+      "solucion": "",
+      "reto": "",
+      "metrica": ""
+    }
+  },
+  {
+    "slug": "spraychilling",
+    "orden": 20,
+    "titulo": "SprayChilling · Réplica y reemplazo",
+    "cliente": "MBRF (Marfrig) · Planta San Jorge",
+    "tipo": "laboral",
+    "periodo": "2026",
+    "estado": "demo",
+    "destacado": false,
+    "privado": true,
+    "color": "#38bdf8",
+    "problema": "El sistema de termometría de las cámaras corría en servicios sin documentación ni código fuente a mano: nadie podía cambiarlo ni auditarlo con seguridad.",
+    "resumen": "Réplica por ingeniería inversa del sistema de termometría (servicios de PLC, APIs y web) y su reemplazo por una API NestJS y una web React, comparando cada endpoint contra el original.",
+    "contexto": "Se migra por etapas sin apagar nada hasta que lo nuevo da igual que lo viejo. Las órdenes a los PLC quedan apagadas hasta acordar una ventana con la planta.",
+    "features": [
+      "Servicios y APIs reconstruidos por ingeniería inversa y validados contra producción",
+      "API NestJS sobre la misma base SQL Server, con contratos compartidos",
+      "Herramienta de paridad que compara cada respuesta contra el sistema anterior",
+      "Autenticación con cookie segura y permisos por sección",
+      "Correcciones auditadas: motivo obligatorio y registro inmutable",
+      "Órdenes a los PLC detrás de un interruptor"
+    ],
+    "metricas": [],
+    "stack": [
+      "react",
+      "typescript",
+      "nestjs",
+      "sqlserver",
+      "dotnet",
+      "angular",
+      "docker"
+    ],
+    "enlaces": {
+      "sitio": null,
+      "repo": null,
+      "repoFrontend": null,
+      "repoBackend": null
+    },
+    "imagenes": {
+      "portada": "/proyectos/spraychilling/portada.webp",
+      "logo": "/proyectos/spraychilling/logo.webp",
+      "movil": null,
+      "completa": null
+    },
+    "caso": {
+      "problema": "",
+      "solucion": "",
+      "reto": "",
+      "metrica": ""
+    }
+  },
+  {
+    "slug": "openage-lan",
+    "orden": 21,
+    "titulo": "OpenAge-LAN",
+    "cliente": "Proyecto propio",
+    "tipo": "personal",
+    "periodo": "2026",
+    "estado": "demo",
+    "destacado": false,
+    "privado": false,
+    "color": "#a3e635",
+    "problema": "Quería entender cómo se hace un juego de estrategia en tiempo real multijugador: la simulación tiene que dar lo mismo en todas las máquinas, sin servidor central.",
+    "resumen": "Juego de estrategia en tiempo real hecho desde cero en Godot, con simulación determinista por pasos fijos y partidas en red local de hasta 8 jugadores.",
+    "contexto": "Construido en cinco días como ejercicio de arquitectura. Los datos de unidades y civilizaciones son JSON, así que se puede modear sin tocar código.",
+    "features": [
+      "Simulación determinista con pasos fijos sincronizados entre jugadores",
+      "Multijugador en red local de hasta 8 jugadores",
+      "Unidades, edificios y civilizaciones en JSON para hacer mods",
+      "Hecho en GDScript sobre Godot 4"
+    ],
+    "metricas": [],
+    "stack": [
+      "godot",
+      "git",
+      "github"
+    ],
+    "enlaces": {
+      "sitio": null,
+      "repo": "https://github.com/FelipeDiazAimar/OpenAge2",
+      "repoFrontend": null,
+      "repoBackend": null
+    },
+    "imagenes": {
+      "portada": "/proyectos/openage-lan/portada.webp",
+      "logo": "/proyectos/openage-lan/logo.webp",
+      "movil": null,
+      "completa": null
+    },
+    "caso": {
+      "problema": "",
+      "solucion": "",
+      "reto": "",
+      "metrica": ""
+    }
+  },
+  {
+    "slug": "campus-utn",
+    "orden": 22,
+    "titulo": "Campus UTN",
+    "cliente": "Proyecto propio · UTN",
+    "tipo": "personal",
+    "periodo": "2026",
+    "estado": "demo",
+    "destacado": false,
+    "privado": false,
+    "color": "#f472b6",
+    "problema": "El campus virtual de la facultad es incómodo desde el celular y tareas cotidianas como ver notas o correlatividades llevan muchos pasos.",
+    "resumen": "Interfaz alternativa y más simple para el campus virtual de la facultad (Moodle y Sysacad), pensada por y para estudiantes y probada con un grupo de compañeros.",
+    "contexto": "Proyecto personal, sin afiliación con la universidad. No guarda contraseñas: trabaja con sesiones temporales y borra los datos del usuario al cerrar sesión.",
+    "features": [
+      "Notas, calendario y correlatividades en una interfaz pensada para el celular",
+      "Inicio de sesión contra Moodle y Sysacad sin guardar contraseñas",
+      "Cerrar sesión borra los datos del usuario",
+      "Estadísticas de uso anónimas para el panel de administración",
+      "Código abierto bajo licencia MIT"
+    ],
+    "metricas": [],
+    "stack": [
+      "nextjs",
+      "react",
+      "typescript",
+      "tailwind",
+      "postgresql"
+    ],
+    "enlaces": {
+      "sitio": null,
+      "repo": null,
+      "repoFrontend": null,
+      "repoBackend": null
+    },
+    "imagenes": {
+      "portada": "/proyectos/campus-utn/portada.webp",
+      "logo": "/proyectos/campus-utn/logo.webp",
+      "movil": null,
+      "completa": null
+    },
+    "caso": {
+      "problema": "",
+      "solucion": "",
+      "reto": "",
+      "metrica": ""
+    }
+  },
+  {
+    "slug": "ares",
+    "orden": 23,
+    "titulo": "ARES · Segundo cerebro local",
+    "cliente": "Proyecto propio",
+    "tipo": "personal",
+    "periodo": "2026",
+    "estado": "demo",
+    "destacado": false,
+    "privado": false,
+    "color": "#c084fc",
+    "problema": "Mis notas, proyectos y conversaciones con IA quedaban repartidas en carpetas y chats imposibles de volver a consultar.",
+    "resumen": "Segundo cerebro que corre en mi propia máquina: un grupo de agentes en Python ordena y conecta la información, y un grafo estilo Obsidian permite recorrerla.",
+    "contexto": null,
+    "features": [
+      "Quince agentes en Python puro, cada uno con una tarea",
+      "Grafo de conocimiento navegable",
+      "Funciona en local, sin mandar mis datos a la nube"
+    ],
+    "metricas": [],
+    "stack": [
+      "python",
+      "claude"
+    ],
+    "enlaces": {
+      "sitio": null,
+      "repo": null,
+      "repoFrontend": null,
+      "repoBackend": null
+    },
+    "imagenes": {
+      "portada": "/proyectos/ares/portada.webp",
+      "logo": "/proyectos/ares/logo.webp",
+      "movil": null,
+      "completa": null
+    },
+    "caso": {
+      "problema": "",
+      "solucion": "",
+      "reto": "",
+      "metrica": ""
+    }
+  },
+  {
+    "slug": "mini-resolver-hud",
+    "orden": 24,
+    "titulo": "MiniResolverHUD",
+    "cliente": "Proyecto propio",
+    "tipo": "personal",
+    "periodo": "2026",
+    "estado": "demo",
+    "destacado": false,
+    "privado": false,
+    "color": "#fbbf24",
+    "problema": "Para resolver una duda rápida con IA hay que cambiar de ventana, pegar el texto y esperar: se pierde el hilo de lo que se estaba haciendo.",
+    "resumen": "Un panel flotante que vigila el portapapeles y responde con IA a lo que copiás, sin salir de la ventana en la que estás.",
+    "contexto": null,
+    "features": [
+      "Detecta lo que se copia y lo manda al asistente",
+      "Respuesta en un panel flotante siempre visible",
+      "Funciona con las herramientas de IA de línea de comandos"
+    ],
+    "metricas": [],
+    "stack": [
+      "javascript",
+      "git",
+      "github"
+    ],
+    "enlaces": {
+      "sitio": null,
+      "repo": "https://github.com/FelipeDiazAimar/MiniResolverHUD",
+      "repoFrontend": null,
+      "repoBackend": null
+    },
+    "imagenes": {
+      "portada": "/proyectos/mini-resolver-hud/portada.webp",
+      "logo": "/proyectos/mini-resolver-hud/logo.webp",
+      "movil": null,
+      "completa": null
+    },
+    "caso": {
+      "problema": "",
+      "solucion": "",
+      "reto": "",
+      "metrica": ""
+    }
   }
 ]

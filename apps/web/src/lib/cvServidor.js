@@ -17,15 +17,20 @@ async function cvBase() {
   };
 }
 
+// /cv/oficial = español; /cv/oficial-en = inglés (también acepta oficial-es)
+export const esOficial = (id) => id === 'oficial' || id === 'oficial-es' || id === 'oficial-en';
+export const idiomaDeOficial = (id) => (id === 'oficial-en' ? 'en' : 'es');
+
 // Devuelve { cv, base } o null si no existe.
 export async function buscarCv(id) {
-  if (id === 'oficial') {
+  if (esOficial(id)) {
     try {
-      const oficial = await cvs.obtenerOficial();
+      const oficial = await cvs.obtenerOficial(idiomaDeOficial(id));
       if (oficial) return oficial;
     } catch {
       // base caída o sin tabla: se sirve el CV base
     }
+    // sin oficial en inglés no hay CV base en inglés: se entrega el de español
     return cvBase();
   }
   if (!cvs.esUuid(id)) return null;

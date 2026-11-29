@@ -64,6 +64,9 @@ export const TECNOLOGIAS = [
   { id: 'kubernetes', color: '#326CE5', nombre: 'Kubernetes', icono: 'SiKubernetes', sigla: 'K8s', href: 'https://kubernetes.io' },
   { id: 'godot', color: '#478CBF', nombre: 'Godot', icono: 'SiGodotengine', sigla: 'Gd', href: 'https://godotengine.org' },
   { id: 'mcp', color: '#000000', nombre: 'MCP', icono: null, sigla: 'MCP', href: 'https://modelcontextprotocol.io' },
+  { id: 'nestjs', color: '#E0234E', nombre: 'NestJS', icono: 'SiNestjs', sigla: 'Ne', href: 'https://nestjs.com' },
+  { id: 'dotnet', color: '#512BD4', nombre: '.NET', icono: 'SiDotnet', sigla: '.N', href: 'https://dotnet.microsoft.com' },
+  { id: 'angular', color: '#DD0031', nombre: 'Angular', icono: 'SiAngular', sigla: 'Ng', href: 'https://angular.dev' },
   { id: 'claude', color: '#D97757', nombre: 'Claude', icono: 'SiClaude', sigla: 'Cl', href: 'https://claude.com' },
 ];
 

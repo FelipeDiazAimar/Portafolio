@@ -57,7 +57,8 @@ function Bloque({ titulo, cantidad, vacio, children }) {
 // Pantalla de inicio: qué hay para hacer con los CVs (borradores, datos que faltan, estado del oficial).
 export default function Seguimiento({ lista, alElegir, alCargarBase, ocupado }) {
   const datos = useMemo(() => {
-    const oficial = lista.find((cv) => cv.oficial);
+    const oficial = lista.find((cv) => cv.oficial && cv.idioma !== 'en');
+    const oficialEn = lista.find((cv) => cv.oficial && cv.idioma === 'en');
     const borradores = lista.filter((cv) => cv.estado === 'borrador' && !cv.oficial).sort((a, b) => a.fecha.localeCompare(b.fecha));
     const faltan = lista
       .filter((cv) => !cv.oficial)
@@ -70,7 +71,7 @@ export default function Seguimiento({ lista, alElegir, alCargarBase, ocupado }) 
       return d.getFullYear() === ahora.getFullYear() && d.getMonth() === ahora.getMonth();
     }).length;
     const porEstado = ESTADOS.map((e) => [e, lista.filter((cv) => cv.estado === e).length]);
-    return { oficial, borradores, faltan, esteMes, porEstado };
+    return { oficial, oficialEn, borradores, faltan, esteMes, porEstado };
   }, [lista]);
 
   if (!lista.length) {
@@ -85,7 +86,7 @@ export default function Seguimiento({ lista, alElegir, alCargarBase, ocupado }) 
     );
   }
 
-  const { oficial, borradores, faltan, esteMes, porEstado } = datos;
+  const { oficial, oficialEn, borradores, faltan, esteMes, porEstado } = datos;
   const diasOficial = oficial ? diasDesde(oficial.actualizado ?? oficial.creado) : 0;
 
   return (
@@ -121,7 +122,8 @@ export default function Seguimiento({ lista, alElegir, alCargarBase, ocupado }) 
           {oficial ? (
             <>
               <ul className={styles.segLista}>
-                <Fila cv={oficial} alElegir={alElegir} detalle={`editado ${hace(diasOficial)}`} />
+                <Fila cv={oficial} alElegir={alElegir} detalle={`${oficial.idioma === 'en' ? 'inglés · ' : 'español · '}editado ${hace(diasOficial)}`} />
+                {oficialEn && <Fila cv={oficialEn} alElegir={alElegir} detalle={`inglés · editado ${hace(diasDesde(oficialEn.actualizado ?? oficialEn.creado))}`} />}
               </ul>
               {diasOficial >= DIAS_OFICIAL_VIEJO && (
                 <p className={styles.segAviso}>Hace {Math.round(diasOficial / 30)} meses que no se actualiza: revisá que la experiencia y las habilidades sigan al día.</p>

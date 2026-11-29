@@ -1,6 +1,6 @@
 // GET /cv/<id|oficial>/pdf — el CV como PDF (se baja con el nombre CV-Felipe-Diaz-Aimar[-empresa].pdf).
 // `?ver` lo muestra en el navegador en vez de bajarlo. El PDF sale del mismo HTML que se ve en /cv/<id>.
-import { buscarCv, cabecerasCv, origenDe } from '@/lib/cvServidor.js';
+import { buscarCv, cabecerasCv, esOficial, origenDe } from '@/lib/cvServidor.js';
 import { conBase, nombreArchivo } from '@/lib/cvs.js';
 import { htmlAPdf } from '@/lib/cvPdf.js';
 
@@ -26,13 +26,13 @@ export async function GET(pedido, { params }) {
         'Content-Type': 'application/pdf',
         'Content-Disposition': `${ver ? 'inline' : 'attachment'}; filename="${nombreArchivo(cv, 'pdf')}"`,
         // el oficial lo baja cualquiera desde el portafolio: se cachea un rato en el CDN
-        'Cache-Control': id === 'oficial' ? 'public, max-age=0, s-maxage=120, stale-while-revalidate=600' : 'no-store',
+        'Cache-Control': esOficial(id) ? 'public, max-age=0, s-maxage=120, stale-while-revalidate=600' : 'no-store',
       }),
     });
   } catch (err) {
     console.error('[cv] no se pudo generar el PDF:', err);
     // el botón "Descargar CV" del portafolio no puede quedar roto: se entrega el PDF de respaldo
-    if (id === 'oficial') return Response.redirect(new URL('/cv-assets/respaldo.pdf', pedido.url), 302);
+    if (esOficial(id)) return Response.redirect(new URL('/cv-assets/respaldo.pdf', pedido.url), 302);
     return new Response(`No se pudo generar el PDF: ${err.message}`, { status: 500 });
   }
 }
