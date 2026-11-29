@@ -1,14 +1,13 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Ico from './Iconos.jsx';
 import Login from './Login.jsx';
 import EditorCv from './EditorCv.jsx';
+import PanelLista from './PanelLista.jsx';
 import { borrarCv, crearCv, duplicarCv, estadoSesion, leerCv, leerHtmlBase, listarCvs, marcarOficial, salir } from './api.js';
-import { ESTADOS, ETIQUETAS_ESTADO } from '@/lib/cvs.js';
 import styles from './Fda.module.css';
 
-const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const hoy = () => new Date().toISOString().slice(0, 10);
 
 function alternarTema() {
@@ -34,8 +33,6 @@ export default function Fda() {
   const [cargandoCv, setCargandoCv] = useState(false);
   const [sucio, setSucio] = useState(false);
   const [pendiente, setPendiente] = useState(null); // id al que se quiere ir con cambios sin guardar
-  const [busqueda, setBusqueda] = useState('');
-  const [estadoFiltro, setEstadoFiltro] = useState('todos');
   const [aviso, setAviso] = useState(null);
   const [ocupadoGlobal, setOcupadoGlobal] = useState(false);
   const [verEditorMovil, setVerEditorMovil] = useState(false);
@@ -203,15 +200,6 @@ export default function Fda() {
     setFase('login');
   }
 
-  const visibles = useMemo(() => {
-    const q = busqueda.trim().toLowerCase();
-    return lista.filter((cv) => {
-      if (estadoFiltro !== 'todos' && cv.estado !== estadoFiltro) return false;
-      if (!q) return true;
-      return [cv.titulo, cv.puesto, cv.empresa, cv.contexto, cv.notas].some((t) => t?.toLowerCase().includes(q));
-    });
-  }, [lista, busqueda, estadoFiltro]);
-
   if (fase === 'cargando') return <div className={`${styles.tema} ${styles.login}`}><p className={styles.tenue}>Cargando…</p></div>;
   if (fase === 'login') {
     return (
@@ -241,57 +229,15 @@ export default function Fda() {
         <button type="button" onClick={cerrarSesion} aria-label="Cerrar sesión"><Ico nombre="salir" /></button>
       </header>
 
-      <aside className={styles.lateral}>
-        <div className={styles.filtros}>
-          <label className={styles.buscador}>
-            <Ico nombre="busqueda" tam={15} />
-            <input value={busqueda} onChange={(e) => setBusqueda(e.target.value)} placeholder="Buscar por puesto, empresa, contexto…" aria-label="Buscar CVs" />
-          </label>
-          <select value={estadoFiltro} onChange={(e) => setEstadoFiltro(e.target.value)} aria-label="Filtrar por estado">
-            <option value="todos">Todos</option>
-            {ESTADOS.map((e) => <option key={e} value={e}>{ETIQUETAS_ESTADO[e]}</option>)}
-          </select>
-        </div>
-
-        {errorLista && (
-          <div className={styles.errorCaja} role="alert">
-            <strong>{errorLista.codigo === 'sin_tabla' ? 'Falta crear la tabla de CVs' : 'No pude cargar los CVs'}</strong>
-            <p>{errorLista.message}</p>
-            <button type="button" onClick={cargarLista}>Reintentar</button>
-          </div>
-        )}
-
-        <ul className={styles.lista}>
-          {visibles.map((cv) => (
-            <li key={cv.id}>
-              <button type="button" className={`${styles.tarjeta} ${cv.id === idActual ? styles.tarjetaActiva : ''}`} onClick={() => elegir(cv.id)}>
-                <span className={styles.dia} aria-hidden="true">
-                  <b>{cv.fecha.slice(8, 10)}</b>
-                  <small>{MESES[Number(cv.fecha.slice(5, 7)) - 1]}</small>
-                </span>
-                <span className={styles.tarjetaCuerpo}>
-                  <span className={styles.tarjetaTitulo}>
-                    {cv.oficial && <Ico nombre="estrella" tam={13} className={styles.estrella} />}
-                    {cv.titulo}
-                  </span>
-                  <span className={styles.tarjetaPuesto}>{[cv.puesto, cv.empresa].filter(Boolean).join(' · ') || 'Sin puesto ni empresa'}</span>
-                  <span className={`${styles.estado} ${styles[`estado_${cv.estado}`]}`}>{ETIQUETAS_ESTADO[cv.estado]}</span>
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
-
-        {!errorLista && !lista.length && (
-          <div className={styles.vacio}>
-            <p>Todavía no hay CVs guardados.</p>
-            <button type="button" className={styles.primario} onClick={cargarBaseComoOficial} disabled={ocupadoGlobal}>
-              Cargar el CV base como oficial
-            </button>
-          </div>
-        )}
-        {!errorLista && lista.length > 0 && !visibles.length && <p className={styles.vacio}>Ningún CV coincide con la búsqueda.</p>}
-      </aside>
+      <PanelLista
+        lista={lista}
+        idActual={idActual}
+        alElegir={elegir}
+        error={errorLista}
+        alReintentar={cargarLista}
+        alCargarBase={cargarBaseComoOficial}
+        ocupado={ocupadoGlobal}
+      />
 
       <div className={styles.principal}>
         {pendiente && (
