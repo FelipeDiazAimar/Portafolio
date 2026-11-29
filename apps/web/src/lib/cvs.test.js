@@ -35,9 +35,9 @@ test('mensaje para compartir incluye puesto, empresa y enlace', () => {
 test('validación del servicio: alta completa y parcial', () => {
   assert.throws(() => limpiar({ html: '<p>x</p>' }), /titulo/);
   assert.throws(() => limpiar({ titulo: 'a' }), /html/);
-  assert.throws(() => limpiar({ titulo: 'a', html: 'x', estado: 'raro' }), /estado/);
+  assert.throws(() => limpiar({ titulo: 'a', html: 'x', estado: 'enviado' }), /estado/);
   assert.throws(() => limpiar({ titulo: 'a', html: 'x', fecha: '29/11/2026' }), /fecha/);
   assert.deepEqual(limpiar({ titulo: ' CV ', html: '<p>x</p>' }), { titulo: 'CV', html: '<p>x</p>' });
-  assert.deepEqual(limpiar({ estado: 'enviado' }, { parcial: true }), { estado: 'enviado' });
+  assert.deepEqual(limpiar({ estado: 'rubro' }, { parcial: true }), { estado: 'rubro' });
   assert.throws(() => limpiar({ titulo: '  ' }, { parcial: true }), /titulo/);
 });

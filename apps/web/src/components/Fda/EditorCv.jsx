@@ -4,7 +4,8 @@ import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useSt
 import Ico from './Iconos.jsx';
 import HojaEditable from './HojaEditable.jsx';
 import Desplegable, { OpcionMenu } from './Desplegable.jsx';
-import Segmentado from './Segmentado.jsx';
+import Selector from './Selector.jsx';
+import CampoFecha from './CampoFecha.jsx';
 import { guardarCv } from './api.js';
 import { ESTADOS, ETIQUETAS_ESTADO, URL_PORTAFOLIO, conBase, enlaceCorreo, enlaceWhatsApp, fechaHora, mensajeCompartir, nombreArchivo } from '@/lib/cvs.js';
 import styles from './Fda.module.css';
@@ -226,7 +227,10 @@ const EditorCv = forwardRef(function EditorCv({ cv, alActualizar, alDuplicar, al
           <div className={styles.rejilla}>
             <label className={styles.ancha}>Puesto<input value={borrador.puesto} onChange={poner('puesto')} maxLength={200} placeholder="Ej: Desarrollador full stack" /></label>
             <label>Empresa<input value={borrador.empresa} onChange={poner('empresa')} maxLength={200} placeholder="Ej: Acme S.A." /></label>
-            <label>Fecha<input type="date" value={borrador.fecha} onChange={poner('fecha')} /></label>
+            <div className={styles.etiquetado}>
+              <span>Fecha</span>
+              <CampoFecha valor={borrador.fecha} alCambiar={ponerValor('fecha')} />
+            </div>
             <label className={styles.ancha}>
               Enlace a la oferta
               <span className={styles.conAccion}>
@@ -237,7 +241,14 @@ const EditorCv = forwardRef(function EditorCv({ cv, alActualizar, alDuplicar, al
           </div>
           <div className={styles.campo}>
             <span className={styles.campoEtiqueta}>Estado</span>
-            <Segmentado etiqueta="Estado del CV" valor={borrador.estado} alCambiar={ponerValor('estado')} opciones={ESTADOS.map((e) => [e, ETIQUETAS_ESTADO[e]])} />
+            <Selector
+              etiqueta="Estado del CV"
+              valor={borrador.estado}
+              alCambiar={ponerValor('estado')}
+              opciones={ESTADOS.map((e) => [e, ETIQUETAS_ESTADO[e]])}
+              puntoDe={(e) => `punto_${e}`}
+              placeholder="Buscar estado…"
+            />
           </div>
           <label className={styles.bloque}>
             Contexto de la oferta

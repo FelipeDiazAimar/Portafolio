@@ -3,7 +3,7 @@ const { getSupabaseClient } = require('../lib/supabaseClient');
 // CVs del ABM /fda (tabla en supabase/003_cvs.sql). Lo usan la API web y el script de la IA
 // (apps/web/scripts/cv.mjs): los dos pasan por acá para validar igual.
 const TABLA = 'cvs';
-const ESTADOS = ['borrador', 'enviado', 'entrevista', 'oferta', 'descartado'];
+const ESTADOS = ['borrador', 'particular', 'rubro', 'descartado', 'otro'];
 // columnas de la lista: todo menos el HTML (pesa)
 const COLUMNAS_LISTA = 'id,titulo,puesto,empresa,fecha,estado,url_oferta,contexto,notas,oficial,creado,actualizado';
 const CAMPOS_TEXTO = { titulo: 160, puesto: 200, empresa: 200, url_oferta: 500, contexto: 40000, notas: 10000 };

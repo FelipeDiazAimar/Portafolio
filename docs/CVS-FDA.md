@@ -64,16 +64,16 @@ Rutas públicas (el id es un uuid imposible de adivinar; así se comparten por W
 ```
 node apps/web/scripts/cv.mjs listar                       # todos, con id corto
 node apps/web/scripts/cv.mjs ver <id>                      # datos (sin el HTML)
-node apps/web/scripts/cv.mjs actualizar <id> --html x.html --estado enviado --notas "…"
+node apps/web/scripts/cv.mjs actualizar <id> --html x.html --estado rubro --notas "…"
 node apps/web/scripts/cv.mjs oficial <id>                  # lo pone en el portafolio
 node apps/web/scripts/cv.mjs duplicar <id>
 node apps/web/scripts/cv.mjs borrar <id>                   # confirmar con Felipe antes
 ```
-El CLI usa `apps/api/.env` (Supabase). Estados: `borrador`, `enviado`, `entrevista`, `oferta`, `descartado`.
+El CLI usa `apps/api/.env` (Supabase). Estados: `borrador`, `particular` (trabajo particular), `rubro`, `descartado`, `otro`.
 
 ## Puesta en marcha (una sola vez)
 
-1. Supabase → SQL Editor → pegar y correr `apps/api/supabase/003_cvs.sql`.
+1. Supabase → SQL Editor → pegar y correr `apps/api/supabase/003_cvs.sql` y, después, `apps/api/supabase/004_cvs_estados.sql` (deja los estados vigentes).
 2. Definir `FDA_PASSWORD` en Vercel (y redeployar).
 3. Entrar a `/fda` y, con la lista vacía, "Cargar el CV base como oficial" (o `cv.mjs crear --html apps/web/src/data/cvs/cv-base.html --titulo "CV general (base)" --oficial`).
 

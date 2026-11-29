@@ -124,9 +124,11 @@ Paleta fría y contenida: grises azulados para la mesa y un celeste que repite e
 - **Tenue** (#8d98a7 / #5d6978): metadatos, etiquetas de campo y textos de apoyo.
 
 ### Semantic
-- **Verde oferta** (#3fbf86): estado "oferta".
-- **Dorado** (#e6b422): CV oficial y estado "entrevista".
+- **Verde** (#3fbf86): estado "rubro".
+- **Dorado** (#e6b422): CV oficial.
+- **Violeta** (#a78bfa): estado "otro".
 - **Rojo** (#ef6a6a): borrar, errores, estado "descartado" y "Sin guardar".
+- El estado "trabajo particular" usa el celeste y "borrador" el gris tenue.
 
 ### Named Rules
 **The Paper-Only Rule.** El blanco puro y el azul #2978ab del CV aparecen solo dentro de la hoja. La interfaz nunca usa blanco puro de fondo.
@@ -193,7 +195,8 @@ Redondez generosa y con jerarquía: píldora (999 px) para botones, fichas, busc
 ### Inputs / Fields
 - **Búsqueda:** píldora con lupa, botón circular para borrar y tecla "/" como atajo.
 - **Campos:** fondo mesa, borde de 1 px, 0,8 rem de radio; el foco cambia el borde a celeste y suma un halo de 3 px al 22 %.
-- **Estado del CV:** selector segmentado a la vista, no un desplegable nativo.
+- **Estado del CV:** select propio con buscador (combobox): punto de color, lista filtrable y navegable con teclado. Estados: borrador, trabajo particular, rubro, descartado, otro.
+- **Fecha:** calendario propio (semana de lunes a domingo) que se abre bajo el botón; el filtro por rango de fechas de la lista usa el mismo calendario con atajos de 7 días, 30 días y este mes.
 
 ### Menús desplegables
 - Panel de 1 rem de radio con opciones de 2,25 rem; navegables con ↑ ↓, se cierran con Esc o clic afuera; la opción elegida lleva una marca.
@@ -212,7 +215,7 @@ Redondez generosa y con jerarquía: píldora (999 px) para botones, fichas, busc
 
 ### Don't:
 - **Don't** mostrar código HTML al usuario: se edita el texto directo sobre el CV.
-- **Don't** usar controles nativos del navegador para filtros, orden o estado cuando exista el componente propio.
+- **Don't** usar controles nativos del navegador (select, input de fecha) para filtros, orden, estado o fechas: existen los componentes propios.
 - **Don't** anidar tarjetas ni agregar una barra de color lateral a las filas de la lista.
 - **Don't** agregar márgenes o columnas vacías alrededor de la hoja: el espacio se reparte entre hoja y datos.
 - **Don't** usar un segundo acento ni degradados de decoración.

@@ -8,7 +8,7 @@ create table if not exists public.cvs (
   empresa     text not null default '',          -- empresa / cliente
   fecha       date not null default current_date, -- cuándo se armó / se mandó
   estado      text not null default 'borrador'
-              check (estado in ('borrador', 'enviado', 'entrevista', 'oferta', 'descartado')),
+              check (estado in ('borrador', 'particular', 'rubro', 'descartado', 'otro')),
   url_oferta  text not null default '',          -- link a la publicación
   contexto    text not null default '',          -- descripción del trabajo / lo que se le pasó a la IA
   notas       text not null default '',          -- notas libres (qué se cambió y por qué)

@@ -4,13 +4,13 @@
 // Dominio vigente del portafolio: va en los CVs y en los enlaces que se comparten.
 export const URL_PORTAFOLIO = 'https://aimarfelipe.vercel.app';
 
-export const ESTADOS = ['borrador', 'enviado', 'entrevista', 'oferta', 'descartado'];
+export const ESTADOS = ['borrador', 'particular', 'rubro', 'descartado', 'otro'];
 export const ETIQUETAS_ESTADO = {
   borrador: 'Borrador',
-  enviado: 'Enviado',
-  entrevista: 'Entrevista',
-  oferta: 'Oferta',
+  particular: 'Trabajo particular',
+  rubro: 'Rubro',
   descartado: 'Descartado',
+  otro: 'Otro',
 };
 
 // El CV es un documento que se imprime: no lleva scripts. Esta política se manda en cada respuesta

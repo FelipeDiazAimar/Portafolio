@@ -20,6 +20,8 @@ const TRAZOS = {
   ordenar: 'M7 4v16M3.5 16.5 7 20l3.5-3.5M17 20V4M13.5 7.5 17 4l3.5 3.5',
   externo: 'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5',
   puntos: 'M5 12h.01M12 12h.01M19 12h.01',
+  calendario: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
+  adelante: 'm9 5 7 7-7 7',
   abajo: 'm6 9 6 6 6-6',
   cerrar: 'M6 6l12 12M18 6 6 18',
   check: 'm5 12.5 4.5 4.5L19 7.5',

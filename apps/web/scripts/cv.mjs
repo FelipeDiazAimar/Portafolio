@@ -21,7 +21,7 @@ const AYUDA = `CVs del ABM /fda
 
 Opciones (crear / actualizar):
   --titulo "…"  --puesto "…"  --empresa "…"  --fecha AAAA-MM-DD
-  --estado borrador|enviado|entrevista|oferta|descartado
+  --estado borrador|particular|rubro|descartado|otro
   --url "https://…"                   enlace a la oferta
   --contexto <archivo|texto>          contexto del trabajo (si es una ruta existente, se lee el archivo)
   --notas <archivo|texto>             notas (qué se cambió y por qué)

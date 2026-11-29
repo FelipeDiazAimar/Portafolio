@@ -5,6 +5,7 @@ import Ico from './Iconos.jsx';
 import Buscador from './Buscador.jsx';
 import FiltroEstado from './FiltroEstado.jsx';
 import Desplegable, { OpcionMenu } from './Desplegable.jsx';
+import FiltroFechas from './FiltroFechas.jsx';
 import { ESTADOS, ETIQUETAS_ESTADO, horaCorta } from '@/lib/cvs.js';
 import styles from './Fda.module.css';
 
@@ -77,10 +78,19 @@ export default function PanelLista({ lista, idActual, alElegir, error, alReinten
   const [busqueda, setBusqueda] = useState('');
   const [estado, setEstado] = useState('todos');
   const [orden, setOrden] = useState('recientes');
+  const [rango, setRango] = useState({ desde: null, hasta: null });
   const contenedor = useRef(null);
 
   const q = busqueda.trim().toLowerCase();
-  const porBusqueda = useMemo(() => (q ? lista.filter((cv) => coincide(cv, q)) : lista), [lista, q]);
+  const porBusqueda = useMemo(
+    () =>
+      lista.filter((cv) => {
+        if (rango.desde && cv.fecha < rango.desde) return false;
+        if (rango.hasta && cv.fecha > rango.hasta) return false;
+        return !q || coincide(cv, q);
+      }),
+    [lista, q, rango],
+  );
   const cuentas = useMemo(() => {
     const c = { todos: porBusqueda.length };
     for (const cv of porBusqueda) c[cv.estado] = (c[cv.estado] ?? 0) + 1;
@@ -88,7 +98,12 @@ export default function PanelLista({ lista, idActual, alElegir, error, alReinten
   }, [porBusqueda]);
   const visibles = useMemo(() => (estado === 'todos' ? porBusqueda : porBusqueda.filter((cv) => cv.estado === estado)), [porBusqueda, estado]);
   const grupos = useMemo(() => agrupar(visibles, orden), [visibles, orden]);
-  const hayFiltros = Boolean(q) || estado !== 'todos';
+  const hayFiltros = Boolean(q) || estado !== 'todos' || Boolean(rango.desde);
+  const limpiar = () => {
+    setBusqueda('');
+    setEstado('todos');
+    setRango({ desde: null, hasta: null });
+  };
 
   // ↑ ↓ recorren las tarjetas
   function alTeclear(e) {
@@ -110,11 +125,12 @@ export default function PanelLista({ lista, idActual, alElegir, error, alReinten
             {lista.length ? (hayFiltros ? `${visibles.length} de ${lista.length} CVs` : `${lista.length} ${lista.length === 1 ? 'CV' : 'CVs'}`) : ''}
           </span>
           {hayFiltros && (
-            <button type="button" className={styles.enlaceBoton} onClick={() => { setBusqueda(''); setEstado('todos'); }}>
+            <button type="button" className={styles.enlaceBoton} onClick={limpiar}>
               Quitar filtros
             </button>
           )}
           <span className={styles.espacio} />
+          <FiltroFechas rango={rango} alCambiar={setRango} />
           <Desplegable icono="ordenar" etiqueta={ORDENES.find(([id]) => id === orden)[1]} titulo="Ordenar la lista" alineacion="derecha">
             {({ cerrar }) =>
               ORDENES.map(([id, texto]) => (
@@ -160,8 +176,8 @@ export default function PanelLista({ lista, idActual, alElegir, error, alReinten
         )}
         {!error && lista.length > 0 && !visibles.length && (
           <div className={styles.vacio}>
-            <p>Ningún CV coincide{q ? ` con “${busqueda.trim()}”` : ''}{estado !== 'todos' ? ` en estado ${ETIQUETAS_ESTADO[estado].toLowerCase()}` : ''}.</p>
-            <button type="button" onClick={() => { setBusqueda(''); setEstado('todos'); }}>Quitar filtros</button>
+            <p>Ningún CV coincide{q ? ` con “${busqueda.trim()}”` : ''}{estado !== 'todos' ? ` en estado ${ETIQUETAS_ESTADO[estado].toLowerCase()}` : ''}{rango.desde ? ' en ese rango de fechas' : ''}.</p>
+            <button type="button" onClick={limpiar}>Quitar filtros</button>
           </div>
         )}
       </div>

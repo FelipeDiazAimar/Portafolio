@@ -6,7 +6,7 @@ import styles from './Fda.module.css';
 
 // Botón + panel flotante (menú). Cierra al hacer click afuera o con Esc; ↑ ↓ mueven entre opciones.
 // `children` es una función ({ cerrar }) que devuelve las opciones (usar <OpcionMenu/>).
-export default function Desplegable({ icono, etiqueta, titulo, alineacion = 'izquierda', children }) {
+export default function Desplegable({ icono, etiqueta, titulo, alineacion = 'izquierda', tipo = 'menu', ancho = false, activo = false, children }) {
   const [abierto, setAbierto] = useState(false);
   const raiz = useRef(null);
   const boton = useRef(null);
@@ -24,11 +24,15 @@ export default function Desplegable({ icono, etiqueta, titulo, alineacion = 'izq
       if (!raiz.current?.contains(e.target)) setAbierto(false);
     };
     document.addEventListener('pointerdown', fuera);
-    // al abrir, el foco va a la opción marcada (o a la primera)
-    const opciones = panel.current?.querySelectorAll('[role^="menuitem"]');
-    (panel.current?.querySelector('[aria-checked="true"]') ?? opciones?.[0])?.focus();
+    // al abrir, el foco va a la opción marcada (o a la primera); en un panel, al elemento marcado con data-foco
+    if (tipo === 'panel') {
+      panel.current?.querySelector('[data-foco]')?.focus();
+    } else {
+      const opciones = panel.current?.querySelectorAll('[role^="menuitem"]');
+      (panel.current?.querySelector('[aria-checked="true"]') ?? opciones?.[0])?.focus();
+    }
     return () => document.removeEventListener('pointerdown', fuera);
-  }, [abierto]);
+  }, [abierto, tipo]);
 
   function alTeclear(e) {
     if (e.key === 'Escape') {
@@ -36,7 +40,7 @@ export default function Desplegable({ icono, etiqueta, titulo, alineacion = 'izq
       cerrar(true);
       return;
     }
-    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    if (tipo === 'panel' || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return;
     const opciones = [...(panel.current?.querySelectorAll('[role^="menuitem"]') ?? [])];
     if (!opciones.length) return;
     const i = opciones.indexOf(document.activeElement);
@@ -46,23 +50,24 @@ export default function Desplegable({ icono, etiqueta, titulo, alineacion = 'izq
   }
 
   return (
-    <div className={styles.desplegable} ref={raiz} onKeyDown={alTeclear}>
+    <div className={`${styles.desplegable} ${ancho ? styles.desplegableAncho : ''}`} ref={raiz} onKeyDown={alTeclear}>
       <button
         ref={boton}
         type="button"
         title={titulo}
-        aria-haspopup="menu"
+        className={activo ? styles.botonActivo : undefined}
+        aria-haspopup={tipo === 'panel' ? 'dialog' : 'menu'}
         aria-expanded={abierto}
         aria-controls={abierto ? id : undefined}
         onClick={() => setAbierto((v) => !v)}
       >
         {icono && <Ico nombre={icono} />}
-        {etiqueta}
+        {etiqueta && <span className={styles.desplegableTexto}>{etiqueta}</span>}
         <Ico nombre="abajo" tam={12} className={styles.flechita} />
       </button>
       {abierto && (
-        <div className={`${styles.panelFlotante} ${alineacion === 'derecha' ? styles.alDerecha : ''}`} role="menu" id={id} ref={panel}>
-          {children({ cerrar: () => cerrar(false) })}
+        <div className={`${styles.panelFlotante} ${alineacion === 'derecha' ? styles.alDerecha : ''}`} role={tipo === 'panel' ? 'dialog' : 'menu'} aria-label={titulo} id={id} ref={panel}>
+          {children({ cerrar: () => cerrar(true) })}
         </div>
       )}
     </div>
