@@ -35,3 +35,8 @@ coverage/
 # Repos de referencia clonados solo para migración (no commitear)
 Portfolio/
 referencias/
+
+# Datos personales y búsqueda laboral: solo en la PC de Felipe (el repo es público)
+apps/api/src/data/datosIniciales.js
+apps/api/src/data/postulacionesIniciales.js
+docs/BUSQUEDA-LABORAL-LINKEDIN.md

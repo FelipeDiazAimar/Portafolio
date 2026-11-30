@@ -7,7 +7,9 @@ import styles from './Fda.module.css';
 const normalizar = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 // Select propio con buscador (combobox). `opciones`: [[valor, etiqueta], …]; `puntos`: clases de color por valor.
-export default function Selector({ valor, alCambiar, opciones, etiqueta, puntoDe, placeholder = 'Buscar…' }) {
+// `buscable` muestra el buscador (por defecto, solo si hay más de 7 opciones); sin él la lista igual se maneja con el teclado.
+export default function Selector({ valor, alCambiar, opciones, etiqueta, puntoDe, placeholder = 'Buscar…', buscable }) {
+  const conBuscador = buscable ?? opciones.length > 7;
   const [abierto, setAbierto] = useState(false);
   const [consulta, setConsulta] = useState('');
   const [activo, setActivo] = useState(0);
@@ -97,8 +99,8 @@ export default function Selector({ valor, alCambiar, opciones, etiqueta, puntoDe
 
       {abierto && (
         <div className={styles.selectorPanel}>
-          <div className={styles.selectorBusca}>
-            <Ico nombre="busqueda" tam={15} />
+          <div className={conBuscador ? styles.selectorBusca : styles.ocultoVisual}>
+            {conBuscador && <Ico nombre="busqueda" tam={15} />}
             <input
               ref={entrada}
               value={consulta}

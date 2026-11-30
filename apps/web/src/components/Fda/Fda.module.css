@@ -1832,3 +1832,13 @@
   letter-spacing: 0.04em;
   white-space: nowrap;
 }
+
+/* oculto a la vista pero accesible (el input del selector sin buscador sigue recibiendo el teclado) */
+.ocultoVisual {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

@@ -44,7 +44,7 @@
         "rule": "design-system-font",
         "value": "arimo",
         "createdAt": "2026-11-29T04:07:18.497Z",
-        "reason": "CV impreso (replica medida del PDF original): fuera del alcance de DESIGN.md, que describe solo el ABM; fuentes elegidas por Claude midiendo anchos contra el PDF, no confirmadas por el usuario"
+        "reason": "agente: misma excepción para la declaración font-family 'Arimo' de los CV ATS (docs/CVS-FDA.md). No confirmado por Felipe en esta sesión."
       },
       {
         "rule": "design-system-font",

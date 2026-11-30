@@ -326,6 +326,12 @@ export default function Fda() {
             <span>{(o.idioma ?? 'es').toUpperCase()} · {o.titulo}</span>
           </button>
         ))}
+        <a className={styles.enlacePildora} href="/postulaciones" title="Ver todas las postulaciones enviadas">
+          <Ico nombre="archivo" tam={14} /> <span className={styles.ocultoChico}>Postulaciones</span>
+        </a>
+        <a className={styles.enlacePildora} href="/datos" title="Datos personales para completar formularios">
+          <Ico nombre="lapiz" tam={14} /> <span className={styles.ocultoChico}>Datos</span>
+        </a>
         <a className={`${styles.enlacePildora} ${styles.ocultoChico}`} href="/" target="_blank" rel="noopener noreferrer">
           <Ico nombre="externo" tam={14} /> Portafolio
         </a>

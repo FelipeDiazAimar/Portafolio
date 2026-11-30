@@ -13,14 +13,14 @@ OUT = str(pathlib.Path(__file__).resolve().parents[2] / 'src' / 'data' / 'cvs') 
 
 CSS = """
   @page { size: 595.5pt 842.25pt; margin: 0; }
-  :root { --tinta: #111111; --acento: #14365d; --base: 9.6pt; --linea: 12.1pt; }
+  :root { --tinta: #111111; --acento: #14365d; --base: 9.3pt; --linea: 11.4pt; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { background: #e9edf1; }
   body {
     font-family: 'Arimo', Arial, Helvetica, sans-serif; font-size: var(--base); line-height: var(--linea);
     color: var(--tinta); -webkit-print-color-adjust: exact; print-color-adjust: exact;
   }
-  .hoja { position: relative; width: 595.5pt; height: 842.25pt; margin: 0 auto; padding: 26pt 34pt 18pt; background: #fff; overflow: hidden; }
+  .hoja { position: relative; width: 595.5pt; height: 842.25pt; margin: 0 auto; padding: 22pt 34pt 18pt; background: #fff; overflow: hidden; }
   @media screen { .hoja { box-shadow: 0 6px 30px rgba(0, 0, 0, 0.18); } }
   @media print { html, body { background: none; } }
   a { color: inherit; text-decoration: none; }
@@ -31,7 +31,7 @@ CSS = """
   .contacto { margin-top: 1.5pt; font-size: 9.2pt; line-height: 12.4pt; }
 
   /* secciones con títulos estándar */
-  h2 { margin: 5.5pt 0 2.5pt; padding-bottom: 1.2pt; border-bottom: 0.75pt solid var(--acento); font-size: 10.4pt; line-height: 12.5pt; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--acento); }
+  h2 { margin: 4.5pt 0 2.2pt; padding-bottom: 1.2pt; border-bottom: 0.75pt solid var(--acento); font-size: 10.4pt; line-height: 12.5pt; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--acento); }
   p + p { margin-top: 0.6pt; }
   b { font-weight: 700; }
 
@@ -51,6 +51,8 @@ def pagina(c):
     proy = ''.join(f'<li><b>{H.escape(n)}</b> — {H.escape(d)}</li>' for n, d in c['proy'])
     edu = ''.join(f'<p>{H.escape(t)}</p>' for t in c['edu'])
     idi = ''.join(f'<p>{H.escape(t)}</p>' for t in c['idiomas'])
+    refs = ''.join(f'<p>{H.escape(t)}</p>' for t in c.get('refs', []))
+    ref_html = f"\n  <h2>{c['h']['ref']}</h2>\n  {refs}\n" if refs else ''
     return f"""<!doctype html>
 <html lang="{c['lang']}">
 <head>
@@ -96,7 +98,7 @@ def pagina(c):
 
   <h2>{c['h']['idi']}</h2>
   {idi}
-
+{ref_html}
 </div>
 </body>
 </html>
@@ -108,7 +110,7 @@ ES = {
     'lang': 'es', 'idioma': 'español', 'title': 'Felipe Diaz Aimar — Desarrollador Full Stack — CV',
     'titular': 'Desarrollador Full Stack | Estudiante de Ingeniería en Sistemas de Información (UTN)',
     'contacto': CONTACTO,
-    'h': {'resumen': 'Resumen profesional', 'skills': 'Habilidades técnicas', 'exp': 'Experiencia profesional', 'proy': 'Proyectos', 'edu': 'Educación', 'idi': 'Idiomas y disponibilidad'},
+    'h': {'resumen': 'Resumen profesional', 'skills': 'Habilidades técnicas', 'exp': 'Experiencia profesional', 'proy': 'Proyectos', 'edu': 'Educación', 'idi': 'Idiomas y disponibilidad', 'ref': 'Referencias'},
     'resumen': 'Desarrollador Full Stack con más de 3 años de experiencia en sistemas web para industria y comercio (React, Next.js, Node.js, TypeScript, PostgreSQL). Integración con SAP (HANA, OData e interfaces), OCR e IA, Docker, Kubernetes y metodologías ágiles (Scrum, Jira). Estudiante de Ingeniería en Sistemas (UTN) con base en soporte IT y docencia.',
     'skills': [
         ('Lenguajes', 'JavaScript, TypeScript, Python, SQL, Java, C#, C++, C, Go, GDScript, PHP, Kotlin, HTML5, CSS3'),
@@ -138,14 +140,14 @@ ES = {
     ],
     'proy': [
         ('Portafolio personal', 'escenas 3D y ABM propio de CVs con PDF (Next.js, Three.js). aimarfelipe.vercel.app'),
-        ('Traza SF (MBRF)', 'trazabilidad de faena del animal a la caja y a SAP: matanza, cuarteo, despostada y encajado, con más de 60 pantallas, tableros en vivo y control de PCC (React, Node.js).'),
-        ('Trazabilidad de elaborados (MBRF)', 'cada lote, pallet y traslado de 4 plantas conectado con SAP, con planeamiento semanal y planificador de vencimientos (React, Node.js, PostgreSQL).'),
+        ('Traza SF (MBRF)', 'trazabilidad de faena a caja y SAP, con más de 60 pantallas, tableros en vivo y control de PCC (React, Node.js).'),
+        ('Trazabilidad de elaborados (MBRF)', 'lotes, pallets y traslados de 4 plantas conectados con SAP, con planeamiento semanal (React, Node.js, PostgreSQL).'),
         ('Gastos de exportación (MBRF)', 'reemplaza la carga manual de facturas con OCR, parsers con IA y validación contra SAP.'),
         ('Planificación de formulación (MBRF)', 'propone qué formular en cada planta según stock de SAP, fórmulas y precios.'),
         ('SprayChilling (MBRF)', 'ingeniería inversa de un sistema de PLC sin documentación, rehecho en NestJS y React.'),
         ('Control de calidad de etiquetas (MBRF)', 'cámara con OpenCV y OCR que revisa cada etiqueta y marca el defecto.'),
         ('Darío Martínez Computación', 'sitio y panel para gestionar artículos, precios, ventas y stock (Next.js, Supabase).'),
-        ('Control de salidas eventuales (MBRF)', 'pedido y autorización de salidas en tiempo real, con paneles por rol y acceso con Active Directory (React, Node.js).'),
+        ('Control de salidas eventuales (MBRF)', 'pedido y autorización de salidas en tiempo real, paneles por rol y Active Directory (React, Node.js).'),
         ('Asistente con IA para Atención Primaria', 'chat con IA sobre los archivos del usuario (Next.js, Gemini).'),
         ('Movii', 'Líder técnico de una plataforma de última milla: API en Go, web y app móvil. github.com/FelipeDiazAimar/Movii'),
         ('Campus UTN', 'interfaz alternativa del campus virtual, pensada para celular y probada con compañeros (Next.js).'),
@@ -158,13 +160,17 @@ ES = {
     'idiomas': [
         'Español: nativo | Inglés: B2 (Cambridge English) | Jornada completa | Remoto (UTC-3) | Dispuesto a mudarme',
     ],
+    'refs': [
+        'Victorio Montedoro — Analista de Sistemas, MBRF — +54 9 3406 415561',
+        'Darío Martínez — Jefa de personal y dueña del negocio, Darío Martínez Computación — +54 9 3564 548868',
+    ],
 }
 
 EN = {
     'lang': 'en', 'idioma': 'inglés', 'title': 'Felipe Diaz Aimar — Full Stack Developer — Resume',
     'titular': 'Full Stack Developer | Information Systems Engineering Student (UTN, Argentina)',
     'contacto': CONTACTO,
-    'h': {'resumen': 'Professional summary', 'skills': 'Technical skills', 'exp': 'Professional experience', 'proy': 'Projects', 'edu': 'Education', 'idi': 'Languages and availability'},
+    'h': {'resumen': 'Professional summary', 'skills': 'Technical skills', 'exp': 'Professional experience', 'proy': 'Projects', 'edu': 'Education', 'idi': 'Languages and availability', 'ref': 'References'},
     'resumen': 'Full Stack Developer with 3+ years of experience building web systems for industry and retail (React, Next.js, Node.js, TypeScript, PostgreSQL). SAP integration (HANA, OData and interfaces), OCR and AI, Docker, Kubernetes and agile methodologies (Scrum, Jira). Information Systems Engineering student (UTN) with a background in IT support and teaching.',
     'skills': [
         ('Languages', 'JavaScript, TypeScript, Python, SQL, Java, C#, C++, C, Go, GDScript, PHP, Kotlin, HTML5, CSS3'),
@@ -194,14 +200,14 @@ EN = {
     ],
     'proy': [
         ('Personal portfolio', 'real-time 3D scenes and a custom resume manager with PDF export (Next.js, Three.js). aimarfelipe.vercel.app'),
-        ('Traza SF (MBRF)', 'end-to-end slaughter traceability, from animal to box to SAP: kill list, grading, quartering, deboning and boxing, with 60+ screens, live dashboards and critical-control-point tracking (React, Node.js, PostgreSQL).'),
-        ('Processed-food traceability (MBRF)', 'every lot, pallet and transfer across 4 plants connected to SAP, with weekly planning and an expiry-based planner (React, Node.js, PostgreSQL).'),
+        ('Traza SF (MBRF)', 'slaughter-to-box traceability into SAP, with 60+ screens, live dashboards and critical-control-point tracking (React, Node.js).'),
+        ('Processed-food traceability (MBRF)', 'lots, pallets and transfers across 4 plants connected to SAP, with weekly planning (React, Node.js, PostgreSQL).'),
         ('Export expenses (MBRF)', 'replaces manual invoice entry: OCR, AI-built parsers and validation against SAP (Python).'),
         ('Formulation planning (MBRF)', 'suggests what to formulate at each plant from SAP stock, formulas and prices.'),
         ('SprayChilling (MBRF)', 'reverse engineering of an undocumented PLC system, rebuilt in NestJS and React.'),
         ('Label quality control (MBRF)', 'camera with OpenCV and OCR that checks every label and flags the defect (Python).'),
         ('Darío Martínez Computación', 'website and panel to manage products, prices, sales and stock (Next.js, Supabase).'),
-        ('Temporary exit control (MBRF)', 'real-time exit requests and approvals, with role-based panels and Active Directory login (React, Node.js).'),
+        ('Temporary exit control (MBRF)', 'real-time exit requests and approvals, role-based panels and Active Directory login (React, Node.js).'),
         ('AI assistant for Primary Care', 'AI chat that answers from the user\'s own files (Next.js, Gemini).'),
         ('Movii', 'Tech lead of a last-mile delivery platform: Go API, web and mobile app. github.com/FelipeDiazAimar/Movii'),
         ('Campus UTN', 'alternative university campus interface, built for phones and tested with classmates (Next.js).'),
@@ -213,6 +219,10 @@ EN = {
     ],
     'idiomas': [
         'Spanish: native | English: B2 (Cambridge English) | Full time | Remote (UTC-3) | Open to relocation',
+    ],
+    'refs': [
+        'Victorio Montedoro — Systems Analyst, MBRF — +54 9 3406 415561',
+        'Darío Martínez — HR Manager and Business Owner, Darío Martínez Computación — +54 9 3564 548868',
     ],
 }
 

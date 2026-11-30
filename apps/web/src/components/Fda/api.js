@@ -37,3 +37,23 @@ export async function leerHtmlBase() {
   if (!respuesta.ok) throw new Error('No pude leer el CV base');
   return respuesta.text();
 }
+
+// Datos personales (/datos): un campo por cada cosa que piden los formularios.
+export const listarDatos = (filtros = {}) => {
+  const consulta = new URLSearchParams(Object.entries(filtros).filter(([, v]) => v !== undefined && v !== '' && v !== false)).toString();
+  return pedir(`/datos${consulta ? `?${consulta}` : ''}`);
+};
+export const resumenDatos = () => pedir('/datos/resumen');
+export const crearDato = (datos) => pedir('/datos', { metodo: 'POST', cuerpo: datos });
+export const guardarDato = (id, cambios) => pedir(`/datos/${id}`, { metodo: 'PATCH', cuerpo: cambios });
+export const borrarDato = (id) => pedir(`/datos/${id}`, { metodo: 'DELETE' });
+export const sembrarDatos = () => pedir('/datos/sembrar', { metodo: 'POST' });
+
+// Postulaciones (/postulaciones)
+export const listarPostulaciones = (filtros = {}) => {
+  const consulta = new URLSearchParams(Object.entries(filtros).filter(([, v]) => v !== undefined && v !== '')).toString();
+  return pedir(`/postulaciones${consulta ? `?${consulta}` : ''}`);
+};
+export const crearPostulacion = (datos) => pedir('/postulaciones?forzar=1', { metodo: 'POST', cuerpo: datos });
+export const guardarPostulacion = (id, cambios) => pedir(`/postulaciones/${id}`, { metodo: 'PATCH', cuerpo: cambios });
+export const borrarPostulacion = (id) => pedir(`/postulaciones/${id}`, { metodo: 'DELETE' });
