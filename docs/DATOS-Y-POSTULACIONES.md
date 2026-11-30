@@ -52,11 +52,11 @@ Normaliza la pregunta (minúsculas, sin acentos ni signos) y la compara con la c
 
 ### Campos iniciales
 
-Se crean ~80 campos con lo que Felipe ya decidió en el chat (`docs/BUSQUEDA-LABORAL-LINKEDIN.md`, sección 3) y con su CV: contacto, enlaces, ubicación, años de experiencia (3 en tecnologías del CV, 0 en las que no figuran, 1 en sistemas críticos), listas de tecnologías con y sin experiencia, estudios, inglés B2, aviso previo de 3 semanas, pretensión salarial en USD/ARS/EUR, autorización de trabajo, diversidad (“prefiero no decirlo”), cartas de presentación en español e inglés y los textos “Sobre mí”.
+Se crean ~80 campos con lo que Felipe ya decidió en el chat (la bitácora de la búsqueda, hoy en la base) y con su CV: contacto, enlaces, ubicación, años de experiencia (3 en tecnologías del CV, 0 en las que no figuran, 1 en sistemas críticos), listas de tecnologías con y sin experiencia, estudios, inglés B2, aviso previo de 3 semanas, pretensión salarial en USD/ARS/EUR, autorización de trabajo, diversidad (“prefiero no decirlo”), cartas de presentación en español e inglés y los textos “Sobre mí”.
 
 **Quedan vacíos (pendientes, sensibles, `preguntar`)** porque no se saben y no se inventan: fecha de nacimiento, DNI, CUIL/CUIT, nacionalidad, pasaporte, estado civil, domicilio (calle, número, piso, código postal), salario actual, referencias laborales, antecedentes penales. También quedan pendientes, sin ser sensibles: fecha de graduación, motivo de búsqueda, solape horario con EE. UU., disponibilidad para viajar, otros idiomas y el pitch de 60 segundos.
 
-El catálogo vive en `apps/api/src/data/datosIniciales.js`, un archivo **local que no se sube a git** (el repo es público y ahí están el correo, el teléfono, la pretensión salarial y las cartas). Si falta, `sembrar` avisa y el resto de la API funciona igual. `datos.mjs sembrar` solo **crea** los que faltan: nunca pisa un valor que Felipe editó.
+Los campos ya están cargados en la base y **la base es la única fuente de verdad**: el archivo con que se crearon (`datosIniciales.js`) tenía datos personales y la pretensión salarial, y se borró del disco (el repo es público). `datos.mjs sembrar` solo sirve si se vuelve a poner ese archivo; para agregar o cambiar un campo se usa `/datos` o `datos.mjs fijar`.
 
 ## Script de datos (`apps/web/scripts/datos.mjs`)
 
@@ -90,7 +90,7 @@ node apps/web/scripts/postulaciones.mjs resumen | sembrar
 - `registrar` rechaza (exit 2) una postulación a la **misma empresa y cargo** ya registrada; con `--forzar` la registra igual.
 - `--descripcion`, `--requisitos` y `--notas` aceptan texto o la ruta de un archivo.
 - Estados: `enviada`, `en_revision`, `entrevista`, `oferta`, `rechazada`, `sin_respuesta`, `retirada`. Vías: `easy_apply`, `externa`, `otra`.
-- `sembrar` carga las 57 postulaciones del 2026-11-29 que se enviaron antes de que existiera la tabla (de `docs/BUSQUEDA-LABORAL-LINKEDIN.md`, de los reportes y de los mails de confirmación). Su hora exacta, descripción y requisitos **no se guardaron**: quedan en 12:00 y vacíos, con una nota que lo aclara; en `/postulaciones` aparecen contadas como “sin descripción ni requisitos” para completarlas.
+- Las 57 postulaciones del 2026-11-29 anteriores a la tabla se cargaron con `sembrar` (desde un archivo local ya borrado). Su hora exacta, descripción y requisitos **no se guardaron**: están en 12:00 y vacías, con una nota que lo aclara; en `/postulaciones` aparecen contadas como “sin descripción ni requisitos” para completarlas.
 
 ## Dónde vive cada cosa
 
@@ -98,22 +98,20 @@ node apps/web/scripts/postulaciones.mjs resumen | sembrar
 | --- | --- |
 | Tablas `datos_personales` y `postulaciones` | `apps/api/supabase/005_datos_postulaciones.sql` (correr UNA vez en el SQL Editor de Supabase, después de `003_cvs.sql` porque `postulaciones.cv_id` apunta a `cvs`) |
 | Servicios (validación + acceso a datos) | `apps/api/src/services/datos.service.js`, `postulaciones.service.js` |
-| Catálogo de campos iniciales (local, en `.gitignore`) | `apps/api/src/data/datosIniciales.js` |
-| Postulaciones iniciales del 2026-11-29 (local, en `.gitignore`) | `apps/api/src/data/postulacionesIniciales.js` |
+| Bitácora de la búsqueda laboral (antes `docs/BUSQUEDA-LABORAL-LINKEDIN.md`) | En la base, campo `documento_busqueda_laboral` de `/datos` (sensible, categoría textos) |
 | API del ABM (requiere sesión) | `apps/api/src/{routes/fda.routes.js,controllers/datos.controller.js}` → `/api/fda/datos`, `/api/fda/postulaciones` |
 | Pantallas | `apps/web/src/components/Fda/{Datos,Postulaciones,PantallaGestion}.jsx` + `Gestion.module.css`; rutas en `apps/web/src/app/(fda)/{datos,postulaciones}/page.jsx` |
 | Scripts para agentes | `apps/web/scripts/datos.mjs`, `postulaciones.mjs` |
 
 Endpoints (todos con la cookie de sesión de `/fda`): `GET/POST /api/fda/datos`, `GET /api/fda/datos/resumen`, `POST /api/fda/datos/sembrar`, `GET/PATCH/DELETE /api/fda/datos/:id`; `GET/POST /api/fda/postulaciones`, `GET/PATCH/DELETE /api/fda/postulaciones/:id` (`POST ?forzar=1` registra aunque esté repetida).
 
-## Puesta en marcha (una sola vez)
+## Puesta en marcha (una sola vez, ya hecha)
 
-1. Crear las tablas: pegar `apps/api/supabase/005_datos_postulaciones.sql` en el SQL Editor de Supabase y ejecutarlo.
-2. Cargar los campos iniciales: `node apps/web/scripts/datos.mjs sembrar` (necesita el archivo local `datosIniciales.js`).
-3. Cargar las postulaciones de hoy: `node apps/web/scripts/postulaciones.mjs sembrar` (necesita el archivo local `postulacionesIniciales.js`).
-4. Entrar a `/datos`, completar los pendientes sensibles (fecha de nacimiento, DNI, CUIL, domicilio…) y revisar los textos.
+1. Crear las tablas: `apps/api/supabase/005_datos_postulaciones.sql` en el SQL Editor de Supabase (después de `003_cvs.sql`, porque `postulaciones.cv_id` apunta a `cvs`).
+2. Los campos iniciales y las postulaciones del 2026-11-29 se cargaron con `datos.mjs sembrar` y `postulaciones.mjs sembrar` usando archivos locales que después se borraron: hoy todo vive en la base.
+3. Los datos sensibles (nacimiento, DNI, CUIL, domicilio…) se completan en `/datos`.
 
-Hasta el paso 1 las pantallas muestran “Falta crear la tabla … correr 005_datos_postulaciones.sql” (mismo aviso que usa `/fda` con la tabla de CVs).
+Hasta el paso 1 las pantallas muestran "Falta crear la tabla … correr 005_datos_postulaciones.sql" (mismo aviso que usa `/fda` con la tabla de CVs).
 
 ## Limitación de opencode: shell arreglado; el bloque JSON queda como respaldo
 
