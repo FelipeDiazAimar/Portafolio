@@ -298,7 +298,9 @@ export default function Proyectos() {
     if (!seccion || !panel) return null;
     return seccion.getBoundingClientRect().top + window.scrollY + seccion.offsetHeight - panel.offsetHeight;
   }, []);
-  useEmbudo(puenteOn ? refSeccion : refPanel, puenteOn ? { objetivoY: finDelPuente } : undefined);
+  // Viniendo de arriba, si se frena a menos de una pantalla del final del puente, termina de llegar solo
+  // (antes sólo actuaba a ~0,45 de pantalla y casi nunca se notaba).
+  useEmbudo(puenteOn ? refSeccion : refPanel, puenteOn ? { objetivoY: finDelPuente, fraccionAlBajar: 1 } : undefined);
 
   // Entrada de la sección: del otro lado de la puerta de "Sobre mí" (o la primera vez que la
   // sección entra en pantalla por otro camino) no están las tarjetas sino un montón de conectores

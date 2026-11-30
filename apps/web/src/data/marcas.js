@@ -19,6 +19,17 @@ export const MARCAS = {
   'simulacion-paty': { logo: '/proyectos/simulacion-paty/marca.webp', fondo: '#0a0a0e', nombre: 'PATY', bajada: 'Simulación de planta' },
   'crm-inmobiliaria': { nombre: 'CRM', bajada: 'Inmobiliaria' },
   portafolio: { nombre: 'Portafolio', bajada: 'Este sitio' },
+  // proyectos laborales y personales sumados después: sin logo, van con el nombre sobre su color
+  'trazabilidad-elaborados': { nombre: 'Elaborados', bajada: 'Trazabilidad · MBRF' },
+  'sage-gastos-exportacion': { nombre: 'Exportaciones', bajada: 'OCR + IA · MBRF' },
+  'paubot-formulacion': { nombre: 'PAUBOT', bajada: 'Formulación · MBRF' },
+  'traza-sf-migracion': { nombre: 'Traza SF', bajada: 'Migración de vistas' },
+  spraychilling: { nombre: 'SprayChilling', bajada: 'Réplica de PLC · MBRF' },
+  'openage-lan': { nombre: 'OpenAge-LAN', bajada: 'Estrategia en tiempo real' },
+  'campus-utn': { nombre: 'Campus UTN', bajada: 'Campus alternativo' },
+  ares: { nombre: 'ARES', bajada: 'Segundo cerebro local' },
+  'mini-resolver-hud': { nombre: 'MiniResolverHUD', bajada: 'Panel con IA' },
+  'control-calidad-etiquetas': { nombre: 'Control de etiquetas', bajada: 'Visión por cámara · MBRF' },
 };
 
 export function marcaDe(slug) {

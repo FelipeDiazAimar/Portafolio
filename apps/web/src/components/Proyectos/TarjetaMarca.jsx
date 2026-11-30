@@ -9,7 +9,11 @@ import styles from './TarjetaMarca.module.css';
 // tipografía sobre un degradé de su color. Todo se mide en unidades del contenedor
 // (cqw): la misma tarjeta sirve chica en la marquesina y a pantalla completa.
 export default function TarjetaMarca({ proyecto, grande = false, className = '' }) {
-  const marca = marcaDe(proyecto.slug);
+  const base = marcaDe(proyecto.slug);
+  // Respaldo: un proyecto sin entrada en marcas.js (ni logo ni nombre) no puede quedar como un degradé mudo:
+  // se usa su título, partido en "nombre · bajada".
+  const [tituloNombre, ...resto] = String(proyecto.titulo ?? '').split(' · ');
+  const marca = base.logo || base.nombre ? base : { ...base, nombre: tituloNombre, bajada: resto.join(' · ') };
   // skeleton propio de la tarjeta hasta que llega su logo (si falla, queda el nombre y se va el esqueleto)
   // (arranca como lista: en el HTML del servidor no hay skeleton; ImagenCarga avisa si el logo todavía no llegó)
   const [logoListo, setLogoListo] = useState(true);

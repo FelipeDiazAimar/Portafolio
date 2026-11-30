@@ -14,12 +14,17 @@ const EMBUDO_ESPERA_MS = 220;
 // porque las secciones son mucho más altas que la pantalla.
 // `objetivoY`: en vez del borde de arriba de la sección, una posición de scroll propia (px
 // absolutos de la página) a la que asentarse; devuelve null si ahora no hay que imantar.
-export default function useEmbudo(refSeccion, { fraccionAngosta = EMBUDO_FRACCION, objetivoY = null } = {}) {
+// `fraccionAlBajar`: zona de atracción más grande SOLO cuando se viene bajando y el destino queda más abajo
+// (se está llegando): si el scroll se detiene a media llegada, termina de acomodarse. Al subir o pasado el
+// destino rige la zona normal, para no llevar a nadie de vuelta cuando ya se está yendo.
+export default function useEmbudo(refSeccion, { fraccionAngosta = EMBUDO_FRACCION, objetivoY = null, fraccionAlBajar = null } = {}) {
   useEffect(() => {
     const seccion = refSeccion.current;
     if (!seccion) return undefined;
     let espera = 0;
     let dedos = 0;
+    let ultimoY = window.scrollY;
+    let bajando = false;
     const intentar = () => {
       if (dedos > 0 || document.documentElement.dataset.sinIman) return;
       let distancia = seccion.getBoundingClientRect().top;
@@ -28,11 +33,17 @@ export default function useEmbudo(refSeccion, { fraccionAngosta = EMBUDO_FRACCIO
         if (destino === null) return;
         distancia = destino - window.scrollY;
       }
-      const fraccion = window.innerWidth < 900 ? fraccionAngosta : EMBUDO_FRACCION;
+      let fraccion = window.innerWidth < 900 ? fraccionAngosta : EMBUDO_FRACCION;
+      if (fraccionAlBajar && bajando && distancia > 0) fraccion = Math.max(fraccion, fraccionAlBajar);
       if (Math.abs(distancia) < 2 || Math.abs(distancia) > window.innerHeight * fraccion) return;
       window.scrollTo({ top: window.scrollY + distancia, behavior: 'smooth' });
     };
     const alScroll = () => {
+      const y = window.scrollY;
+      if (y !== ultimoY) {
+        bajando = y > ultimoY;
+        ultimoY = y;
+      }
       clearTimeout(espera);
       espera = setTimeout(intentar, EMBUDO_ESPERA_MS);
     };
@@ -51,5 +62,5 @@ export default function useEmbudo(refSeccion, { fraccionAngosta = EMBUDO_FRACCIO
       window.removeEventListener('touchend', alTocar);
       window.removeEventListener('touchcancel', alTocar);
     };
-  }, [refSeccion, fraccionAngosta, objetivoY]);
+  }, [refSeccion, fraccionAngosta, objetivoY, fraccionAlBajar]);
 }
