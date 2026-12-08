@@ -1170,7 +1170,7 @@ export function crearEscenaPasillo({ lienzo, trabajos, recorrido, tema = 'dark',
 
   // Saca los modelos reales del pasillo y los libera (también de la caché de recursos). El plan
   // vuelve a su copia inicial, así al volver se cargan igual.
-  function liberarModelos(zona) {
+  function liberarModelosZona(zona) {
     if (!zona.cargada) return;
     zona.cargada = false;
     zona.generacion++;
@@ -1198,7 +1198,7 @@ export function crearEscenaPasillo({ lienzo, trabajos, recorrido, tema = 'dark',
     zona.temporizador = setTimeout(() => {
       zona.temporizador = 0;
       if (destruida) return;
-      if (Math.abs(zona.indice - ultimaZona) >= 2) liberarModelos(zona);
+      if (Math.abs(zona.indice - ultimaZona) >= 2) liberarModelosZona(zona);
     }, DEMORA_LIBERAR_MS);
   }
 
@@ -2021,7 +2021,9 @@ export function crearEscenaPasillo({ lienzo, trabajos, recorrido, tema = 'dark',
         if (o.material) {
           const lista = Array.isArray(o.material) ? o.material : [o.material];
           for (const m of lista) {
-            m.map?.dispose();
+            // todas sus texturas (no sólo map): en el celular la escena se destruye y se vuelve a
+            // crear sobre el mismo lienzo, y lo que quedara en la GPU se iba sumando
+            for (const clave in m) if (m[clave]?.isTexture) m[clave].dispose();
             m.dispose();
           }
         }

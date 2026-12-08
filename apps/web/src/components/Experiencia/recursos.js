@@ -6,8 +6,30 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { memoriaJusta } from '@/lib/hidratacion.js';
 
 const BASE = '/pasillo';
+
+// En celulares las texturas se suben a la mitad de lado (¼ de memoria): con las de 1024 px el
+// pasillo pasaba ~450 MB al crearse y ~900 MB recorriéndolo, y el teléfono cerraba la pestaña.
+const LADO_MAX_LIVIANO = 512;
+// los modelos (objetos sueltos, chicos en pantalla) son la mayoría de las texturas: más chicos todavía
+const LADO_MODELO_LIVIANO = 256;
+
+// Devuelve la imagen achicada a `max` px de lado (en un lienzo) o la misma si ya entra. Cierra el
+// ImageBitmap original, que el recolector no libera solo.
+function achicar(imagen, max) {
+  const w = imagen?.width ?? 0;
+  const h = imagen?.height ?? 0;
+  if (!w || !h || Math.max(w, h) <= max) return imagen;
+  const k = max / Math.max(w, h);
+  const lienzo = document.createElement('canvas');
+  lienzo.width = Math.max(1, Math.round(w * k));
+  lienzo.height = Math.max(1, Math.round(h * k));
+  lienzo.getContext('2d').drawImage(imagen, 0, 0, lienzo.width, lienzo.height);
+  imagen.close?.();
+  return lienzo;
+}
 
 // `medidaDe(id)`: medidas reales [ancho, alto, fondo] (m) según Poly Haven, para corregir modelos
 // que vienen exportados en otra escala (p. ej. steel_frame_shelves_01 viene ×10).
@@ -19,6 +41,10 @@ export function crearRecursos(renderer, medidaDe = () => null, { antesDeTexturas
   const juegos = new Map(); // id -> Promise<{ map, normalMap, arm }>
   const anisotropia = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   let destruido = false;
+  const liviano = memoriaJusta();
+  // lo ya cargado, para liberarlo en el acto al destruir (ver destruir)
+  const modelosListos = new Set();
+  const texturasListas = new Set();
 
   // Modelo con la base en y = 0 y centrado en x/z; sombras activadas.
   function modelo(id) {
@@ -49,7 +75,20 @@ export function crearRecursos(renderer, medidaDe = () => null, { antesDeTexturas
             o.receiveShadow = true;
             const lista = Array.isArray(o.material) ? o.material : [o.material];
             for (const m of lista) {
-              for (const clave of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap']) if (m[clave]) m[clave].anisotropy = anisotropia;
+              for (const clave of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap']) {
+                const t = m[clave];
+                if (!t) continue;
+                t.anisotropy = anisotropia;
+                // (la misma textura puede estar en varias claves: se achica una sola vez)
+                if (liviano && !t.userData.achicada && t.image) {
+                  t.userData.achicada = true;
+                  const chica = achicar(t.image, LADO_MODELO_LIVIANO);
+                  if (chica !== t.image) {
+                    t.image = chica;
+                    t.needsUpdate = true;
+                  }
+                }
+              }
               // el vidrio de Poly Haven viene con transmisión, que obliga a dibujar toda la escena otra
               // vez en cada cuadro (la mitad del costo del pasillo): pasa a vidrio transparente
               // común, que con el mapa de entorno sigue reflejando
@@ -65,6 +104,7 @@ export function crearRecursos(renderer, medidaDe = () => null, { antesDeTexturas
             }
           });
           envoltorio.userData.medidas = caja.getSize(new THREE.Vector3());
+          modelosListos.add(envoltorio);
           return envoltorio;
         }),
       );
@@ -95,13 +135,14 @@ export function crearRecursos(renderer, medidaDe = () => null, { antesDeTexturas
         t.wrapT = THREE.RepeatWrapping;
         t.anisotropy = anisotropia;
         if (color) t.colorSpace = THREE.SRGBColorSpace;
+        texturasListas.add(t);
         resolver(t);
       };
       if (bitmaps) {
         bitmaps.load(
           url,
           (imagen) => {
-            const t = new THREE.Texture(imagen);
+            const t = new THREE.Texture(liviano ? achicar(imagen, LADO_MAX_LIVIANO) : imagen);
             t.flipY = false;
             t.needsUpdate = true;
             listo(t);
@@ -111,7 +152,15 @@ export function crearRecursos(renderer, medidaDe = () => null, { antesDeTexturas
         );
         return;
       }
-      texturas.load(url, listo, undefined, () => resolver(null));
+      texturas.load(
+        url,
+        (t) => {
+          if (liviano) t.image = achicar(t.image, LADO_MAX_LIVIANO);
+          listo(t);
+        },
+        undefined,
+        () => resolver(null),
+      );
     });
   }
 
@@ -187,7 +236,12 @@ export function crearRecursos(renderer, medidaDe = () => null, { antesDeTexturas
     const pendiente = modelos.get(id);
     if (!pendiente) return;
     modelos.delete(id);
-    pendiente.then(liberarModelo).catch(() => {});
+    pendiente
+      .then((m) => {
+        modelosListos.delete(m);
+        liberarModelo(m);
+      })
+      .catch(() => {});
   }
 
   return {
@@ -196,21 +250,19 @@ export function crearRecursos(renderer, medidaDe = () => null, { antesDeTexturas
     olvidar,
     precargar: (ids) => Promise.all(ids.map((id) => modelo(id).catch(() => null))),
     materialPBR,
+    // Libera en el acto lo ya cargado: el renderer se destruye enseguida después (renderer.dispose
+    // olvida qué texturas subió) y un dispose posterior, en un .then, ya no las borraba de la GPU:
+    // quedaban ~200 MB colgados cada vez que el celular soltaba el pasillo. Lo que todavía se está
+    // bajando no llegó a la GPU: con `destruido` no se usa.
     destruir() {
       destruido = true;
-      for (const p of modelos.values())
-        p.then((m) =>
-          m.traverse((o) => {
-            if (!o.isMesh) return;
-            o.geometry.dispose();
-            const lista = Array.isArray(o.material) ? o.material : [o.material];
-            for (const mat of lista) {
-              for (const clave of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap']) mat[clave]?.dispose();
-              mat.dispose();
-            }
-          }),
-        ).catch(() => {});
-      for (const p of juegos.values()) p.then((j) => Object.values(j).forEach((t) => t?.dispose()));
+      for (const m of modelosListos) liberarModelo(m);
+      modelosListos.clear();
+      for (const t of texturasListas) {
+        t.dispose();
+        if (typeof ImageBitmap !== 'undefined' && t.image instanceof ImageBitmap) t.image.close();
+      }
+      texturasListas.clear();
     },
   };
 }

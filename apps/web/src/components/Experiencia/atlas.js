@@ -2,6 +2,7 @@
 // Una textura de 2048 px con una grilla de 8 × 8 celdas, todas distintas, así ningún objeto
 // generado lleva la misma etiqueta que otro (y cada pasillo tiene las suyas).
 import * as THREE from 'three';
+import { memoriaJusta } from '@/lib/hidratacion.js';
 
 export const CELDAS = 8;
 const TAM = 2048;
@@ -264,10 +265,14 @@ const TEXTOS = {
 // la página (ver EscenaPasillo). crearAtlas lo corre de un tirón: el resultado es el mismo.
 export function* crearAtlasPorPartes(id, semilla = 7) {
   const r = azar(semilla + id.length * 131);
+  // en celulares, a la mitad de lado (¼ de memoria: hay un atlas por pasillo): se dibuja igual,
+  // en las mismas coordenadas, con la escala del contexto
+  const escala = memoriaJusta() ? 0.5 : 1;
   const lienzo = document.createElement('canvas');
-  lienzo.width = TAM;
-  lienzo.height = TAM;
+  lienzo.width = TAM * escala;
+  lienzo.height = TAM * escala;
   const ctx = lienzo.getContext('2d');
+  ctx.scale(escala, escala);
   const dibujos = (TEXTOS[id] ?? TEXTOS.laboratorio)(r);
   for (let i = 0; i < dibujos.length; i++) {
     const x = (i % CELDAS) * C;

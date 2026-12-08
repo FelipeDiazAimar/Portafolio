@@ -1,7 +1,7 @@
 'use client';
 
 import { altoVista } from '@/lib/movimiento.js';
-import { cuandoEsteQuieta } from '@/lib/hidratacion.js';
+import { cuandoEsteQuieta, memoriaJusta } from '@/lib/hidratacion.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { TRABAJOS } from '@/data/experiencia.js';
 import { armarRecorrido } from '@/lib/pasillo.js';
@@ -143,8 +143,11 @@ function Pasillo({ trabajos, alFallar }) {
     let cancelado = false;
     let limpiar = () => {};
     let iniciado = false;
-    const cargarEscena = () => import('./EscenaPasillo.js').then(({ crearEscenaPasillo }) => {
-      if (cancelado) return;
+    // cada creación tiene su número: si la escena se suelta (celular, lejos) mientras three todavía
+    // se está bajando, esa creación ya no sigue
+    let generacion = 0;
+    const cargarEscena = (mia = ++generacion) => import('./EscenaPasillo.js').then(({ crearEscenaPasillo }) => {
+      if (cancelado || mia !== generacion) return;
       const seccion = refSeccion.current;
       const escenario = refEscenario.current;
       const lienzo = refLienzo.current;
@@ -397,20 +400,37 @@ function Pasillo({ trabajos, alFallar }) {
         refEscena.current = null;
       };
     });
-    const cerca = new IntersectionObserver(([e]) => e.isIntersecting && empezar(), { rootMargin: '400% 0px' });
+    // Celular: el pasillo ocupa cientos de MB de GPU (el teléfono cerraba la pestaña al pasar por
+    // Proyectos, cuando se creaba a 4 pantallas de distancia junto con la entrada 3D de Proyectos).
+    // Ahí se crea recién a una pantalla y se destruye al alejarse; al volver se crea de nuevo.
+    const telefono = memoriaJusta();
+    const cerca = new IntersectionObserver(([e]) => e.isIntersecting && empezar(), { rootMargin: telefono ? '100% 0px' : '400% 0px' });
+    const lejos = telefono ? new IntersectionObserver(([e]) => !e.isIntersecting && soltar(), { rootMargin: '250% 0px' }) : null;
     const empezar = () => {
       if (iniciado || cancelado) return;
       iniciado = true;
-      cerca.disconnect();
+      if (!telefono) cerca.disconnect();
       cancelarQuieta();
       cargarEscena();
     };
+    const soltar = () => {
+      if (!iniciado || cancelado) return;
+      iniciado = false;
+      generacion++;
+      limpiar();
+      limpiar = () => {};
+      setEscenaLista(false);
+    };
     // o en el primer momento en que la página ya cargó y está quieta (sin trabar a quien scrollea)
     const cancelarQuieta = cuandoEsteQuieta(empezar, { noEnTelefono: true });
-    if (refSeccion.current) cerca.observe(refSeccion.current);
+    if (refSeccion.current) {
+      cerca.observe(refSeccion.current);
+      lejos?.observe(refSeccion.current);
+    }
     return () => {
       cancelado = true;
       cerca.disconnect();
+      lejos?.disconnect();
       cancelarQuieta();
       limpiar();
     };
