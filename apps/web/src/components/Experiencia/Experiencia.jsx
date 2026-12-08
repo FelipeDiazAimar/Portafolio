@@ -406,7 +406,7 @@ function Pasillo({ trabajos, alFallar }) {
       cargarEscena();
     };
     // o en el primer momento en que la página ya cargó y está quieta (sin trabar a quien scrollea)
-    const cancelarQuieta = cuandoEsteQuieta(empezar);
+    const cancelarQuieta = cuandoEsteQuieta(empezar, { noEnTelefono: true });
     if (refSeccion.current) cerca.observe(refSeccion.current);
     return () => {
       cancelado = true;

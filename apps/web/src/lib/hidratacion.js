@@ -36,11 +36,23 @@ export function alHidratarPagina(fn) {
   };
 }
 
+// ¿Teléfono, tablet o equipo con poca memoria? (táctil, pantalla angosta o deviceMemory ≤ 4 GB)
+export function memoriaJusta() {
+  if (typeof window === 'undefined') return false;
+  if (window.matchMedia('(pointer: coarse), (max-width: 768px)').matches) return true;
+  return (navigator.deviceMemory ?? 8) <= 4;
+}
+
 // Llama a `fn` cuando la página ya cargó y está quieta (sin scroll hace `quietudMs`): el momento
 // para crear escenas pesadas que todavía no se ven, sin trabar a quien está scrolleando. Devuelve
 // cómo cancelarlo.
-export function cuandoEsteQuieta(fn, { quietudMs = 700 } = {}) {
+// Con `noEnTelefono`, en teléfonos/tablets (o equipos con poca memoria) no corre nunca: crear de
+// antemano una escena pesada (el pasillo sube ~450 MB de texturas a la GPU) mientras se mira la
+// portada mataba la pestaña del celular, que se recargaba sola en la Bienvenida. Ahí esas escenas
+// se crean sólo al acercarse scrolleando.
+export function cuandoEsteQuieta(fn, { quietudMs = 700, noEnTelefono = false } = {}) {
   if (typeof window === 'undefined') return () => {};
+  if (noEnTelefono && memoriaJusta()) return () => {};
   let ultimoScroll = performance.now();
   let hecho = false;
   let intervalo = 0;

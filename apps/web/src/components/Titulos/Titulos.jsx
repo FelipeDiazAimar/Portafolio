@@ -296,7 +296,7 @@ function Carrusel({ titulos, tarjetas, alFallar }) {
     const cerca = new IntersectionObserver(([e]) => e.isIntersecting && empezar(), { rootMargin: "300% 0px" });
     // o en el primer momento en que la página ya cargó y está quieta (sin trabar a quien scrollea)
     // (más quietud que el pasillo: así no se crean los dos en el mismo momento)
-    const cancelarQuieta = cuandoEsteQuieta(empezar, { quietudMs: 2500 });
+    const cancelarQuieta = cuandoEsteQuieta(empezar, { quietudMs: 2500, noEnTelefono: true });
     if (refSeccion.current) cerca.observe(refSeccion.current);
     return () => {
       cancelado = true;
